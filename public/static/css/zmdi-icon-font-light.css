@@ -1,0 +1,112 @@
+/*!
+ *  Material Design Iconic Font by Sergey Kupletsky (@zavoloklom) - http://zavoloklom.github.io/material-design-iconic-font/
+ *  License - http://zavoloklom.github.io/material-design-iconic-font/license (Font: SIL OFL 1.1, CSS: MIT License)
+ */
+
+@font-face {
+    font-family: 'Material-Design-Iconic-Font';
+    src: url('../fonts/Material-Design-Iconic-Font.woff2?v=2.2.0') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+}
+
+.zmdi {
+    display: inline-block;
+    font: normal normal normal 14px/1 'Material-Design-Iconic-Font';
+    font-size: inherit;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
+
+.zmdi-hc-md {
+    font-size: 1rem;
+}
+
+.zmdi-hc-lg {
+    font-size: 1.5rem;
+}
+
+.zmdi-hc-2x {
+    font-size: 2em;
+}
+
+.zmdi-hc-3x {
+    font-size: 3em;
+}
+
+.zmdi-hc-4x {
+    font-size: 4em;
+}
+
+.zmdi-hc-5x {
+    font-size: 5em;
+}
+
+.zmdi-hc-fw {
+    width: 1.28571429em;
+    text-align: center;
+}
+
+.zmdi-hc-rotate-180 {
+    -webkit-transform: rotate(180deg);
+    -ms-transform: rotate(180deg);
+    transform: rotate(180deg);
+}
+
+.zmdi-hc-rotate-120 {
+    -webkit-transform: rotate(120deg);
+    -ms-transform: rotate(120deg);
+    transform: rotate(120deg);
+}
+
+.zmdi-close:before {
+    content: '\f136';
+}
+
+.zmdi-window-minimize:before {
+    content: '\f1eb';
+}
+
+.zmdi-mail-send:before {
+    content: '\f194';
+}
+
+.zmdi-window-maximize:before {
+    content: '\f1ea';
+}
+
+.zmdi-window-restore:before {
+    content: '\f1ec';
+}
+
+.zmdi-file:before {
+    content: '\f223';
+}
+
+.zmdi-attachment-alt:before {
+    content: '\f10d';
+}
+
+.zmdi-check:before {
+    content: '\f26b';
+}
+
+.zmdi-check-all:before {
+    content: '\f267';
+}
+
+.zmdi-camera:before {
+    content: '\f28c';
+}
+
+.zmdi-phone:before {
+    content: '\f2be';
+}
+
+.zmdi-phone-end:before {
+    content: '\f2b4';
+}
+
+.zmdi-mood:before {
+    content: '\f214';
+}

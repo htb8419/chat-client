@@ -1,0 +1,178 @@
+/*!
+ * Font Awesome Pro 5.15.4 by @fontawesome - https://fontawesome.com
+ * License - https://fontawesome.com/license (Commercial License)
+ */
+@font-face {
+    font-family: 'font-awesome-light';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../fonts/fa-light-300.woff2") format("woff2");
+}
+
+.fa,
+.fas,
+.far,
+.fal,
+.fad,
+.fab {
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+}
+
+.fal {
+    font-family: 'font-awesome-light';
+    font-weight: 400;
+}
+
+.fad:before {
+    position: absolute;
+    color: var(--fa-primary-color, inherit);
+    opacity: 1;
+    opacity: var(--fa-primary-opacity, 1);
+}
+
+.fad:after {
+    color: var(--fa-secondary-color, inherit);
+    opacity: 0.4;
+    opacity: var(--fa-secondary-opacity, 0.4);
+}
+
+.fa-swap-opacity .fad:before,
+.fad.fa-swap-opacity:before {
+    opacity: 0.4;
+    opacity: var(--fa-secondary-opacity, 0.4);
+}
+
+.fa-swap-opacity .fad:after,
+.fad.fa-swap-opacity:after {
+    opacity: 1;
+    opacity: var(--fa-primary-opacity, 1);
+}
+
+.fad.fa-inverse {
+    color: #fff;
+}
+
+.fad.fa-stack-1x, .fad.fa-stack-2x {
+    position: absolute;
+}
+
+.fa-xs {
+    font-size: .75em;
+}
+
+.fa-sm {
+    font-size: .875em;
+}
+
+.fa-fw {
+    text-align: center;
+    width: 1.25em;
+}
+
+.fa-mid {
+    font-size: 1.3em;
+}
+
+.fa-lx {
+    font-size: 2em;
+}
+
+.fa-1x {
+    font-size: 1em;
+}
+
+.fa-2x {
+    font-size: 2em;
+}
+
+.fa-3x {
+    font-size: 3em;
+}
+
+
+.fa-camera:before {
+    content: "\f030";
+}
+
+.fa-smile:before {
+    content: "\f118";
+}
+
+.fa-paperclip:before {
+    content: "\f0c6";
+}
+
+.fa-paper-plane:before {
+    content: "\f1d8";
+}
+
+.fad.fa-paper-plane:after {
+    content: "\10f1d8";
+}
+
+.fa-chevron-circle-up:before {
+    content: "\f139";
+}
+
+.fa-times:before {
+    content: "\f00d";
+}
+
+.fa-window-maximize:before {
+    content: "\f2d0";
+}
+
+.fa-window-minimize:before {
+    content: "\f2d1";
+}
+
+.fa-check:before {
+    content: "\f00c";
+}
+
+.fa-check-double:before {
+    content: "\f560";
+}
+
+.fa-comment-alt-dots:before {
+    content: "\f4a3";
+}
+
+.fa-video:before {
+    content: "\f03d";
+}
+
+.fa-camcorder:before {
+    content: "\f8a8";
+}
+
+.fa-frown:before {
+    content: "\f119";
+}
+
+.fa-smile:before {
+    content: "\f118";
+}
+
+.fa-angry:before {
+    content: "\f556";
+}
+
+.fa-meh:before {
+    content: "\f11a";
+}
+
+.fa-laugh:before {
+    content: "\f599";
+}
+
+.fa-question-circle:before {
+    content: "\f059";
+}

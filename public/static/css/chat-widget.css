@@ -1,0 +1,185 @@
+:root {
+    --chatwidget-primary-color: #0088CC;
+    --chatwidget-border-radios: 0.5rem;
+    --chatwidget-font-family: "iransans", 'Roboto', 'sans-serif';
+    --chatwidget-direction: right;
+    --conversation-panel-background: #fff;
+}
+
+#chatWidget_chat-app-iframe {
+    display: none;
+    position: fixed;
+    z-index: 9999999999;
+    width: 100%;
+    height: 100%;
+    min-height: 40rem;
+    min-width: 25rem;
+    padding: 0;
+    background-image: none;
+    background-position: 0 0;
+    background-size: initial;
+    background-attachment: scroll;
+    background-origin: initial;
+    background-clip: initial;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    transition: none 0s ease 0s !important;
+    box-shadow: 1px 1px 10px 5px rgba(0, 0, 0, .3);
+    border-radius: var(--chatwidget-border-radios);
+    animation: action-bounce 1000ms;
+    overflow: auto;
+}
+
+#chatWidget_primary-btn {
+    line-height: normal !important;
+    text-align: center !important;
+    position: fixed;
+    z-index: 999999;
+    bottom: 3rem;
+    left: 3rem;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0, 0, 0, .14), 0 4px 8px rgba(0, 0, 0, .28);
+    cursor: pointer;
+    transition: all 20ms ease-out;
+    overflow: hidden;
+    background: var(--chatwidget-primary-color);
+}
+
+#chatWidget_primary-btn:hover {
+    animation: action-swing 700ms;
+}
+
+#chatWidget_primary-btn-icon {
+    display: inline-block;
+    color: #f0f0f0;
+    padding: 1rem;
+    transition: all 200ms ease-in-out
+}
+
+@media all
+and (max-device-width: 767px) {
+    #chatWidget_chat-app-iframe {
+        width: 100%;
+        height: 100%;
+        right: 0;
+        bottom: 0;
+        border-radius: 0;
+        font-size: 2rem;
+    }
+}
+
+@media all
+and (min-device-width: 768px)
+and (max-device-width: 991px) {
+    #chatWidget_chat-app-iframe {
+        width: 60%;
+        height: 80%;
+        left: 1em;
+        bottom: 1em;
+        font-size: 2rem;
+    }
+}
+
+@media all
+and (min-device-width: 992px)
+and (max-device-width: 1199px) {
+    #chatWidget_chat-app-iframe {
+        width: 40%;
+        height: 80%;
+        left: 2em;
+        bottom: 2em;
+        font-size: 1rem;
+    }
+}
+
+@media all
+and (min-device-width: 1200px)
+and (max-device-width: 1399px) {
+    #chatWidget_chat-app-iframe {
+        width: 25%;
+        height: 75%;
+        left: 2rem;
+        bottom: 2rem;
+        font-size: 1rem;
+    }
+}
+
+@media all
+and (min-device-width: 1400px) {
+    #chatWidget_chat-app-iframe {
+        width: 20%;
+        height: 70%;
+        left: 2.5rem;
+        bottom: 2.5rem;
+        font-size: 1rem;
+    }
+}
+
+/*!
+ * Font Awesome Pro 5.15.4 by @fontawesome - https://fontawesome.com
+ * License - https://fontawesome.com/license (Commercial License)
+ */
+@font-face {
+    font-family: 'Font Awesome 5 Pro';
+    font-style: normal;
+    font-weight: 500;
+    font-display: block;
+    src: url("../fonts/fa-light-300.woff2") format("woff2");
+}
+
+.fa-2x {
+    font-size: 2em;
+}
+
+.fal {
+    font-family: 'Font Awesome 5 Pro';
+    font-weight: 500;
+}
+
+.fa-comment-alt-dots:before {
+    content: "\f4a3";
+}
+
+/*
+  ----------------Animations---------------
+*/
+@keyframes action-bounce {
+    0% {
+        transform: translate(0px, 0px);
+    }
+    10% {
+        transform: translate(0px, 2px);
+    }
+    50% {
+        transform: translate(0px, -7px);
+    }
+    90% {
+        transform: translate(0px, 4px);
+    }
+    100% {
+        transform: translate(0px, 0px);
+    }
+}
+
+@keyframes action-swing {
+    0% {
+        transform: rotateZ(0deg);
+    }
+    20% {
+        transform: rotateZ(15deg);
+    }
+    40% {
+        transform: rotateZ(-15deg);
+    }
+    60% {
+        transform: rotateZ(7deg);
+    }
+    80% {
+        transform: rotateZ(-7deg);
+    }
+    100% {
+        transform: rotateZ(0deg);
+    }
+}

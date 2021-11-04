@@ -1,0 +1,71 @@
+@keyframes action-blink {
+    0% {
+        transform: scale(1);
+    }
+    25% {
+        transform: scale(0.95);
+    }
+    50% {
+        transform: scale(0.97);
+    }
+    75% {
+        transform: scale(0.93);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes action-flicker {
+    0% {
+        transform: skewX(0deg);
+    }
+    20% {
+        transform: skewX(8deg);
+    }
+    40% {
+        transform: skewX(-8deg);
+    }
+    60% {
+        transform: skewX(4deg);
+    }
+    80% {
+        transform: skewX(-4deg);
+    }
+    100% {
+        transform: skewX(0deg);
+    }
+}
+
+@keyframes action-fade {
+    0% {
+        opacity: 1;
+    }
+    33% {
+        opacity: .65;
+    }
+    67% {
+        opacity: .85;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes action-jelly {
+    0% {
+        transform: scaleX(1);
+    }
+    20% {
+        transform: scaleX(0.9);
+    }
+    50% {
+        transform: scaleX(1.25);
+    }
+    85% {
+        transform: scaleX(0.8);
+    }
+    100% {
+        transform: scaleX(1);
+    }
+}
