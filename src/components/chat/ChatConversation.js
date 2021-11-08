@@ -6,14 +6,15 @@ function ChatConversion() {
     return <div className="chat-conversion col" id="chat_fullscreen">
         {
             messages && messages.map((message, index) => (
-                <ChatMessageItem key={message.id} message={message}/>
+                <ChatMessageItem key={message.headers.messageId} message={message}/>
             ))
         }
     </div>
 }
 
 function ChatMessageItem({message}) {
-    return <div className={`chat-msg-item  ${message.isMessageOut ? 'chat-msg-out-item' :'chat-msg-in-item'}`} data-message-id={message.id}>
+    return <div className={`chat-msg-item  ${message.isMessageOut ? 'chat-msg-out-item' :'chat-msg-in-item'}`}
+                data-message-id={message.headers.messageId}>
         <div className="row" style={{cursor: 'pointer'}}>
             <div className='col-12 p-2 chat-msg-content'
                  style={{whiteSpace: 'pre-line'}}>
