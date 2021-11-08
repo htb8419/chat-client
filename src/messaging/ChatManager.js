@@ -18,7 +18,7 @@ class ChatManager {
         this.messageBuilder = new ChatMessageBuilder()
         this.closedConversationFlag = false;
 
-        EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_CONNECT, this.onSessionConnect)
+
         EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_DISCONNECT, this.onSessionDisconnect)
         EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_CONNECTED, this.onSessionConnected)
         EventDispatcher.registerEventListener(ApplicationEventTypes.CONNECTION_REFUSED, this.onConnectionRefused)

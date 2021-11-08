@@ -1,6 +1,6 @@
 class EventDispatcher {
     static dispatchEvent(event) {
-        log('dispatchEvent >>> eventType [', event.type, '], detail [', event.detail, ']')
+        window.log('dispatchEvent >>> eventType [', event.type, '], detail [', event.detail, ']')
         window.dispatchEvent(event);
     }
 

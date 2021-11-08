@@ -16,12 +16,12 @@ class SocketClient {
     initStompClient() {
         let accessToken = UserDetailsHolder.getAccessToken();
 
-        let socket = new SockJS(`${ApplicationConfig.socketEndpoint}?access_token=${accessToken}`, []
+        let socket = new window.SockJS(`${ApplicationConfig.socketEndpoint}?access_token=${accessToken}`, []
             , {
                 timeout: CONNECTION_TIMEOUT,
                 sessionId: () => this.sessionId
             });
-        this.stompClient = Stomp.over(socket);
+        this.stompClient = window.Stomp.over(socket);
         this.stompClient.debug = (msg) => {
             console.debug('stompClient : ', msg);
         };
@@ -46,7 +46,7 @@ class SocketClient {
     }
 
     tryConnect = () => {
-        log('SocketClient.tryConnect > ', this.tryCount, ' at : ', new Date())
+        window.log('SocketClient.tryConnect > ', this.tryCount, ' at : ', new Date())
         if (this.isConnected()) {
             return 0;
         }

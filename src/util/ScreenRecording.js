@@ -18,7 +18,7 @@ function getMimeTypeSupport() {
     if (!mimeType) {
         throw new Error('mediaType not supported');
     }
-    log('using MimeType ', mimeType)
+    window.log('using MimeType ', mimeType)
     return mimeType;
 
 }

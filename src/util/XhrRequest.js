@@ -43,7 +43,7 @@ function sendRequest(url, method, data, headers, dispatchError = true) {
 
 function dispatchErrors(errors) {
     let {blocking, message: errorMessage} = errors[0];
-    log('response.errors >> ', 'blocking [ ', blocking, ' ] ; ', ' messages = ', errorMessage)
+    window.log('response.errors >> ', 'blocking [ ', blocking, ' ] ; ', ' messages = ', errorMessage)
     let applicationEvent = ApplicationEvent.buildEvent(
         ApplicationEventTypes.SERVER_EXCEPTION,
         {blocking, errorMessage});

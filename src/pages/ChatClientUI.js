@@ -4,6 +4,7 @@ import ChatConversation from "../components/chat/ChatConversation";
 import ChatFooter from "../components/chat/ChatFooter";
 
 function ChatClientUI() {
+
     return <div className="container-fluid chat-container">
         <ChatHeader/>
         <ChatConversation/>

@@ -1,28 +1,37 @@
-import { useState, useEffect } from "react";
-import { BehaviorSubject } from "rxjs";
+import {useEffect, useState} from "react";
+import {BehaviorSubject} from "rxjs";
 
 const subjects = {};
 
-function getNewSubject(initValue) {
-    return new BehaviorSubject(initValue);
+/*class State {
+
+    constructor(initialValue) {
+        this.subject = new BehaviorSubject(initialValue);
+    }
+
+    add = (message) => this.subject.next(message)
+    subscribe = () => this.subject.subscribe
+    value = () => this.subject.value
+}*/
+
+function getState(subjectName, initialVal) {
+    if (!subjects[subjectName]) {
+        subjects[subjectName] = new BehaviorSubject(initialVal);
+    }
+    return subjects[subjectName];
 }
 
-export const getSharedStateValue = (subjectName) => {
+const getSharedStateValue = (subjectName) => {
     if (!subjects[subjectName]) {
         return undefined;
     }
     const subject = subjects[subjectName];
     return subject.value;
-};
+}
 
-export const useSharedState = (subjectName, initial) => {
-    const [value, setValue] = useState(initial);
-
-    if (!subjects[subjectName]) {
-        subjects[subjectName] = getNewSubject(initial);
-    }
-
-    const subject = subjects[subjectName];
+const useSharedState = (subjectName, initialVal) => {
+    const [value, setValue] = useState(initialVal);
+    const subject = getState(subjectName, initialVal);
 
     useEffect(() => {
         const subscription = subject.subscribe((message) => {
@@ -40,5 +49,7 @@ export const useSharedState = (subjectName, initial) => {
         subject.next(val);
     }
 
-    return {state:value, setState};
+    return {state: value, setState};
 }
+
+export {useSharedState, getState, getSharedStateValue}

@@ -1,5 +1,34 @@
+import {useSharedState} from "../../states/sharedState"
+
 function ChatConversion() {
-    return <div className="chat-conversion col" id="chat_fullscreen"/>
+    let {state: messages} = useSharedState("MESSAGES", [])
+
+    return <div className="chat-conversion col" id="chat_fullscreen">
+        {
+            messages && messages.map((message, index) => (
+                <ChatMessageItem key={message.id} message={message}/>
+            ))
+        }
+    </div>
 }
 
-export default ChatConversion;
+function ChatMessageItem({message}) {
+    return <div className={`chat-msg-item  ${message.isMessageOut ? 'chat-msg-out-item' :'chat-msg-in-item'}`} data-message-id={message.id}>
+        <div className="row" style={{cursor: 'pointer'}}>
+            <div className='col-12 p-2 chat-msg-content'
+                 style={{whiteSpace: 'pre-line'}}>
+                {message.payload}
+            </div>
+        </div>
+        <div className="row">
+            <div className="col-4 chat-msg-item-delivery">
+                <i className="message-delivery-status-icon fal fa-xs"/>
+            </div>
+            <div className="col-8 chat-msg-item-time">
+                {message.sentTime}
+            </div>
+        </div>
+    </div>
+}
+
+export default ChatConversion

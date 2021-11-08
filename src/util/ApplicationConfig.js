@@ -1,4 +1,4 @@
-const CHAT_SERVER_URL = `${process.env.CHAT_SERVER}`;
+const CHAT_SERVER_URL = `http://192.168.103.34:9000`;
 
 export default class ApplicationConfig {
 
