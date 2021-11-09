@@ -1,15 +1,17 @@
-import React from "react"
+import React, {useEffect, useState} from "react"
+import {useSharedState} from "../../states/sharedState";
+import StateNames from "../../model/StateNames";
+import ApplicationConfig from "../../util/ApplicationConfig";
+import XhrRequest from "../../util/XhrRequest";
 
 function ChatHeader() {
     return <React.Fragment>
         <div className="chat-header col">
             <div className="row">
-                <div className="col-10 pt-2">
-                    <OnlineAgents/>
-                </div>
+                <UserAgentContainer/>
                 <ChatHeaderToolbar/>
             </div>
-          <ConnectionState/>
+            <ConnectionState/>
         </div>
     </React.Fragment>
 }
@@ -23,25 +25,59 @@ function ChatHeaderToolbar() {
               title="maximize">
                     </span>
 
-        <i className="fal fa-question-circle" onClick={()=>document.querySelector('#help-link').click()}
+        <i className="fal fa-question-circle" onClick={() => document.querySelector('#help-link').click()}
            style={{fontSize: '1.2em'}}/>
         <i className="fal fa-times fa-mid" id="chat_box_close" title="close"/>
     </div>
 }
-function OnlineAgents() {
-    return  <div className="online-agent-list" style={{display: 'none'}}>
+
+function UserAgentContainer() {
+    let {state: currentAgent} = useSharedState(StateNames.CURRENT_AGENT, null)
+    return <div className="col-10 pt-2">
+        {
+            currentAgent ? <CurrentAgent agentInfo={currentAgent}/> :
+                <OnlineAgentList/>
+        }
     </div>
 }
-function SelectedAgent() {
-    return <div id="useragent-profile" style={{display: 'none'}}>
+
+function OnlineAgentList() {
+    let [agentList,setAgentList]=useState([])
+    useEffect(()=>{
+        const ONLINE_AGENT_URL = `${ApplicationConfig.serverUrl}/onlineAgents`;
+        XhrRequest.GET(ONLINE_AGENT_URL).then(onlineAgents => {
+            if (onlineAgents && onlineAgents.length > 0) {
+                setAgentList(onlineAgents)
+            }
+        }).catch(ex => {
+            console.error("exception server ", ex)
+           /* EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(EventTypes.SERVER_EXCEPTION,
+                {
+                    errorMessage: 'service is unavailable'
+                }))*/
+        })
+    },[])
+
+    return <div className="online-agent-list">
+        {
+            agentList.map(({nickname, image}, index) => (
+                <img key={index} src={image} title={nickname} className={`agent-profile-image ${index > 0 ? 'overlap-image' : ''}`}  alt="profile"/>
+            ))
+        }
+    </div>
+}
+
+function CurrentAgent({agentInfo}) {
+    let { agentNickname, agentImage}=agentInfo
+    return <div id="useragent-profile" >
         <div className="row" style={{alignItems: 'center'}}>
             <div className="col-auto">
-                <img alt="profile" className="agent-profile-image" id="useragent-image"/>
+                <img src={agentImage} alt="profile" className="agent-profile-image" id="useragent-image"/>
             </div>
             <div className="col p-0">
                 <div className="row">
                     <div className="online-agent-name col-12" id="useragent-name">
-
+                        {agentNickname}
                     </div>
                     <div className="col-12">
                         <span className="useragent-state" id="useragent-state">online</span>
@@ -51,8 +87,10 @@ function SelectedAgent() {
         </div>
     </div>
 }
+
 function ConnectionState() {
-    return   <div className="row" id="connection-state"
-                  style={{color: '#F5F5F5', direction: 'ltr', textAlign: 'center'}}/>
+    return <div className="row" id="connection-state"
+                style={{color: '#F5F5F5', direction: 'ltr', textAlign: 'center'}}/>
 }
+
 export default ChatHeader

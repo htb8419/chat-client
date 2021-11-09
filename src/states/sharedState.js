@@ -35,6 +35,7 @@ const useSharedState = (subjectName, initialVal) => {
 
     useEffect(() => {
         const subscription = subject.subscribe((message) => {
+            console.log('subject.subscribe , ',message)
             setValue(message);
         });
 

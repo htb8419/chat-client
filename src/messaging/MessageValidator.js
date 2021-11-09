@@ -6,6 +6,7 @@ class MessageValidator {
 
     static validate(message) {
         if (!MessageValidator.isValid(message)) {
+            console.error("the message is invalid >> ",message)
             throw new Error('invalid message schema')
         }
     }

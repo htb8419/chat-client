@@ -1,3 +1,4 @@
 export default {
-    MESSAGES:"MESSAGES"
+    MESSAGES:"MESSAGES",
+    CURRENT_AGENT:"CURRENT_AGENT"
 }

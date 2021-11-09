@@ -23,7 +23,7 @@ class SocketClient {
             });
         this.stompClient = window.Stomp.over(socket);
         this.stompClient.debug = (msg) => {
-            console.debug('stompClient : ', msg);
+            //console.info('stompClient : ', msg);
         };
     }
 

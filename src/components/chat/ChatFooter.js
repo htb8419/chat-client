@@ -7,12 +7,11 @@ function ChatFooter() {
         if (!visibleFileIcon && e.target.value === '') {
             setVisibleFileIcon(true)
         } else {
-            if (visibleFileIcon) {
+            if (visibleFileIcon && e.target.value.length > 0) {
                 setVisibleFileIcon(false)
             }
         }
     }
-    console.log("render ChatFooter")
 
     return <div className="chat-box-footer col">
         <div className="row m-0" style={{height: '100%'}}>
@@ -34,18 +33,21 @@ function ChatFooter() {
 
 function InputMessageBox({onKeyUp}) {
     let [message, setMessage] = useState("")
-    const onKeyDown = (event) => {
+    const onKeyPress = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
-            ChatService.sendTextMessage(message)
-            setMessage("")
+            let textMessage = message.trim()
+            if (message) {
+                ChatService.sendTextMessage(textMessage)
+                setMessage("")
+            }
         }
     }
     return <textarea className="chat-input-message" id="chatSend" name="chat_message"
                      placeholder="پیامی ارسال کنید ..."
                      value={message}
                      onChange={(e) => setMessage(e.target.value)}
-                     onKeyDown={onKeyDown}
+                     onKeyPress={onKeyPress}
                      onKeyUp={onKeyUp}>
     </textarea>
 }
