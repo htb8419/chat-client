@@ -35,7 +35,6 @@ const useSharedState = (subjectName, initialVal) => {
 
     useEffect(() => {
         const subscription = subject.subscribe((message) => {
-            console.log('subject.subscribe , ',message)
             setValue(message);
         });
 
@@ -49,7 +48,6 @@ const useSharedState = (subjectName, initialVal) => {
     function setState(val) {
         subject.next(val);
     }
-
     return {state: value, setState};
 }
 

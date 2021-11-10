@@ -9,6 +9,10 @@ class ChatService {
         ChatService.sendMessage(MessageTypes.TEXT, payload)
     }
 
+    static sendFileMessage(payload) {
+        ChatService.sendMessage(MessageTypes.FILE, payload)
+    }
+
     static sendMessage(messageType, payload) {
 
         window.chatManager.buildAndSendMessage(messageType, payload)

@@ -7,15 +7,18 @@ import ChatApplicationEvents from "../model/EventTypes";
 class FileApi {
     static upload = (file) => {
         if (!file) {
-            console.error("selected file is undefined")
-            return;
+            throw new Error("selected file is undefined")
         }
+
         let data = new FormData()
         data.append('file', file)
-        const {name: fileName, size: fileSize, type: fileMimeType} = file;
-
+        let {name: fileName, size: fileSize, type: fileMimeType} = file
+        if(!fileMimeType || fileMimeType===''){
+            fileMimeType="text/plain"
+        }
         XhrRequest.POST(ApplicationConfig.fileEndpoint, data).then(fileId => {
-                EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(ChatApplicationEvents.SEND_FILE, {
+                EventDispatcher.dispatchEvent(
+                    ApplicationEvent.buildEvent(ChatApplicationEvents.SEND_FILE, {
                     fileId,
                     fileName,
                     fileSize,

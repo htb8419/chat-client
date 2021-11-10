@@ -1,14 +1,14 @@
 import React from "react"
-import ChatHeader from "../components/chat/ChatHeader";
+import ChatHeaderContainer from "../components/chat/header/ChatHeaderContainer";
 import ChatConversation from "../components/chat/ChatConversation";
-import ChatFooter from "../components/chat/ChatFooter";
+import ChatFooterContainer from "../components/chat/footer/ChatFooterContainer";
 
 function ChatClientUI() {
 
     return <div className="container-fluid chat-container">
-        <ChatHeader/>
+        <ChatHeaderContainer/>
         <ChatConversation/>
-        <ChatFooter/>
+        <ChatFooterContainer/>
     </div>
 }
 
