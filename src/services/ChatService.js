@@ -43,10 +43,6 @@ class ChatService {
 
         }
     }
-    static onOpenConversationEvent(message){
-        let state = getState(StateNames.CURRENT_AGENT, null);
-        state.next(message.payload)
-    }
 
     static getMessageState() {
         return getState(StateNames.MESSAGES, []);

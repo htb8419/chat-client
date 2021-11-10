@@ -3,6 +3,8 @@ import {useSharedState} from "../../states/sharedState";
 import StateNames from "../../model/StateNames";
 import ApplicationConfig from "../../util/ApplicationConfig";
 import XhrRequest from "../../util/XhrRequest";
+import {fromEvent} from "rxjs"
+import ChatApplicationEvents from "../../model/EventTypes"
 
 function ChatHeader() {
     return <React.Fragment>
@@ -32,7 +34,15 @@ function ChatHeaderToolbar() {
 }
 
 function UserAgentContainer() {
-    let {state: currentAgent} = useSharedState(StateNames.CURRENT_AGENT, null)
+    let [currentAgent,setCurrentAgent] = useState( null)
+    console.log("render UserAgentContainer")
+    useEffect(() => {
+        const subscription= fromEvent(window,ChatApplicationEvents.OPEN_CONVERSATION).subscribe(message=>{
+            console.log('fromEvent >> ',message)
+            setCurrentAgent(message.detail.payload)
+        })
+        return () => subscription.unsubscribe();
+    }, []);
     return <div className="col-10 pt-2">
         {
             currentAgent ? <CurrentAgent agentInfo={currentAgent}/> :

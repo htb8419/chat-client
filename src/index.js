@@ -32,9 +32,6 @@ function initializeChatEngine(userDetails) {
     let chatManager = new ChatManager();
     window.chatManager = chatManager
     chatManager.onSessionConnect()
-    EventDispatcher.registerEventListener(ChatApplicationEvents.OPEN_CONVERSATION, ChatService.onOpenConversationEvent)
-
-
     ReactDOM.render(
         <React.StrictMode>
             <App/>
