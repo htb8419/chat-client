@@ -5,7 +5,7 @@ import ConnectionState from './ConnectionState'
 
 function ChatHeaderContainer() {
     return <React.Fragment>
-        <div className="chat-header col">
+        <div className="chat-header">
             <div className="row">
                 <UserAgentContainer/>
                 <ChatHeaderToolbar/>

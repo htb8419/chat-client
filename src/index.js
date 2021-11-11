@@ -5,9 +5,6 @@ import ChatManager from './messaging/ChatManager'
 
 import UserDetailsHolder from "./util/UserDetailsHolder"
 import ErrorLogger from "./util/ErrorLogger"
-import EventDispatcher from "./util/EventDispatcher";
-import ChatApplicationEvents from "./model/EventTypes";
-import ChatService from "./services/ChatService";
 
 window.log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
 const log = window.log

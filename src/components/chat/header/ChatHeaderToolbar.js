@@ -9,9 +9,9 @@ function ChatHeaderToolbar() {
               title="maximize">
                     </span>
 
-        <i className="fal fa-question-circle"
+        <i className="fal fa-question-circle fa-mid"
            onClick={() => document.querySelector('#help-link').click()}
-           style={{fontSize: '1.2em'}}/>
+           />
         <i className="fal fa-times fa-mid" title="close"/>
     </div>
 }

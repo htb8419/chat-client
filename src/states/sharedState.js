@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {BehaviorSubject} from "rxjs";
+import {BehaviorSubject, Subject} from "rxjs";
 
 const subjects = {};
 
@@ -14,9 +14,9 @@ const subjects = {};
     value = () => this.subject.value
 }*/
 
-function getState(subjectName, initialVal) {
+function getSharedState(subjectName, initialVal) {
     if (!subjects[subjectName]) {
-        subjects[subjectName] = new BehaviorSubject(initialVal);
+        subjects[subjectName] = initialVal ? new BehaviorSubject(initialVal) : new Subject();
     }
     return subjects[subjectName];
 }
@@ -31,7 +31,7 @@ const getSharedStateValue = (subjectName) => {
 
 const useSharedState = (subjectName, initialVal) => {
     const [value, setValue] = useState(initialVal);
-    const subject = getState(subjectName, initialVal);
+    const subject = getSharedState(subjectName, initialVal);
 
     useEffect(() => {
         const subscription = subject.subscribe((message) => {
@@ -48,7 +48,8 @@ const useSharedState = (subjectName, initialVal) => {
     function setState(val) {
         subject.next(val);
     }
+
     return {state: value, setState};
 }
 
-export {useSharedState, getState, getSharedStateValue}
+export {useSharedState,getSharedState, getSharedStateValue}

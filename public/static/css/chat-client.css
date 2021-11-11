@@ -15,9 +15,9 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --header-container-height: 12%;
-    --conversation-container-height: 78%;
-    --footer-container-height: 10%;
+    --header-container-height: 13%;
+    --conversation-container-height: 75%;
+    --footer-container-height: 12%;
 }
 
 @font-face {
@@ -149,17 +149,22 @@ textarea.chat-input-message {
 }
 
 #emoji-container {
-    font-size: 1.2rem;
-    z-index: 1;
     position: absolute;
+    z-index: 1;
     box-shadow: rgb(0 0 0) 1px 1px 5px 1px;
     border-radius: 5px;
-    bottom: 5em;
-    left: 0.5rem;
-    right: 0.5rem;
-    display: block;
+    bottom: calc(var(--footer-container-height) + 0.3rem);
+    left: 0.6rem;
+    right: 0.6rem;
     background-color: #FFF;
     animation: action-bounce 450ms;
+}
+
+.emoji-icon {
+    text-align: center;
+    font-size: 2rem;
+    cursor: pointer;
+    border-radius: 50%;
 }
 
 #conversation-score-container {
@@ -182,15 +187,6 @@ textarea.chat-input-message {
 
 #conversation-score-container i:hover {
     transform: scale(1.2);
-}
-
-.emoji-icon:hover {
-    transform: scale(1.1);
-}
-
-.emoji-icon {
-    cursor: pointer;
-    border-radius: 50%;
 }
 
 /*chat-conversion-panel*/

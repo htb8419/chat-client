@@ -1,4 +1,4 @@
-import {getState,} from '../states/sharedState'
+import {getSharedState} from '../states/sharedState'
 import MessageTypes from "../model/MessageTypes";
 import StateNames from "../model/StateNames";
 import ChatApplicationEvents from "../model/EventTypes";
@@ -49,7 +49,7 @@ class ChatService {
     }
 
     static getMessageState() {
-        return getState(StateNames.MESSAGES, []);
+        return getSharedState(StateNames.MESSAGES, []);
     }
 }
 

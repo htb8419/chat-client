@@ -3,16 +3,17 @@ import MessageDeliveryStatus from "../../model/MessageDeliveryStatus";
 import {ChatMessage} from "../../model";
 import UserDetailsHolder from "../../util/UserDetailsHolder";
 import ApplicationConfig from "../../util/ApplicationConfig";
-import {useEffect} from "react";
+import React, {useEffect} from "react";
 
 function ChatConversion() {
     let {state: messages} = useSharedState("MESSAGES", [])
     let messageContainerRef;
-    useEffect(()=>{
+    useEffect(() => {
         messageContainerRef.scrollTo(0, messageContainerRef.scrollHeight);
-    },[messages])
+    }, [messages])
 
-    return <div ref={(ref)=>messageContainerRef=ref} className="chat-conversion col">
+    return <div ref={(ref) => messageContainerRef = ref} className="chat-conversion">
+
         {
             messages && messages.map((message) => (
                 <ChatMessageItem key={message.headers.messageId} message={message}/>
@@ -31,7 +32,7 @@ function ChatMessageItem({message}) {
     const MessageContent = isTextMessage ? TextMessageContent : FileMessageContent
 
     let downloadFormRef;
-    return <div onClick={()=>downloadFormRef.submit()}
+    return <div onClick={() => downloadFormRef.submit()}
                 className={`chat-msg-item ${message.isMessageOut ?
                     'chat-msg-out-item' : 'chat-msg-in-item'}`}>
         <div className="row" style={{cursor: 'pointer'}}>
@@ -46,17 +47,17 @@ function ChatMessageItem({message}) {
             </div>
         </div>
         {
-            !isTextMessage && <FileDownloader formRef={(ref)=>downloadFormRef=ref} fileId={message.payload}/>
+            !isTextMessage && <FileDownloader formRef={(ref) => downloadFormRef = ref} fileId={message.payload}/>
         }
     </div>
 }
 
 function FileDownloader({formRef, fileId}) {
     let accessToken = UserDetailsHolder.getAccessToken();
-    return <form ref={formRef} action={ApplicationConfig.fileEndpoint+"/download"}
+    return <form ref={formRef} action={ApplicationConfig.fileEndpoint + "/download"}
                  method="POST" hidden={true} target="_blank">
         <input type="text" name="fileId" value={fileId} readOnly={true}/>
-        <input type="text" name="access_token" value={accessToken}  readOnly={true}/>
+        <input type="text" name="access_token" value={accessToken} readOnly={true}/>
     </form>
 }
 
