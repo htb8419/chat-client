@@ -1,14 +1,9 @@
-import React from "react";
+import React, {memo, useRef} from "react";
 import FileApi from "../../../api/FileApi";
 
-function SendFileButton({render}) {
-    if (!render) {
-        return null
-    }
-    let inputFileRef;
-    const clickHandler=(e)=>{
-        inputFileRef.click();
-    }
+function SendFileButton() {
+    let inputFileRef=useRef(null);
+
     const onSelectFile = (event) => {
         let {files} = event.target
         if (files && files.length > 0) {
@@ -17,9 +12,9 @@ function SendFileButton({render}) {
     }
 
     return <React.Fragment>
-        <i onClick={clickHandler} className="col-auto p-0 fal fa-paperclip fa-mid" title="send file"/>
-        <input ref={(ref)=>inputFileRef=ref} type="file" onChange={onSelectFile} hidden={true}/>
+        <i onClick={()=>inputFileRef.current.click()} className="col-auto p-0 fal fa-paperclip fa-mid" title="send file"/>
+        <input ref={inputFileRef} type="file" onChange={onSelectFile} hidden={true}/>
     </React.Fragment>
 }
 
-export default SendFileButton
+export default memo(SendFileButton)

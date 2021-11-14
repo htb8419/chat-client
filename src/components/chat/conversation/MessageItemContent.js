@@ -23,4 +23,4 @@ const MessageItemContent = ({message}) => {
 
 }
 
-export default memo(MessageItemContent)
+export default MessageItemContent

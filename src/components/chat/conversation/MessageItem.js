@@ -1,12 +1,11 @@
 import MessageItemContent from "./MessageItemContent";
 import MessageItemFooter from "./MessageItemFooter";
-import {memo} from "react";
 
 const MessageItem = ({message}) => {
-
-    return <div className={`chat-msg-item ${message.isMessageOut ? 'chat-msg-out-item' : 'chat-msg-in-item'}`}>
+    let {isMessageOut, deliveryState, messageTime} = message;
+    return <div className={`chat-msg-item ${isMessageOut ? 'chat-msg-out-item' : 'chat-msg-in-item'}`}>
         <MessageItemContent message={message}/>
-        <MessageItemFooter deliveryState={message.deliveryState} messageTime={message.messageTime}/>
+        <MessageItemFooter deliveryState={deliveryState} messageTime={messageTime}/>
     </div>
 }
 export default MessageItem

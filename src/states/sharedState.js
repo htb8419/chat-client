@@ -14,9 +14,9 @@ const subjects = {};
     value = () => this.subject.value
 }*/
 
-function getSharedState(subjectName, initialVal,isBehavior) {
+function getSharedState(subjectName, initialVal, isBehavior) {
     if (!subjects[subjectName]) {
-        subjects[subjectName] =isBehavior ? new BehaviorSubject(initialVal) : new Subject();
+        subjects[subjectName] = isBehavior ? new BehaviorSubject(initialVal) : new Subject();
     }
     return subjects[subjectName];
 }
@@ -29,21 +29,13 @@ const getSharedStateValue = (subjectName) => {
     return subject.value;
 }
 
-const useSharedState = (subjectName, initialVal,subscribeFunc) => {
-    const [state, setInternalState] = useState(initialVal);
-    const subject = getSharedState(subjectName,initialVal);
+const useSharedState = (subjectName, initialVal, isBehavior) => {
+    const [state, setInternalState] = useState();
+    const subject = getSharedState(subjectName, initialVal, isBehavior);
 
     useEffect(() => {
-
-        const subscription = subject.subscribe((next) => {
-            if(!next){
-                return
-            }
-            if(subscribeFunc){
-                subscribeFunc.call(null,next,setInternalState)
-            }else {
-                setInternalState(next);
-            }
+        const subscription = subject.subscribe(newState => {
+            setInternalState(newState);
         });
 
         return () => {
@@ -57,7 +49,7 @@ const useSharedState = (subjectName, initialVal,subscribeFunc) => {
         subject.next(val);
     }
 
-    return {state, setState};
+    return [state, setState];
 }
 
-export {useSharedState,getSharedState, getSharedStateValue}
+export {useSharedState, getSharedState, getSharedStateValue}

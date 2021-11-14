@@ -10,13 +10,6 @@ import ChatApplicationEvents from "../../../model/EventTypes";
 import useCustomEvent from "../../../states/useCustomEvent";
 
 
-const sendMessage = (messageType, payload) => {
-    window.chatManager.buildAndSendMessage(messageType, payload)
-        .then((message) => {
-            console.log("send message >> ", message)
-            ChatService.getMessageState().next(message)
-        });
-}
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
@@ -32,7 +25,7 @@ function ChatFooterContainer() {
 
     useEffect(() => setVisibleFileIcon(message === ''), [message])
 
-    useCustomEvent(ChatApplicationEvents.SEND_FILE, [], message => ChatService.sendFileMessage(message.detail))
+    useCustomEvent(ChatApplicationEvents.SEND_FILE, [], message => ChatService.sendFileMessage(message))
 
     return <div className="chat-box-footer">
         <div className="row m-0" style={{height: '100%'}}>
@@ -45,8 +38,8 @@ function ChatFooterContainer() {
                     <ScreenRecorderButton/>
                     <SendScreenshotButton/>
                     <SendEmojiButton/>
-                    <SendFileButton render={visibleFileIcon}/>
-                    <SendTextButton render={!visibleFileIcon} onClick={sendTextMessage}/>
+                    {visibleFileIcon && <SendFileButton />}
+                    {!visibleFileIcon && <SendTextButton  onClick={sendTextMessage}/>}
                 </div>
             </div>
         </div>
