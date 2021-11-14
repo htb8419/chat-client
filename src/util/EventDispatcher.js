@@ -10,5 +10,7 @@ class EventDispatcher {
         });
     }
 }
+function publishEvent() {
 
+}
 export default EventDispatcher;

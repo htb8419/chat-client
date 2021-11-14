@@ -1,16 +1,21 @@
-import React from "react"
+import React, {useEffect} from "react"
 import ChatHeaderContainer from "../components/chat/header/ChatHeaderContainer";
-import ChatConversation from "../components/chat/ChatConversation";
 import ChatFooterContainer from "../components/chat/footer/ChatFooterContainer";
-import EmojiContainer from "../components/chat/emoji/EmojiContainer";
+import ChatManager from "../messaging/ChatManager";
+import ConversionContainer from "../components/chat/conversation/ConversionContainer";
 
 function ChatClientUI() {
+    useEffect(() => {
+        let chatManager = new ChatManager();
+        window.chatManager = chatManager
+        chatManager.connect()
+    }, [])
 
     return <div className="container-fluid chat-container">
         <ChatHeaderContainer/>
-        <ChatConversation/>
+        <ConversionContainer/>
         <ChatFooterContainer/>
-        <EmojiContainer/>
+        {/*<EmojiContainer/>*/}
     </div>
 }
 

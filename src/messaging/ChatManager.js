@@ -18,7 +18,6 @@ class ChatManager {
         this.messageBuilder = new ChatMessageBuilder()
         this.closedConversationFlag = false;
 
-
         EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_DISCONNECT, this.onSessionDisconnect)
         EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_CONNECTED, this.onSessionConnected)
         EventDispatcher.registerEventListener(ApplicationEventTypes.CONNECTION_REFUSED, this.onConnectionRefused)
@@ -72,7 +71,7 @@ class ChatManager {
         this.socketClient.disconnect()
     }
 
-    onSessionConnect = () => {
+    connect = () => {
         this.socketClient.connect()
     }
 
@@ -91,6 +90,7 @@ class ChatManager {
     }
 
     onSessionConnected = () => {
+
         this.socketClient.subscribeUserTopic('message', chatMessageHandler)
         this.socketClient.subscribeUserTopic('event', chatMessageHandler)
     }

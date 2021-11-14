@@ -1,0 +1,12 @@
+import UserDetailsHolder from "../../../util/UserDetailsHolder";
+import ApplicationConfig from "../../../util/ApplicationConfig";
+
+const FileDownloader = ({formRef, fileId}) => {
+    let accessToken = UserDetailsHolder.getAccessToken();
+    return <form ref={formRef} action={ApplicationConfig.fileEndpoint + "/download"}
+                 method="POST" hidden={true} target="_blank">
+        <input type="text" name="fileId" value={fileId} readOnly={true}/>
+        <input type="text" name="access_token" value={accessToken} readOnly={true}/>
+    </form>
+}
+export default FileDownloader

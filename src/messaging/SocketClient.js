@@ -46,7 +46,7 @@ class SocketClient {
     }
 
     tryConnect = () => {
-        window.log('SocketClient.tryConnect > ', this.tryCount, ' at : ', new Date())
+        window.log('SocketClient.tryConnect > ', this.tryCount, ' , @ ', new Date())
         if (this.isConnected()) {
             return 0;
         }

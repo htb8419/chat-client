@@ -26,15 +26,13 @@ window.onmessage = (event) => {
 
 function initializeChatEngine(userDetails) {
     UserDetailsHolder.setUserDetails(userDetails)
-    let chatManager = new ChatManager();
-    window.chatManager = chatManager
-    chatManager.onSessionConnect()
     ReactDOM.render(
         <React.StrictMode>
-            <App/>
+            <App />
         </React.StrictMode>,
         document.getElementById('root')
     )
+
 }
 
 const testChatClient = () => {

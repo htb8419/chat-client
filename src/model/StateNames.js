@@ -1,4 +1,0 @@
-export default {
-    MESSAGES:"MESSAGES",
-    CURRENT_AGENT:"CURRENT_AGENT"
-}

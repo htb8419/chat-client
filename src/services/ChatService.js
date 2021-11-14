@@ -1,10 +1,10 @@
 import {getSharedState} from '../states/sharedState'
 import MessageTypes from "../model/MessageTypes";
-import StateNames from "../model/StateNames";
+import StateNames from "../model/SubjectTypes";
 import ChatApplicationEvents from "../model/EventTypes";
 
-
 class ChatService {
+
     static sendTextMessage(payload) {
         ChatService.sendMessage(MessageTypes.TEXT, payload)
     }
@@ -14,28 +14,22 @@ class ChatService {
     }
 
     static sendMessage(messageType, payload) {
-
         window.chatManager.buildAndSendMessage(messageType, payload)
-            .then(message => {
-                let sentTime = new Date().toLocaleTimeString('en-US', {hour12: false})
-                let newMessage = {
-                    ...message,
-                    sentTime,
-                    isMessageOut: true
-                }
+            .then((message) => {
                 let messageState = ChatService.getMessageState();
-                messageState.next([...messageState.value, newMessage])
+                messageState.next([...messageState.value,message])
             });
     }
 
-    static receivedMessage(eventType, message) {
+    static receivedMessage(message) {
+        window.chatManager.sendDelivery(message)
+        let messageState = ChatService.getMessageState();
+        messageState.next([...messageState.value,message])
+    }
 
-        if (eventType === ChatApplicationEvents.MESSAGE_RECEIVED) {
-            window.chatManager.sendDelivery(message)
-            let sentTime = new Date().toLocaleTimeString('en-US', {hour12: false})
-            let messageState = ChatService.getMessageState();
-            messageState.next([...messageState.value, {...message, sentTime, isMessageOut: false}])
-        } else if (eventType === ChatApplicationEvents.MESSAGE_DELIVERY) {
+    static receivedEventMessage(eventType, message) {
+        console.log("receivedEventMessage >> ",eventType, message)
+        if (eventType === ChatApplicationEvents.MESSAGE_DELIVERY) {
             let {messageId, deliveryStatus} = message.payload;
             let messageState = ChatService.getMessageState();
             let messageList = messageState.value;
@@ -44,12 +38,11 @@ class ChatService {
             messageState.next([...messageList])
         } else if (eventType === ChatApplicationEvents.OPEN_CONVERSATION) {
             console.log("openConversation >> ", message.payload)
-
         }
     }
 
     static getMessageState() {
-        return getSharedState(StateNames.MESSAGES, []);
+        return getSharedState(StateNames.CHAT_MESSAGES, [], true);
     }
 }
 

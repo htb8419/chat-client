@@ -3,9 +3,15 @@ import MessageHeaders from "./MessageHeaders";
 
 class ChatMessage {
 
-    constructor(payload, headers) {
+    constructor(payload, headers, isMessageOut = true) {
         this.payload = payload;
         this.headers = headers;
+        this.isMessageOut = isMessageOut
+        this._messageTime = new Date().toLocaleTimeString('en-US', {hour12: false})
+    }
+
+    get messageTime() {
+        return this._messageTime
     }
 
     static isEventMessage(message) {
@@ -27,6 +33,14 @@ class ChatMessage {
             typeof message === 'object' &&
             message.hasOwnProperty('headers') &&
             message.headers[MessageHeaders.MESSAGE_TYPE] === MessageTypes.FILE
+    }
+
+    getHeaderValue(header) {
+        return this.headers[header]
+    }
+
+    getEventType() {
+        return this.headers[MessageHeaders.EVENT_TYPE]
     }
 
     getMessageId() {

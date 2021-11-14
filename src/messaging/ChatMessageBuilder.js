@@ -32,9 +32,9 @@ class ChatMessageBuilder {
                 message = new ChatMessage(fileId, {
                     ...restFileInfo,
                     ...headers
-                })
+                },true)
             } else {
-                message = new ChatMessage(payload, headers)
+                message = new ChatMessage(payload, headers,true)
             }
 
             resolve(message)

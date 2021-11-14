@@ -1,6 +1,4 @@
-import ApplicationEvent from '../model/ApplicationEvent'
 import ChatApplicationEvents from '../model/EventTypes'
-import EventDispatcher from "../util/EventDispatcher";
 import ChatMessage from "../model/ChatMessage";
 import MessageHeaders from "../model/MessageHeaders";
 import {decryptMessage} from "../util/Crypto";
@@ -11,11 +9,13 @@ function handleMessage(message) {
     //message.ack();
     let eventType = getEventType(message)
     let payload = getMessagePayload(message);
+    let chatMessage = new ChatMessage(payload, message.headers,false);
+    if(eventType === ChatApplicationEvents.MESSAGE_RECEIVED){
+        ChatService.receivedMessage(chatMessage)
+    }else {
+        ChatService.receivedEventMessage(eventType,chatMessage)
+    }
 
-    let chatMessage = new ChatMessage(payload, message.headers);
-    ChatService.receivedMessage(eventType,chatMessage)
-    //let applicationEvent = ApplicationEvent.buildEvent(eventType, chatMessage);
-    //EventDispatcher.dispatchEvent(applicationEvent);
 }
 
 function getEventType(message) {
