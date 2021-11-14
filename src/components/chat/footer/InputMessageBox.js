@@ -5,13 +5,14 @@ import {ApplicationEventTypes} from "../../../model";
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let emojiSymbol = useCustomEvent(ApplicationEventTypes.ADD_EMOJI);
     let textareaRef = useRef(null)
+
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
             sendTextMessage()
         }
     }
-    useEffect(() => textareaRef.current.focus(), []);
+    useEffect(() => textareaRef.current.focus(), [textareaRef.current]);
     useEffect(() => {
         let textAreaEl = textareaRef.current;
         if (emojiSymbol && textAreaEl) {
@@ -19,7 +20,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             setValue((m) => {
                 let section1 = m.substring(0, cursorPosition)
                 let section2 = m.substring(cursorPosition)
-                return section1 + emojiSymbol + section2
+                return section1 + emojiSymbol.symbol + section2
             })
             //textAreaEl.selectionStart(cursorPosition+1)
             textAreaEl.focus();

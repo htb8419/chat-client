@@ -8,17 +8,21 @@ import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
 import ChatApplicationEvents from "../../../model/EventTypes";
 import EventDispatcher from "../../../util/EventDispatcher";
+import {useSharedState} from "../../../states/sharedState";
+import SubjectTypes from "../../../model/SubjectTypes";
 
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
     let [message, setMessage] = useState("")
+    let [,setVisibleEmojiContainer] = useSharedState(SubjectTypes.VISIBLE_EMOJI_CONTAINER, false)
 
     const sendTextMessage = () => {
         let textMessage = message.trim()
         if (textMessage) {
-            ChatService.sendTextMessage(textMessage)
             setMessage("")
+            setVisibleEmojiContainer(false)
+            ChatService.sendTextMessage(textMessage)
         }
     }
 
@@ -26,9 +30,13 @@ function ChatFooterContainer() {
     useEffect(() => {
         EventDispatcher.registerEventListener(ChatApplicationEvents.SEND_FILE, ChatService.sendFileMessage)
     }, [])
+    const keyPressHandler = (event) => {
+        if(event.code==="Escape"){
+            setVisibleEmojiContainer(false)
+        }
+    }
 
-
-    return <div className="chat-box-footer">
+    return <div className="chat-box-footer" onKeyDown={keyPressHandler}>
         <div className="row m-0" style={{height: '100%'}}>
             <div className="col-9 px-1">
                 <InputMessageBox sendTextMessage={sendTextMessage}
