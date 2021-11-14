@@ -50,6 +50,7 @@ i {
     overflow-y: auto;
     height: var(--conversation-container-height);
     background-image: url("../images/background.png");
+    scrollbar-width:thin;
 }
 
 /*header--start*/
@@ -136,7 +137,7 @@ i {
 }
 
 textarea.chat-input-message {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     resize: none;
     color: #4b4b4b;
     text-align: right;
@@ -202,7 +203,7 @@ textarea.chat-input-message {
     clear: both;
     text-align: right;
     animation: zoomIn 20ms cubic-bezier(.42, 0, .58, 1);
-    box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, 0.3)
+    box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, 0.3);
 }
 
 .chat-conversion .chat-msg-item .chat-avatar {
@@ -259,7 +260,9 @@ textarea.chat-input-message {
     text-align: left;
     padding: 0.2rem;
 }
-
+::-moz-scrolled-content{
+    scrollbar-width: thin;
+}
 ::-webkit-scrollbar {
     width: 0.3rem
 }
@@ -303,10 +306,6 @@ and (max-device-width: 575px) {
     body {
         font-size: 3em;
     }
-
-    textarea.chat-input-message {
-        font-size: 1rem;
-    }
 }
 
 @media all
@@ -314,10 +313,6 @@ and (min-device-width: 576px)
 and (max-device-width: 767px) {
     body {
         font-size: 1.5rem;
-    }
-
-    textarea.chat-input-message {
-        font-size: 1.1rem;
     }
 }
 
@@ -328,18 +323,11 @@ and (max-device-width: 991px) {
         font-size: 1.2rem;
     }
 
-    textarea.chat-input-message {
-        font-size: 1rem;
-    }
 }
 
 @media all
 and (min-device-width: 992px) {
     body {
         font-size: 0.8rem;
-    }
-
-    textarea.chat-input-message {
-        font-size: 1rem;
     }
 }

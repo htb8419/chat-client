@@ -38,11 +38,11 @@ function ChatFooterContainer() {
 
     return <div className="chat-box-footer" onKeyDown={keyPressHandler}>
         <div className="row m-0" style={{height: '100%'}}>
-            <div className="col-9 px-1">
+            <div className="col-8 px-1">
                 <InputMessageBox sendTextMessage={sendTextMessage}
                                  value={message} setValue={setMessage}/>
             </div>
-            <div className="col-3 p-1">
+            <div className="col-4 p-1">
                 <div className="row m-0" style={{justifyContent: 'flex-end'}}>
                     <ScreenRecorderButton/>
                     <SendScreenshotButton/>
