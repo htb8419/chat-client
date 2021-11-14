@@ -1,17 +1,13 @@
-import ChatApplicationEvents from "../../../model/EventTypes";
 import CurrentAgentInfo from "./CurrentAgentInfo";
 import OnlineAgentList from "./OnlineAgentList";
-import useCustomEvent from "../../../states/useCustomEvent";
-import {map} from "rxjs";
+import {useSharedState} from "../../../states/sharedState";
+import SubjectTypes from "../../../model/SubjectTypes";
 
 function UserAgentContainer() {
-
-    let currentAgent = useCustomEvent(ChatApplicationEvents.OPEN_CONVERSATION,[map(m=>m.payload)])
-    console.log('currentAgent >>>>>>>> ', currentAgent)
+    let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
     return <div className="col-10 pt-2">
         {
-            currentAgent ? <CurrentAgentInfo agent={currentAgent}/> :
-                <OnlineAgentList/>
+            currentAgent ? <CurrentAgentInfo agent={currentAgent}/> : <OnlineAgentList/>
         }
     </div>
 }

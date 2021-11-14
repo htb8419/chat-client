@@ -1,6 +1,6 @@
 import UserDetailsHolder from "../util/UserDetailsHolder";
 import EventDispatcher from "../util/EventDispatcher";
-import ApplicationEvent, {ApplicationEventTypes} from "../model/ApplicationEvent";
+import ApplicationEventTypes from "../model/ApplicationEventTypes";
 import ApplicationConfig from "../util/ApplicationConfig";
 
 const MAX_RETRY_CONNECT = 5;
@@ -51,17 +51,17 @@ class SocketClient {
             return 0;
         }
         this.initStompClient();
-        EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(ApplicationEventTypes.CONNECTING))
+        EventDispatcher.dispatchEvent(ApplicationEventTypes.CONNECTING)
         this.stompClient.connect({},
             () => {
                 this.tryCount = 0;
-                EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(ApplicationEventTypes.SESSION_CONNECTED))
+                EventDispatcher.dispatchEvent(ApplicationEventTypes.SESSION_CONNECTED)
             },
             () => {
                 if (this.tryCount++ <= MAX_RETRY_CONNECT) {
                     setTimeout(this.tryConnect, WAITING_RETRY_CONNECT)
                 } else {
-                    EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(ApplicationEventTypes.CONNECTION_REFUSED));
+                    EventDispatcher.dispatchEvent(ApplicationEventTypes.CONNECTION_REFUSED);
                 }
             }
         );
@@ -70,7 +70,7 @@ class SocketClient {
     disconnect = () => {
         if (this.isConnected()) {
             this.stompClient.disconnect(() => {
-                EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(ApplicationEventTypes.SESSION_DISCONNECTED));
+                EventDispatcher.dispatchEvent(ApplicationEventTypes.SESSION_DISCONNECTED);
             })
         } else {
             this.tryCount = MAX_RETRY_CONNECT;

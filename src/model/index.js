@@ -1,7 +1,7 @@
 import MessageHeaders from "./MessageHeaders";
 import ChatMessage from "./ChatMessage";
 import MessageQueue from "./MessageQueue";
-import {ApplicationEventTypes} from "./ApplicationEvent";
+import ApplicationEventTypes from "./ApplicationEventTypes";
 import EventTypes from "./EventTypes";
 
 export {

@@ -13,7 +13,7 @@ function CurrentAgentInfo({agent}) {
                 </div>
                 <div className="col-12">
                         <span className="useragent-state">
-                            online
+                            ( online )
                         </span>
                 </div>
             </div>

@@ -1,7 +1,9 @@
+
 class EventDispatcher {
-    static dispatchEvent(event) {
-        window.log('dispatchEvent >>> eventType [', event.type, '], detail [', event.detail, ']')
-        window.dispatchEvent(event);
+    static dispatchEvent(eventType, detail) {
+        let customEvent = new CustomEvent(eventType, {detail})
+        window.log('dispatchEvent >>> customEvent [', customEvent.type, '], detail [', customEvent.detail, ']')
+        window.dispatchEvent(customEvent);
     }
 
     static registerEventListener(eventType, processFunc) {
@@ -10,7 +12,5 @@ class EventDispatcher {
         });
     }
 }
-function publishEvent() {
 
-}
-export default EventDispatcher;
+export default EventDispatcher

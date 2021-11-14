@@ -1,7 +1,7 @@
 import XhrRequest from "../util/XhrRequest";
 import ApplicationConfig from "../util/ApplicationConfig";
 import EventDispatcher from "../util/EventDispatcher";
-import ApplicationEvent from "../model/ApplicationEvent";
+import ApplicationEvent from "../model/ApplicationEventTypes";
 import ChatApplicationEvents from "../model/EventTypes";
 
 class FileApi {
@@ -17,15 +17,14 @@ class FileApi {
             fileMimeType="text/plain"
         }
         XhrRequest.POST(ApplicationConfig.fileEndpoint, data).then(fileId => {
-                EventDispatcher.dispatchEvent(
-                    ApplicationEvent.buildEvent(ChatApplicationEvents.SEND_FILE, {
+                EventDispatcher.dispatchEvent(ChatApplicationEvents.SEND_FILE, {
                     fileId,
                     fileName,
                     fileSize,
                     fileMimeType
-                }))
+                })
             }
-        ).catch(error => console.log('server error >> ', error));
+        ).catch(error => console.error('server error >> ', error));
     }
 
 }

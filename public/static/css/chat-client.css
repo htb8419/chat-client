@@ -305,7 +305,7 @@ and (max-device-width: 575px) {
     }
 
     textarea.chat-input-message {
-        font-size: 1em;
+        font-size: 1rem;
     }
 }
 
@@ -313,11 +313,11 @@ and (max-device-width: 575px) {
 and (min-device-width: 576px)
 and (max-device-width: 767px) {
     body {
-        font-size: 1.5em;
+        font-size: 1.5rem;
     }
 
     textarea.chat-input-message {
-        font-size: 1.1em;
+        font-size: 1.1rem;
     }
 }
 
@@ -325,21 +325,21 @@ and (max-device-width: 767px) {
 and (min-device-width: 768px)
 and (max-device-width: 991px) {
     body {
-        font-size: 1.2em;
+        font-size: 1.2rem;
     }
 
     textarea.chat-input-message {
-        font-size: 1em;
+        font-size: 1rem;
     }
 }
 
 @media all
 and (min-device-width: 992px) {
     body {
-        font-size: 0.8em;
+        font-size: 0.8rem;
     }
 
     textarea.chat-input-message {
-        font-size: 1em;
+        font-size: 1rem;
     }
 }

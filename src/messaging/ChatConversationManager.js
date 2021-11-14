@@ -1,9 +1,10 @@
 import EventDispatcher from "../util/EventDispatcher";
 import EventTypes from "../model/EventTypes";
-import ApplicationEvent from "../model/ApplicationEvent";
 import SecurityService from "../util/SecurityService";
 
 import ConversationApi from "../api/ConversationApi";
+import {getSharedState} from "../states/sharedState";
+import SubjectTypes from "../model/SubjectTypes";
 
 const CHAT_CONVERSATION_STORE_KEY = "conversationInfo"
 
@@ -76,10 +77,12 @@ class ChatConversationManager {
 
     publishOpenConversationEvent = (eventDetail) => {
         if (SecurityService.isCustomerUser()) {
-            EventDispatcher.dispatchEvent(ApplicationEvent.buildEvent(EventTypes.OPEN_CONVERSATION, {
+
+            getSharedState(SubjectTypes.CURRENT_AGENT,null,true).next(eventDetail)
+            /*dispatchEvent(EventTypes.OPEN_CONVERSATION,{
                 applicationEvent: true,
                 payload: eventDetail
-            }))
+            })*/
         }
     }
 }

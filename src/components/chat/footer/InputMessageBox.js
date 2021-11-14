@@ -1,40 +1,30 @@
 import {memo, useEffect, useRef} from "react";
-import {getSharedState} from "../../../states/sharedState";
+import useCustomEvent from "../../../states/useCustomEvent";
+import {ApplicationEventTypes} from "../../../model";
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
-
+    let emojiSymbol = useCustomEvent(ApplicationEventTypes.ADD_EMOJI);
+    let textareaRef = useRef(null)
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
             sendTextMessage()
         }
     }
-
-    let textareaRef = useRef(null)
+    useEffect(() => textareaRef.current.focus(), []);
     useEffect(() => {
-        textareaRef.current.focus()
-        const emojiSubscription = getSharedState("CHAT_EMOJI").subscribe(emoji => {
-            console.log('add this emoji >> ', emoji, textareaRef)
-            if (emoji && textareaRef && textareaRef.current) {
-                let cursorPosition = textareaRef.current.selectionStart
-
-                setValue((m) => {
-                    let section1 = m.substring(0, cursorPosition)
-                    let section2 = m.substring(cursorPosition)
-                    return section1 + emoji + section2
-                })
-                //textareaRef.selectionStart(cursorPosition+1)
-                textareaRef.current.focus();
-            }
-        })
-        /*  const subscription = fromEvent(window, ChatApplicationEvents.SEND_FILE).subscribe(message => {
-              ChatService.sendFileMessage(message.detail)
-          })*/
-        return () => {
-            emojiSubscription.unsubscribe()
-
+        let textAreaEl = textareaRef.current;
+        if (emojiSymbol && textAreaEl) {
+            let cursorPosition = textAreaEl.selectionStart
+            setValue((m) => {
+                let section1 = m.substring(0, cursorPosition)
+                let section2 = m.substring(cursorPosition)
+                return section1 + emojiSymbol + section2
+            })
+            //textAreaEl.selectionStart(cursorPosition+1)
+            textAreaEl.focus();
         }
-    }, []);
+    }, [emojiSymbol]);
     return <textarea className="chat-input-message" name="chat_message"
                      placeholder="پیامی ارسال کنید ..."
                      ref={textareaRef}

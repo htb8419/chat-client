@@ -18,9 +18,7 @@ function getMimeTypeSupport() {
     if (!mimeType) {
         throw new Error('mediaType not supported');
     }
-    window.log('using MimeType ', mimeType)
     return mimeType;
-
 }
 
 async function getVoiceDisplayStream() {
