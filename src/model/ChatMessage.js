@@ -1,5 +1,6 @@
 import MessageTypes from "./MessageTypes";
 import MessageHeaders from "./MessageHeaders";
+import {ApplicationEventTypes} from "./index";
 
 class ChatMessage {
 

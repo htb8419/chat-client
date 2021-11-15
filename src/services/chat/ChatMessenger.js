@@ -11,17 +11,18 @@ import {decryptMessage} from "../../utils/Crypto";
 import getConversation from "./getConversation";
 import ApplicationConfig from "../../utils/ApplicationConfig";
 import ChatEventTypes from "./ChatEventTypes";
-
+import convertIncomingMessage from "./convertIncomingMessage";
 
 class ChatMessenger {
-    constructor(serverUrl, user, eventListener) {
+
+   /* constructor(serverUrl, user, eventListener) {
         this.currentConversationId = null
         this.serverUrl = serverUrl
         this.user = user
         this.eventListener = eventListener
-    }
+    }*/
 
-    initialize = () => {
+    _initialize = () => {
         this.stompClient = createStompClient(ApplicationConfig.socketEndpoint, this.user.accessToken, this.user.sessionId, this.appEventCallback)
         this.messageSender = new MessageSender(this.stompClient)
     }
@@ -61,7 +62,7 @@ class ChatMessenger {
         if (this.currentConversationId) {
             return Promise.resolve(this.currentConversationId);
         }
-        const  that=this
+        const that = this
         return getConversation().then(conversationInfo => {
             that.currentConversationId = conversationInfo.conversationId
             that.appEventCallback(ApplicationEventTypes.OPENED_CONVERSATION, conversationInfo)
@@ -71,17 +72,17 @@ class ChatMessenger {
 
     handleReceivedMessage = (message) => {
         let chatMessage = convertIncomingMessage(message)
-       /* let messageConversationId = chatMessage.getConversationId()
-        if (this.currentConversationId !== messageConversationId) {
-            throw new Error('message.headers.conversationId is invalid , [' + messageConversationId + ']');
-        }*/
+        /* let messageConversationId = chatMessage.getConversationId()
+         if (this.currentConversationId !== messageConversationId) {
+             throw new Error('message.headers.conversationId is invalid , [' + messageConversationId + ']');
+         }*/
         this.appEventCallback(chatMessage.getEventType(), chatMessage)
         this.sendDelivery(chatMessage)
     }
 
     appEventCallback = (eventType, detail) => {
         console.log('appEventCallback >> ', eventType, ' ,detail >> ', detail)
-        if (eventType === ChatEventTypes.MESSAGE_RECEIVED) {
+        if (eventType === ChatEventTypes.MESSAGE_DELIVERY) {
             this.eventListener(eventType, detail)
         } else if (eventType === ApplicationEventTypes.MESSAGE_RECEIVED) {
             this.eventListener(eventType, detail)
@@ -89,22 +90,6 @@ class ChatMessenger {
             this.subscribeTopic()
         }
     }
-}
-
-function convertIncomingMessage(message) {
-
-    let eventType = message.headers[MessageHeaders.EVENT_TYPE] | ChatApplicationEvents.MESSAGE_RECEIVED
-    let conversationId = message.headers[MessageHeaders.CONVERSATION_ID];
-    const getMessagePayload = (message) => {
-        let contentType = message.headers[MessageHeaders.CONTENT_TYPE];
-        let payload = (contentType === MimeTypes.APPLICATION_JSON) ? JSON.parse(message.body) : message.body;
-        if (ChatApplicationEvents.MESSAGE_RECEIVED === eventType) {
-            payload = decryptMessage(payload, conversationId);
-        }
-        return payload;
-    }
-    let payload = getMessagePayload(message)
-    return new ChatMessage(payload, message.headers, false)
 }
 
 export default ChatMessenger
