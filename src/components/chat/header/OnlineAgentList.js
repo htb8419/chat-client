@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
-import ApplicationConfig from "../../../util/ApplicationConfig";
-import XhrRequest from "../../../util/XhrRequest";
+import ApplicationConfig from "../../../utils/ApplicationConfig";
+import XhrRequest from "../../../utils/XhrRequest";
 
 function OnlineAgentList() {
     let [agentList, setAgentList] = useState([])

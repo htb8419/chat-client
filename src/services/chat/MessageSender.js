@@ -1,32 +1,32 @@
-import {MessageHeaders, MessageQueue} from "../model";
-import MessageValidator from './MessageValidator'
-import MimeTypes from "../model/MimeTypes";
-import {encryptMessage} from "../util/Crypto";
+import {MessageHeaders, MessageQueue} from "../../model";
+import MessageValidator from '../../messaging/MessageValidator'
+import MimeTypes from "../../model/MimeTypes";
+import {encryptMessage} from "../../utils/Crypto";
+import MessageTypes from "../../model/MessageTypes";
 
 const SYNC_MESSAGE_QUEUE_INTERVAL = parseInt(process.env.SYNC_MESSAGE_QUEUE_INTERVAL)
 
 const CHAT_MESSAGE_DESTINATION = "/app/textMessage";
 const EVENT_MESSAGE_DESTINATION = "/app/eventMessage";
 
-class ChatMessagePublisher {
+class MessageSender {
 
-    constructor(socketClient) {
+    constructor(stompClient) {
         this.insyncFlg = false
         this.syncIntervalId = null;
+        this.stompClient = stompClient
         this.messageQueue = new MessageQueue()
-        this.socketClient = socketClient
     }
 
-    sendMessage = (conversationId, message) => {
-        message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
-        message.payload = this._encryptPayload(message)
-        this.messageQueue.enqueue(message);
-        this.enable()
-    }
-
-    sendEvent = (conversationId, eventMessage) => {
-        eventMessage.headers[MessageHeaders.CONVERSATION_ID] = conversationId
-        this._sendMessage(eventMessage, EVENT_MESSAGE_DESTINATION)
+    send = ( message) => {
+        MessageValidator.validate(message);
+        if(message.headers[MessageHeaders.MESSAGE_TYPE]===MessageTypes.EVENT){
+            this._sendMessage(message, EVENT_MESSAGE_DESTINATION)
+        }else {
+            message.payload = this._encryptPayload(message)
+            this.messageQueue.enqueue(message);
+            this.enable()
+        }
     }
 
     enable = () => {
@@ -69,9 +69,8 @@ class ChatMessagePublisher {
     }
 
     _sendMessage(message, destination) {
-        MessageValidator.validate(message);
         message.headers[MessageHeaders.MESSAGE_SENT_TIME] = Date.now();
-        this.socketClient.send(destination, message);
+        this.stompClient.send(destination, message.headers,message.payload);
     }
 
     _encryptPayload({headers, payload}) {
@@ -83,4 +82,4 @@ class ChatMessagePublisher {
     }
 }
 
-export default ChatMessagePublisher
+export default MessageSender

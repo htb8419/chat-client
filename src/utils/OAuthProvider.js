@@ -1,5 +1,5 @@
 import querystring from "querystring";
-import XhrRequest from "../util/XhrRequest";
+import XhrRequest from "./XhrRequest";
 import AuthTokenStorage from "./AuthTokenStorage";
 
 const OAUTH_SRV_TOKEN_URL = process.env.REACT_APP_AUTH_SERVER_URL;

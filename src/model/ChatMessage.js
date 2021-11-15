@@ -43,6 +43,9 @@ class ChatMessage {
         return this.headers[MessageHeaders.EVENT_TYPE]
     }
 
+    getConversationId() {
+        return this.headers[MessageHeaders.CONVERSATION_ID]
+    }
     getMessageId() {
         return this.headers[MessageHeaders.MESSAGE_ID]
     }

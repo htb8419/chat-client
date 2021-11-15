@@ -1,4 +1,4 @@
-import takeScreenshot from "../../../util/ScreenShot";
+import takeScreenshot from "../../../utils/ScreenShot";
 import FileApi from "../../../api/FileApi";
 
 function SendScreenshotButton() {

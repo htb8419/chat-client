@@ -1,10 +1,10 @@
-import EventDispatcher from "../util/EventDispatcher";
-import EventTypes from "../model/EventTypes";
-import SecurityService from "../util/SecurityService";
+import EventDispatcher from "../../utils/EventDispatcher";
+import EventTypes from "../../model/EventTypes";
+import {SecurityService} from "../index";
 
-import ConversationApi from "../api/ConversationApi";
-import {getSharedState} from "../states/sharedState";
-import SubjectTypes from "../model/SubjectTypes";
+import ConversationApi from "../../api/ConversationApi";
+import {getSharedState} from "../../states/sharedState";
+import SubjectTypes from "../../model/SubjectTypes";
 
 const CHAT_CONVERSATION_STORE_KEY = "conversationInfo"
 
@@ -65,26 +65,6 @@ class ChatConversationManager {
         this.setCurrentConversation(eventMessage.payload);
     }
 
-    setCurrentConversation(conversationInfo) {
-        if (conversationInfo) {
-            this.conversationId = conversationInfo.conversationId;
-            sessionStorage.setItem(CHAT_CONVERSATION_STORE_KEY, JSON.stringify(conversationInfo))
-        } else {
-            this.conversationId = null
-            sessionStorage.removeItem(CHAT_CONVERSATION_STORE_KEY)
-        }
-    }
-
-    publishOpenConversationEvent = (eventDetail) => {
-        if (SecurityService.isCustomerUser()) {
-
-            getSharedState(SubjectTypes.CURRENT_AGENT,null,true).next(eventDetail)
-            /*dispatchEvent(EventTypes.OPEN_CONVERSATION,{
-                applicationEvent: true,
-                payload: eventDetail
-            })*/
-        }
-    }
 }
 
 export default ChatConversationManager;

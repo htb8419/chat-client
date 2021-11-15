@@ -1,5 +1,5 @@
 import React from "react";
-import EventDispatcher from "../../../util/EventDispatcher";
+import EventDispatcher from "../../../utils/EventDispatcher";
 import {ApplicationEventTypes} from "../../../model";
 
 const EmojiSymbol = ({symbol}) => {

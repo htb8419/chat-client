@@ -1,5 +1,5 @@
-import UserDetailsHolder from "../../../util/UserDetailsHolder";
-import ApplicationConfig from "../../../util/ApplicationConfig";
+import UserDetailsHolder from "../../../utils/UserDetailsHolder";
+import ApplicationConfig from "../../../utils/ApplicationConfig";
 
 const FileDownloader = ({formRef, fileId}) => {
     let accessToken = UserDetailsHolder.getAccessToken();

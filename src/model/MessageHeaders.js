@@ -1,4 +1,4 @@
-export default {
+const MessageHeaders={
     MESSAGE_TYPE: 'messageType',
     CONVERSATION_ID: 'conversationId',
     EVENT_TYPE: 'eventType',
@@ -11,3 +11,4 @@ export default {
     FILE_MIME_TYPE: 'fileMimType',
     DELIVERY_STATUS: 'deliveryStatus',
 }
+export default MessageHeaders

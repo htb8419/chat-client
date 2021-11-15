@@ -3,8 +3,8 @@ import ReactDOM from 'react-dom';
 import App from './App';
 import ChatManager from './messaging/ChatManager'
 
-import UserDetailsHolder from "./util/UserDetailsHolder"
-import ErrorLogger from "./util/ErrorLogger"
+import UserDetailsHolder from "./utils/UserDetailsHolder"
+import ErrorLogger from "./utils/ErrorLogger"
 
 window.log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
 const log = window.log

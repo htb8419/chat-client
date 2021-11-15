@@ -1,6 +1,6 @@
-import XhrRequest from "../util/XhrRequest";
-import ApplicationConfig from "../util/ApplicationConfig";
-import EventDispatcher from "../util/EventDispatcher";
+import XhrRequest from "../utils/XhrRequest";
+import ApplicationConfig from "../utils/ApplicationConfig";
+import EventDispatcher from "../utils/EventDispatcher";
 import ApplicationEvent from "../model/ApplicationEventTypes";
 import ChatApplicationEvents from "../model/EventTypes";
 

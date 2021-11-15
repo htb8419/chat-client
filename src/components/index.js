@@ -1,4 +1,13 @@
-
-
 import SwitchRouter from "./SwitchRouter";
-export {SwitchRouter}
+import ChatHeaderContainer from "./chat/header/ChatHeaderContainer";
+import ConversionContainer from "./chat/conversation/ConversionContainer";
+import ChatFooterContainer from "./chat/footer/ChatFooterContainer";
+import EmojiContainer from "./chat/emoji/EmojiContainer";
+
+export {
+    SwitchRouter,
+    ChatHeaderContainer,
+    ConversionContainer,
+    ChatFooterContainer,
+    EmojiContainer
+}

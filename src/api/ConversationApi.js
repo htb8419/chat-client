@@ -1,8 +1,8 @@
 import MessageHeaders from "../model/MessageHeaders";
 import MimeTypes from "../model/MimeTypes";
-import XhrRequest from "../util/XhrRequest";
-import ApplicationConfig from "../util/ApplicationConfig";
-import UserDetailsHolder from "../util/UserDetailsHolder";
+import XhrRequest from "../utils/XhrRequest";
+import ApplicationConfig from "../utils/ApplicationConfig";
+import UserDetailsHolder from "../utils/UserDetailsHolder";
 
 class ConversationApi {
 
