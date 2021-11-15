@@ -1,5 +1,16 @@
+import takeScreenshot from "../../../util/ScreenShot";
+import FileApi from "../../../api/FileApi";
+
 function SendScreenshotButton() {
-    return <i className="col-auto p-0 fal fa-camera fa-mid" title="take screenshot"/>
+    const clickHandler=()=>{
+        takeScreenshot(() => {
+            window.parent.postMessage({eventType: 'chatWidget_hideChatClient'}, '*');
+        }).then((file) => {
+            FileApi.upload(file)
+            window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
+        })
+    }
+    return <i onClick={clickHandler} className="col-auto p-0 fal fa-camera fa-mid" title="take screenshot"/>
 }
 
 export default SendScreenshotButton
