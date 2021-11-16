@@ -1,6 +1,7 @@
 import UserDetailsHolder from "./UserDetailsHolder";
-import {EventTypes} from "../model";
+import {EventTypes, MessageHeaders} from "../model";
 import EventDispatcher from "./EventDispatcher";
+import MimeTypes from "../model/MimeTypes";
 
 class XhrRequest {
     static GET(url, headers, dispatchError) {
@@ -22,11 +23,15 @@ function sendRequest(url, method, data, headers, dispatchError = true) {
         }
     }
     if (method === 'POST' && data) {
-        fetchOptions.body = data
+        fetchOptions.body = (headers[MessageHeaders.CONTENT_TYPE] === MimeTypes.APPLICATION_JSON) ?
+            JSON.stringify(data) : data
     }
     return fetch(url, fetchOptions).then(response => {
         if (response.ok) {
-            return response.json()
+            const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
+            return (contentType && contentType.indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
+                response.json()
+                : response
         }
         throw new Error('Something went wrong.');
     }).then((response) => {

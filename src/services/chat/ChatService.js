@@ -9,7 +9,6 @@ import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
 import buildMessage from "./buildMessage"
 import MessageDeliveryStatus from "../../model/MessageDeliveryStatus"
-import getConversation from "./ConversationService"
 import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
@@ -73,7 +72,6 @@ class ChatService {
     }
 
     disconnect = () => {
-        this.closedConversationFlag = true
         this.messageSender.shutdown()
         this.conversationService.closeConversation()
         this.stompClient.disconnect()
@@ -101,13 +99,15 @@ class ChatService {
     }
 
     dispatchEvent = (eventType, detail) => {
-        console.log('dispatchEvent >> ', eventType, ' ,detail >> ', detail)
+        console.log('dispatchEvent >> ', eventType)
         if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
             this.onMessageReceived(detail)
         } else if (eventType === EventTypes.OPEN_CONVERSATION) {
             this.onOpenConversation(detail)
+        } else if (eventType === EventTypes.CLOSE_CONVERSATION) {
+            this.onCloseConversation(detail)
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
         }
@@ -142,7 +142,7 @@ class ChatService {
         getSharedState(SubjectTypes.CURRENT_AGENT, null, true).next(message)
         let {reopenedConversation, welcomeMessage} = message
         if (!reopenedConversation) {
-            buildMessage(this.user.username, this.currentConversationId, MessageTypes.TEXT, welcomeMessage)
+            buildMessage(this.user.username, this.getCurrentConversation(), MessageTypes.TEXT, welcomeMessage)
                 .then(m => {
                     m.isMessageOut = false
                     this.addMessage(m)
@@ -151,16 +151,13 @@ class ChatService {
         }
     }
 
-}
-
-class ChatStateManager {
-
-    constructor() {
-        this.messageState = getSharedState(StateNames.CHAT_MESSAGES, [], true)
-    }
-
-    addMessage = (message) => {
-        this.messageState.next([...this.messageState.value, message])
+    onCloseConversation = (message) => {
+        getSharedState(SubjectTypes.CONVERSATION_STATE)
+            .next({
+                state: EventTypes.CLOSE_CONVERSATION,
+                conversationId: message.payload.conversationId
+            })
+        this.disconnect()
     }
 
 }

@@ -50,7 +50,7 @@ i {
     overflow-y: auto;
     height: var(--conversation-container-height);
     background-image: url("../images/background.png");
-    scrollbar-width:thin;
+    scrollbar-width: thin;
 }
 
 /*header--start*/
@@ -169,8 +169,8 @@ textarea.chat-input-message {
 }
 
 #conversation-score-container {
-    display: none;
-    opacity: 0.95;
+    display: flex;
+    opacity: 0.9;
     position: absolute;
     font-size: 1.2rem;
     z-index: 2147483003;
@@ -180,6 +180,8 @@ textarea.chat-input-message {
     width: 100%;
     background-color: #FFF;
     animation: action-bounce 2000ms;
+    align-items: center;
+    justify-content: center;
 }
 
 #conversation-score-container i {
@@ -260,9 +262,11 @@ textarea.chat-input-message {
     text-align: left;
     padding: 0.2rem;
 }
-::-moz-scrolled-content{
+
+::-moz-scrolled-content {
     scrollbar-width: thin;
 }
+
 ::-webkit-scrollbar {
     width: 0.3rem
 }

@@ -16,10 +16,6 @@ class ChatManager {
 
     }
 
-    onConnectionRefused = () => {
-        this.messagePublisher.disable()
-    }
-
     serviceReady = () => {
         //return this.socketClient.isConnected() && !this.closedConversationFlag
     }

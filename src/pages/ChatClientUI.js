@@ -1,7 +1,9 @@
 import React, {useEffect} from "react"
-
-
-import {ChatFooterContainer, ChatHeaderContainer, ConversionContainer, EmojiContainer} from "../components";
+import {ChatFooterContainer,
+    ChatHeaderContainer,
+    ConversionContainer,
+    EmojiContainer,
+    ConversationScoreContainer} from "../components";
 import {ChatService} from "../services";
 
 import {EventTypes} from "../model";
@@ -19,10 +21,12 @@ function ChatClientUI() {
     }, [])
 
     return <div className="container-fluid chat-container">
+        <ConversationScoreContainer/>
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
         <EmojiContainer/>
+
     </div>
 }
 

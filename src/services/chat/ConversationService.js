@@ -1,4 +1,8 @@
-import ConversationApi from "../../api/ConversationApi";
+import XhrRequest from "../../utils/XhrRequest";
+import ApplicationConfig from "../../utils/ApplicationConfig";
+import {MessageHeaders} from "../../model";
+import MimeTypes from "../../model/MimeTypes";
+import UserDetailsHolder from "../../utils/UserDetailsHolder";
 
 const CHAT_CONVERSATION_STORE_KEY = "conversationInfo"
 
@@ -9,9 +13,9 @@ class ConversationService {
     }
 
     getCurrentConversationId() {
-       if(!this.isOpenConversation()){
-           throw new Error('open conversation not exists!')
-       }
+        if (!this.isOpenConversation()) {
+            throw new Error('open conversation not exists!')
+        }
         return this._currentConversation.conversationId
     }
 
@@ -28,7 +32,7 @@ class ConversationService {
             if (conversationInfo && conversationInfo.conversationId) {
                 return {...conversationInfo, reopenedConversation: true}
             }
-            return ConversationApi.open().then(response => {
+            return ConversationService.open().then(response => {
                 if (response) {
                     this.setCurrentConversation(response);
                     return response
@@ -45,7 +49,6 @@ class ConversationService {
             this._currentConversation = null
             sessionStorage.removeItem(CHAT_CONVERSATION_STORE_KEY)
         }
-        window.log("current conversation is >> ",this._currentConversation)
     }
     checkExistsConversation = () => {
         if (this._currentConversation) {
@@ -54,7 +57,7 @@ class ConversationService {
         const conversationStr = sessionStorage.getItem(CHAT_CONVERSATION_STORE_KEY)
         if (conversationStr) {
             let conversationInfo = JSON.parse(conversationStr)
-            return ConversationApi.getInfo(conversationInfo.conversationId)
+            return ConversationService.getInfo(conversationInfo.conversationId)
                 .then(response => {
                     if (response) {
                         this.setCurrentConversation(conversationInfo)
@@ -65,6 +68,26 @@ class ConversationService {
                 });
         }
         return Promise.resolve(null)
+    }
+
+    static getInfo(conversationId) {
+        return XhrRequest.GET(`${ApplicationConfig.conversationEndpoint}/${conversationId}`, {}, false)
+    }
+
+    static open() {
+        let {extraUserInfo} = UserDetailsHolder.getUserDetails()
+        return XhrRequest.POST(ApplicationConfig.conversationEndpoint, extraUserInfo,
+            {
+                [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+            })
+    }
+
+    static sendScore = (conversationScore) => {
+        return XhrRequest.POST(`${ApplicationConfig.conversationEndpoint}/score`, conversationScore,
+            {
+                [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+            }
+        )
     }
 }
 
