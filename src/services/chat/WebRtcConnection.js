@@ -1,5 +1,5 @@
-import EventDispatcher from "../utils/EventDispatcher";
-import EventTypes from "../model/EventTypes";
+import EventDispatcher from "../../utils/EventDispatcher";
+import EventTypes from "../../model/EventTypes";
 
 let rtcConnection;
 

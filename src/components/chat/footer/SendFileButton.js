@@ -1,5 +1,4 @@
 import React, {memo, useRef} from "react";
-import FileApi from "../../../api/FileApi";
 
 function SendFileButton() {
     let inputFileRef=useRef(null);

@@ -1,5 +1,5 @@
-import MessageTypes from "../model/MessageTypes";
-import EventTypes from "../model/EventTypes";
+import MessageTypes from "../../model/MessageTypes";
+import EventTypes from "../../model/EventTypes";
 
 
 class MessageValidator {

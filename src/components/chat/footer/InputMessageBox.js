@@ -1,10 +1,9 @@
 import {memo, useEffect, useRef} from "react";
 import useCustomEvent from "../../../states/useCustomEvent";
-import {ApplicationEventTypes} from "../../../model";
-import FileApi from "../../../api/FileApi";
+import {EventTypes} from "../../../model";
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
-    let emojiSymbol = useCustomEvent(ApplicationEventTypes.ADD_EMOJI);
+    let emojiSymbol = useCustomEvent(EventTypes.ADD_EMOJI);
     let textareaRef = useRef(null)
 
     const keyPressHandler = (event) => {

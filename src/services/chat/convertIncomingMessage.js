@@ -1,5 +1,4 @@
-import {MessageHeaders} from "../../model";
-import {EventTypes} from "../../model";
+import {EventTypes, MessageHeaders} from "../../model";
 import MimeTypes from "../../model/MimeTypes";
 import {decryptMessage} from "../../utils/Crypto";
 import ChatMessage from "../../model/ChatMessage";

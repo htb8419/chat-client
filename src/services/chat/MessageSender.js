@@ -1,5 +1,5 @@
 import {MessageHeaders, MessageQueue} from "../../model";
-import MessageValidator from '../../messaging/MessageValidator'
+import MessageValidator from './MessageValidator'
 import MimeTypes from "../../model/MimeTypes";
 import {encryptMessage} from "../../utils/Crypto";
 import MessageTypes from "../../model/MessageTypes";

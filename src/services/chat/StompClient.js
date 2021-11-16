@@ -1,4 +1,4 @@
-import {ApplicationEventTypes} from "../../model";
+import {EventTypes} from "../../model";
 
 const MAX_RETRY_CONNECT = 5;
 const CONNECTION_TIMEOUT = 10000;
@@ -15,14 +15,14 @@ const createStompClient = (endpoint, accessToken, sessionId, connectEventCallbac
     let tryCount = 0;
     const tryConnect = () => {
         window.log('SocketClient.tryConnect > ', tryCount, ' , @ ', new Date())
-        connectEventCallback(ApplicationEventTypes.CONNECTING)
+        connectEventCallback(EventTypes.CONNECTING)
         stomp.connect({}, () => {
-                connectEventCallback(ApplicationEventTypes.SESSION_CONNECTED)
+                connectEventCallback(EventTypes.SESSION_CONNECTED)
             }, () => {
                 if (tryCount++ <= MAX_RETRY_CONNECT) {
                     setTimeout(tryConnect, WAITING_RETRY_CONNECT)
                 } else {
-                    connectEventCallback(ApplicationEventTypes.CONNECTION_REFUSED);
+                    connectEventCallback(EventTypes.CONNECTION_REFUSED);
                 }
             }
         );

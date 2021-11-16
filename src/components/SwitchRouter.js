@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import {Switch, Route} from 'react-router-dom';
+import {Switch} from 'react-router-dom';
 import SecureRoute from "./SecureRoute";
 
 function SwitchRouter({routes, children}) {

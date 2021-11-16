@@ -1,6 +1,5 @@
 import MessageTypes from "./MessageTypes";
 import MessageHeaders from "./MessageHeaders";
-import {ApplicationEventTypes} from "./index";
 
 class ChatMessage {
 
@@ -47,6 +46,7 @@ class ChatMessage {
     getConversationId() {
         return this.headers[MessageHeaders.CONVERSATION_ID]
     }
+
     getMessageId() {
         return this.headers[MessageHeaders.MESSAGE_ID]
     }

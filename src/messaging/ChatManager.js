@@ -1,32 +1,5 @@
-
-import MessageSender from '../services/chat/MessageSender'
-import EventDispatcher from "../utils/EventDispatcher";
-
-import {ApplicationEventTypes, EventTypes} from "../model";
-
-
 class ChatManager {
 
-    _constructor() {
-
-
-       // this.messagePublisher = new MessageSender(this.socketClient)
-
-       // this.closedConversationFlag = false;
-/*      EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_DISCONNECT, this.onSessionDisconnect)
-        EventDispatcher.registerEventListener(ApplicationEventTypes.SESSION_CONNECTED, this.onSessionConnected)
-        EventDispatcher.registerEventListener(ApplicationEventTypes.CONNECTION_REFUSED, this.onConnectionRefused)
-        EventDispatcher.registerEventListener(EventTypes.CLOSE_CONVERSATION, this.onCloseConversation)
-        */
-    }
-
-
-    onCloseConversation = () => {
-        /*    this.closedConversationFlag = true
-            this.messagePublisher.shutdown()
-            this.conversationManager.closeConversation()
-            this.socketClient.disconnect()*/
-    }
 
 
     onSessionDisconnect = () => {

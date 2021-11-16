@@ -1,4 +1,4 @@
-import React, {memo, useRef} from "react";
+import React, {useRef} from "react";
 import {ChatMessage} from "../../../model";
 import TextMessageContent from "./TextMessageContent";
 import FileMessageContent from "./FileMessageContent";

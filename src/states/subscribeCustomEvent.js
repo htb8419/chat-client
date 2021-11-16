@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {fromEvent, map} from "rxjs";
 
 function useSubscribeCustomEvent(eventType,subscribeFunc) {

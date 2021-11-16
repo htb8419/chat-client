@@ -1,14 +1,21 @@
 import React, {useEffect} from "react"
-import ChatManager from "../messaging/ChatManager";
 
-import {ChatHeaderContainer,ConversionContainer,ChatFooterContainer,EmojiContainer} from "../components";
+
+import {ChatFooterContainer, ChatHeaderContainer, ConversionContainer, EmojiContainer} from "../components";
 import {ChatService} from "../services";
+
+import {EventTypes} from "../model";
+import EventDispatcher from "../utils/EventDispatcher";
 
 
 function ChatClientUI() {
+    EventDispatcher.registerEventListener(EventTypes.CLOSE_APP,()=>{
+        window.chatService.disconnect()
+        window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*');
+    })
     useEffect(() => {
-        let chatService = new ChatService();
-        window.chatService = chatService
+        window.chatService =new ChatService()
+
     }, [])
 
     return <div className="container-fluid chat-container">

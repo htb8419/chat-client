@@ -14,14 +14,13 @@ import {
     TextField,
     Typography
 } from "@material-ui/core";
-import YUP from "yup"
+import * as Yup from "yup"
 import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import {makeStyles} from '@material-ui/core/styles';
 import {useFormik} from "formik";
 import SecurityService from "../services/SecurityService";
 import {useSnackbar} from 'notistack';
 import {Visibility, VisibilityOff} from "@material-ui/icons";
-import * as Yup from "yup";
 
 const loginValidationSchema = Yup.object().shape({
     username: Yup.string().required(),

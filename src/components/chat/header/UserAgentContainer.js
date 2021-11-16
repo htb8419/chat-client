@@ -6,9 +6,11 @@ import SubjectTypes from "../../../model/SubjectTypes";
 function UserAgentContainer() {
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
     return <div className="col-10 pt-2">
-        {
-            currentAgent ? <CurrentAgentInfo agent={currentAgent}/> : <OnlineAgentList/>
-        }
+        <div className=" px-2">
+            {
+                currentAgent ? <CurrentAgentInfo agent={currentAgent}/> : <OnlineAgentList/>
+            }
+        </div>
     </div>
 }
 

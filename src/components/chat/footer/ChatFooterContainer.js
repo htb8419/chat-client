@@ -5,9 +5,8 @@ import SendScreenshotButton from "./SendScreenshotButton";
 import SendFileButton from './SendFileButton'
 import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
-import EventDispatcher from "../../../utils/EventDispatcher";
 import {useSharedState} from "../../../states/sharedState";
-import {EventTypes, SubjectTypes} from "../../../model";
+import {SubjectTypes} from "../../../model";
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)

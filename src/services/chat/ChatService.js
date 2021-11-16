@@ -9,18 +9,18 @@ import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
 import buildMessage from "./buildMessage"
 import MessageDeliveryStatus from "../../model/MessageDeliveryStatus"
-import getConversation from "./getConversation"
-import ChatEventTypes from "./ChatEventTypes"
+import getConversation from "./ConversationService"
+import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 
 class ChatService {
 
     constructor() {
-        this.currentConversationId = null
         this.user = UserDetailsHolder.getUserDetails()
         this.stompClient = createStompClient(ApplicationConfig.socketEndpoint, this.user.accessToken, this.user.sessionId, this.dispatchEvent)
         this.messageSender = new MessageSender(this.stompClient)
+        this.conversationService = new ConversationService()
     }
 
     sendTextMessage(payload) {
@@ -72,6 +72,13 @@ class ChatService {
         this.buildAndSendEvent(EventTypes.MESSAGE_DELIVERY, payload)
     }
 
+    disconnect = () => {
+        this.closedConversationFlag = true
+        this.messageSender.shutdown()
+        this.conversationService.closeConversation()
+        this.stompClient.disconnect()
+    }
+
     subscribeTopic = () => {
         this.stompClient.subscribe(`/queue/event-user${this.user.sessionId}`, this.processIncomingMessage)
         this.stompClient.subscribe(`/queue/message-user${this.user.sessionId}`, this.processIncomingMessage)
@@ -83,20 +90,19 @@ class ChatService {
     }
 
     getCurrentConversation = () => {
-        if (this.currentConversationId) {
-            return Promise.resolve(this.currentConversationId)
+        if (this.conversationService.isOpenConversation()) {
+            return Promise.resolve(this.conversationService.getCurrentConversationId())
         }
-        const that = this
-        return getConversation().then(conversationInfo => {
-            that.currentConversationId = conversationInfo.conversationId
-            that.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
-            return that.currentConversationId
+
+        return this.conversationService.getConversation().then(conversationInfo => {
+            this.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
+            return this.conversationService.getCurrentConversationId()
         })
     }
 
     dispatchEvent = (eventType, detail) => {
         console.log('dispatchEvent >> ', eventType, ' ,detail >> ', detail)
-        if (eventType === ChatEventTypes.MESSAGE_DELIVERY) {
+        if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
             this.onMessageReceived(detail)
