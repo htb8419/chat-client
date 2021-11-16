@@ -15,24 +15,24 @@ window.onmessage = (event) => {
     window.log('window.onmessage >> ', {event})
     let {eventType} = event.data
     if (eventType === 'CONNECT') {
+
+        window.location = "/signup"
+        return;
         let {userDetail} = event.data
         if (userDetail) {
             window.location = "/chat"
-            initializeChatEngine(userDetail)
+            UserDetailsHolder.setUserDetails(userDetail)
         }
     }
 }
 
-function initializeChatEngine(userDetails) {
-    UserDetailsHolder.setUserDetails(userDetails)
-    ReactDOM.render(
-        <React.StrictMode>
-            <App />
-        </React.StrictMode>,
-        document.getElementById('root')
-    )
+ReactDOM.render(
+    <React.StrictMode>
+        <App />
+    </React.StrictMode>,
+    document.getElementById('root')
+)
 
-}
 
 const testChatClient = () => {
     const testUser = {
@@ -54,6 +54,6 @@ const testChatClient = () => {
             "scope": ["customerUserInfo"]
         }
     }
-    initializeChatEngine(testUser)
+    UserDetailsHolder.setUserDetails(testUser)
 }
-testChatClient();
+//testChatClient();

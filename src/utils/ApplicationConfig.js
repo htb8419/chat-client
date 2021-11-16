@@ -1,4 +1,4 @@
-const CHAT_SERVER_URL = `http://192.168.103.34:9000`;
+const CHAT_SERVER_URL = `http://127.0.0.1:9000`;
 
 export default class ApplicationConfig {
 

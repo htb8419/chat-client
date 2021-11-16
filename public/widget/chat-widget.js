@@ -1,5 +1,5 @@
 function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
-    let applicationUrl = `http://127.0.0.1:9009/` //'..'//serverUrl? serverUrl: `https://hd.demisco.com/client`;
+    let applicationUrl = `http://127.0.0.1:5000/` //'..'//serverUrl? serverUrl: `https://hd.demisco.com/client`;
     const CHAT_WIDGET_CSS_URL = `${applicationUrl}static/css/chat-widget.css?v=140008251100`
     const CHAT_CLIENT_URL = `${applicationUrl}`
     const IFRAME_ELEMENT_ID = 'chatWidget_chat-app-iframe'
