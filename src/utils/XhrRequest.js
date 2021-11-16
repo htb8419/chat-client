@@ -1,5 +1,5 @@
 import UserDetailsHolder from "./UserDetailsHolder";
-import ApplicationEventTypes from "../model/ApplicationEventTypes";
+import {EventTypes} from "../model";
 import EventDispatcher from "./EventDispatcher";
 
 class XhrRequest {
@@ -45,7 +45,7 @@ function dispatchErrors(errors) {
     let {blocking, message: errorMessage} = errors[0];
     window.log('response.errors >> ', 'blocking [ ', blocking, ' ] ; ', ' messages = ', errorMessage)
 
-    EventDispatcher.dispatchEvent(ApplicationEventTypes.SERVER_EXCEPTION,
+    EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
         {blocking, errorMessage});
 }
 

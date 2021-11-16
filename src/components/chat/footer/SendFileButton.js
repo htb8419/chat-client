@@ -7,7 +7,7 @@ function SendFileButton() {
     const onSelectFile = (event) => {
         let {files} = event.target
         if (files && files.length > 0) {
-            FileApi.upload(files[0])
+            window.chatService.uploadFile(files[0])
         }
     }
 

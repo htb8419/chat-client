@@ -28,7 +28,6 @@ const checkExistsConversation = () => {
             }).catch(err => {
                 setCurrentConversation(null)
             });
-
     }
     return Promise.resolve(null)
 }
@@ -36,7 +35,7 @@ const checkExistsConversation = () => {
 const getConversation = () => {
     return checkExistsConversation().then(conversationInfo => {
         if (conversationInfo) {
-            return conversationInfo
+            return {...conversationInfo,reopenedConversation:true}
         }
         return ConversationApi.open().then(response => {
             if (response) {

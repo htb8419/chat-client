@@ -1,21 +1,18 @@
 import {useEffect, useState} from "react";
-import ChatService from "../../../services/chat/ChatService";
 import InputMessageBox from './InputMessageBox'
 import ScreenRecorderButton from "./ScreenRecorderButton";
 import SendScreenshotButton from "./SendScreenshotButton";
 import SendFileButton from './SendFileButton'
 import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
-import ChatApplicationEvents from "../../../model/EventTypes";
 import EventDispatcher from "../../../utils/EventDispatcher";
 import {useSharedState} from "../../../states/sharedState";
-import SubjectTypes from "../../../model/SubjectTypes";
-
+import {EventTypes, SubjectTypes} from "../../../model";
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
     let [message, setMessage] = useState("")
-    let [,setVisibleEmojiContainer] = useSharedState(SubjectTypes.VISIBLE_EMOJI_CONTAINER, false)
+    let [, setVisibleEmojiContainer] = useSharedState(SubjectTypes.VISIBLE_EMOJI_CONTAINER, false)
 
     const sendTextMessage = () => {
         let textMessage = message.trim()
@@ -27,11 +24,9 @@ function ChatFooterContainer() {
     }
 
     useEffect(() => setVisibleFileIcon(message === ''), [message])
-    useEffect(() => {
-        EventDispatcher.registerEventListener(ChatApplicationEvents.SEND_FILE,(file)=> window.chatService.sendFileMessage(file))
-    }, [])
+
     const keyPressHandler = (event) => {
-        if(event.code==="Escape"){
+        if (event.code === "Escape") {
             setVisibleEmojiContainer(false)
         }
     }

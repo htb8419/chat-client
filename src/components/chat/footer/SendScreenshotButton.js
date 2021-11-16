@@ -6,7 +6,7 @@ function SendScreenshotButton() {
         takeScreenshot(() => {
             window.parent.postMessage({eventType: 'chatWidget_hideChatClient'}, '*');
         }).then((file) => {
-            FileApi.upload(file)
+            window.chatService.uploadFile(file)
             window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
         })
     }

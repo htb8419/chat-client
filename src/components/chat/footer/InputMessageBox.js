@@ -18,8 +18,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         if (items && items.length > 0) {
             let item = items[0];
             if (item.kind === 'file' && (item.type === 'image/png' || item.type === 'image/jpeg')) {
-                let file = item.getAsFile();
-                FileApi.upload(file)
+                window.chatService.uploadFile(item.getAsFile())
             }
         }
     }

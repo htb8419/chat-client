@@ -27,22 +27,9 @@ class ChatMessenger {
         this.messageSender = new MessageSender(this.stompClient)
     }
 
-    buildAndSendMessage = (messageType, payload) => {
-        return this.getCurrentConversation().then(conversationId => {
-            return buildMessage(this.user.username, conversationId, messageType, payload)
-                .then(message => {
-                    this.messageSender.send(message)
-                    return message
-                })
-        })
-    }
 
     buildAndSendEvent = (eventType, payload) => {
-        this.getCurrentConversation().then(conversationId => {
-            let headers = {[MessageHeaders.EVENT_TYPE]: eventType}
-            buildMessage(this.user.username, conversationId, MessageTypes.EVENT, payload, headers)
-                .then(this.messageSender.send)
-        })
+
     }
 
     sendDelivery = (message) => {
