@@ -3,9 +3,7 @@ import {SwitchRouter} from '../index'
 
 function DefaultLayout({mainRoutes, history}) {
     return <main>
-        <div>
-            <SwitchRouter routes={mainRoutes}/>
-        </div>
+        <SwitchRouter routes={mainRoutes}/>
     </main>
 }
 

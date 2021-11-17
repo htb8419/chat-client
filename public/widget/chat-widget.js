@@ -4,7 +4,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
     const CHAT_CLIENT_URL = `${applicationUrl}`
     const IFRAME_ELEMENT_ID = 'chatWidget_chat-app-iframe'
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">        
-        <span id="chatWidget_primary-btn-icon" class="fal fa-comment-alt-dots fa-2x"></span>        
+        <span id="chatWidget_primary-btn-icon" class="fal fa-comment-alt-dots fa-lx"></span>        
     </a>`;
 
     let userDetail;

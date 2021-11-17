@@ -5,30 +5,13 @@ import App from './App';
 import UserDetailsHolder from "./utils/UserDetailsHolder"
 import ErrorLogger from "./utils/ErrorLogger"
 
-window.log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
-const log = window.log
-
-window.chatWidget = null
+const log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
+window.log = log
 window.addEventListener('error', ErrorLogger)
-
-window.onmessage = (event) => {
-    window.log('window.onmessage >> ', {event})
-    let {eventType} = event.data
-    if (eventType === 'CONNECT') {
-
-        window.location = "/signup"
-        return;
-        let {userDetail} = event.data
-        if (userDetail) {
-            window.location = "/chat"
-            UserDetailsHolder.setUserDetails(userDetail)
-        }
-    }
-}
 
 ReactDOM.render(
     <React.StrictMode>
-        <App />
+        <App/>
     </React.StrictMode>,
     document.getElementById('root')
 )
