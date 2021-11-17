@@ -75,7 +75,12 @@ i {
     background: var(--chat-primary-color);
     height: var(--header-container-height);
 }
-
+.chat-header div.row:first-child{
+    min-height: 75%;
+}
+.chat-header div.row:nth-child(2){
+    min-height: 25%;
+}
 .online-agent-name {
     color: white;
     opacity: 0.9;
@@ -122,7 +127,13 @@ i {
 .overlap-image {
     margin-right: -1rem;
 }
-
+.connectionState{
+    justify-content: center;
+    align-items: center;
+    color: #eeeeee;
+    opacity: 0.8;
+    font-size: 0.8rem;
+}
 /*header--end*/
 
 

@@ -13,6 +13,7 @@ import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 
+
 class ChatService {
 
     constructor() {
@@ -118,6 +119,8 @@ class ChatService {
             this.onCloseConversation(detail)
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
+        }else if (eventType===EventTypes.CHANGE_CONNECTION_STATE) {
+            this.onChangeConnectionState(detail)
         }
     }
 
@@ -166,6 +169,13 @@ class ChatService {
                 conversationId: message.payload.conversationId
             })
         this.disconnect()
+    }
+    onChangeConnectionState = ({connectionState,tryCount}) => {
+        getSharedState(SubjectTypes.CONNECTION_STATE)
+            .next({
+                state:connectionState,
+                tryCount
+            })
     }
 
 }
