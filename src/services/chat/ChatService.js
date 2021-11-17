@@ -18,6 +18,7 @@ class ChatService {
     constructor() {
         this.user = UserDetailsHolder.getUserDetails()
         this.stompClient = createStompClient(ApplicationConfig.socketEndpoint, this.user.accessToken, this.user.sessionId, this.dispatchEvent)
+        console.log('stompClient >> ',this.stompClient)
         this.messageSender = new MessageSender(this.stompClient)
         this.conversationService = new ConversationService()
     }
@@ -88,6 +89,9 @@ class ChatService {
     }
 
     getCurrentConversation = () => {
+        if(!this.isReady()){
+            return Promise.reject("chatService is not ready!")
+        }
         if (this.conversationService.isOpenConversation()) {
             return Promise.resolve(this.conversationService.getCurrentConversationId())
         }
@@ -96,6 +100,10 @@ class ChatService {
             this.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
             return this.conversationService.getCurrentConversationId()
         })
+    }
+    isReady=()=>{
+        return this.stompClient &&
+            this.stompClient.connected
     }
 
     dispatchEvent = (eventType, detail) => {

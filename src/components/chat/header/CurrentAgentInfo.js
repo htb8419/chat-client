@@ -6,7 +6,7 @@ function CurrentAgentInfo({agent}) {
         <div className="col-auto">
             <img src={agentImage} alt="profile" className="agent-profile-image"/>
         </div>
-        <div className="col p-0">
+        <div className="col p-1">
             <div className="row">
                 <div className="online-agent-name col-12">
                     {agentNickname}

@@ -18,6 +18,7 @@ color2: #4EEEEE;
     --header-container-height: 13%;
     --conversation-container-height: 75%;
     --footer-container-height: 12%;
+    --text-font-size: 0.9rem;
 }
 
 @font-face {
@@ -29,6 +30,7 @@ color2: #4EEEEE;
 
 body {
     font-family: var(--chat-font-family);
+    scrollbar-width: thin;
 }
 
 i {
@@ -66,7 +68,6 @@ i {
     overflow-y: auto;
     height: var(--conversation-container-height);
     background-image: url("../images/background.png");
-    scrollbar-width: thin;
 }
 
 /*header--start*/
@@ -78,17 +79,18 @@ i {
 .online-agent-name {
     color: white;
     opacity: 0.9;
+    font-size: var(--text-font-size);
 }
 
 .useragent-state {
     color: whitesmoke;
     opacity: 0.8;
-    font-size: 0.7em
+    font-size: 0.7rem
 }
 
 .online-agent-name > span:first-child {
     font-weight: normal;
-    font-size: medium;
+    font-size: var(--text-font-size);
 }
 
 .chat-header-toolbars {
@@ -110,10 +112,10 @@ i {
 }
 
 .agent-profile-image {
-    width: 3em;
-    height: 3em;
+    width: 3rem;
+    height: 3rem;
     border-radius: 50%;
-    border: 3px solid #15AABF;
+    border: 0.1rem solid #15AABF;
     position: relative;
 }
 
@@ -126,7 +128,7 @@ i {
 
 /*footer--start*/
 .chat-box-footer {
-    border-top: 1px solid #eeeeee;
+    border-top: 0.1rem solid #eeeeee;
     height: var(--footer-container-height);
 }
 
@@ -153,7 +155,7 @@ i {
 }
 
 textarea.chat-input-message {
-    font-size: 0.8rem;
+    font-size: var(--text-font-size);
     resize: none;
     color: #4b4b4b;
     text-align: right;
@@ -169,10 +171,10 @@ textarea.chat-input-message {
     position: absolute;
     z-index: 1;
     box-shadow: rgb(0 0 0) 1px 1px 5px 1px;
-    border-radius: 5px;
+    border-radius: 0.2rem;
     bottom: calc(var(--footer-container-height) + 0.3rem);
-    left: 0.6rem;
-    right: 0.6rem;
+    left: 0.5rem;
+    right: 0.5rem;
     background-color: #FFF;
     animation: action-bounce 450ms;
 }
@@ -191,7 +193,6 @@ textarea.chat-input-message {
     font-size: 1.2rem;
     z-index: 2147483003;
     box-shadow: rgb(0 0 0) 1px 1px 5px 1px;
-    border-radius: 5px;
     height: 100%;
     width: 100%;
     background-color: #FFF;
@@ -212,50 +213,29 @@ textarea.chat-input-message {
 .chat-conversion .chat-msg-item {
     position: relative;
     margin: 0.5rem;
-    padding-left: 15px;
-    padding-right: 15px;
-    min-width: 20%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    min-width: 25%;
     max-width: 70%;
     display: block;
     word-wrap: break-word;
     clear: both;
     text-align: right;
+    font-size: var(--text-font-size);
     animation: zoomIn 20ms cubic-bezier(.42, 0, .58, 1);
     box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, 0.3);
 }
 
-.chat-conversion .chat-msg-item .chat-avatar {
-    position: absolute;
-    top: 0;
-}
-
-.chat-conversion .chat-msg-item.chat-msg-in-item .chat-avatar {
-    left: -52px;
-    background: rgba(0, 0, 0, .2);
-}
-
-.chat-conversion .chat-msg-item.chat-msg-out-item .chat-avatar {
-    right: -52px;
-    background: rgba(0, 0, 0, 0.6);
-}
-
-.chat-conversion .chat-msg-item .chat-avatar, .chat-avatar img {
-    width: 40px;
-    height: 40px;
-    text-align: center;
-    border-radius: 50%;
-}
-
 .chat-conversion .chat-msg-item.chat-msg-in-item {
     float: left;
-    border-radius: 0 0.5em 0.5em 0.5em;
+    border-radius: 0 0.3rem 0.3rem 0.3rem;
     color: var(--msg-in-color);
     background-color: var(--msg-in-background-color);
 }
 
 .chat-conversion .chat-msg-item.chat-msg-out-item {
     float: right;
-    border-radius: 0.5em 0 0.5em 0.5em;
+    border-radius: 0.3rem 0 0.3rem 0.3rem;
     color: var(--msg-out-color);
     background-color: var(--msg-out-background-color);
 }
@@ -267,14 +247,14 @@ textarea.chat-input-message {
 }
 
 .chat-msg-item-delivery {
-    padding-right: 0.25em;
+    padding-right: 0.2rem;
     display: block;
     color: var(--msg-item-delvery-color);
 }
 
 .chat-msg-item-time {
     direction: ltr;
-    font-size: 0.7em;
+    font-size: 0.7rem;
     text-align: left;
     padding: 0.2rem;
 }
@@ -323,31 +303,36 @@ textarea::placeholder {
 
 @media all
 and (max-device-width: 575px) {
-    body {
-        font-size: 3em;
+    html {
+        font-size: 3rem;
     }
 }
 
 @media all
 and (min-device-width: 576px)
 and (max-device-width: 767px) {
-    body {
-        font-size: 1.5rem;
+    html {
+        font-size: 2rem;
     }
 }
 
 @media all
 and (min-device-width: 768px)
 and (max-device-width: 991px) {
-    body {
+    html {
         font-size: 1.2rem;
     }
-
 }
 
 @media all
 and (min-device-width: 992px) {
-    body {
-        font-size: 0.8rem;
+    html {
+        font-size: 1rem;
+    }
+}
+@media all
+and (min-device-width: 1200px) {
+    html {
+        font-size: 0.9rem;
     }
 }

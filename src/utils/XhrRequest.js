@@ -13,7 +13,7 @@ class XhrRequest {
     }
 }
 
-function sendRequest(url, method, data, headers, dispatchError = true) {
+function sendRequest(url, method, data, headers = {}, dispatchError = true) {
     let accessToken = UserDetailsHolder.getAccessToken();
     let fetchOptions = {
         method: method,
@@ -23,7 +23,8 @@ function sendRequest(url, method, data, headers, dispatchError = true) {
         }
     }
     if (method === 'POST' && data) {
-        fetchOptions.body = (headers[MessageHeaders.CONTENT_TYPE] === MimeTypes.APPLICATION_JSON) ?
+        let contentType = headers[MessageHeaders.CONTENT_TYPE] || '';
+        fetchOptions.body = (contentType === MimeTypes.APPLICATION_JSON) ?
             JSON.stringify(data) : data
     }
     return fetch(url, fetchOptions).then(response => {

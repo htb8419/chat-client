@@ -11,13 +11,14 @@ import EventDispatcher from "../utils/EventDispatcher";
 
 
 function ChatClientUI() {
-    EventDispatcher.registerEventListener(EventTypes.CLOSE_APP,()=>{
-        window.chatService.disconnect()
-        window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*');
-    })
     useEffect(() => {
         window.chatService =new ChatService()
-
+        EventDispatcher.registerEventListener(EventTypes.CLOSE_APP,()=>{
+            if(window.chatService) {
+                window.chatService.disconnect()
+                window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*')
+            }
+        })
     }, [])
 
     return <div className="container-fluid chat-container">
