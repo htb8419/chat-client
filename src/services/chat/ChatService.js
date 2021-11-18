@@ -19,16 +19,17 @@ class ChatService {
 
     constructor() {
         this.user = UserDetailsHolder.getUserDetails()
+        this.stopServiceFlag=true
         createStompClient(this.user.accessToken,
             this.user.sessionId, this.dispatchEvent)
             .then(stomp => {
                 this.stompClient = stomp
-                console.log('stompClient >> ', this.stompClient)
                 this.messageSender = new MessageSender(this.stompClient)
                 this.conversationService = new ConversationService()
                 this.subscribeTopic()
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
-            })
+                this.stopServiceFlag=false
+            }).catch(()=>this.stopServiceFlag=true)
     }
 
     handleServerErrors = (message) => {
@@ -97,6 +98,7 @@ class ChatService {
             this.conversationService.closeConversation()
             this.stompClient.disconnect()
         }
+        this.stopServiceFlag=true
     }
 
     subscribeTopic = () => {
@@ -123,7 +125,7 @@ class ChatService {
         })
     }
     isReady = () => {
-        return this.stompClient &&
+        return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
 

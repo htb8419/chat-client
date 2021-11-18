@@ -1,17 +1,17 @@
 const SCREEN_RECORDING_MAX_TIME = 60_000
 const SCREEN_RECORDED_SUBTYPE = "webm"
 const SCREEN_RECORDED_MIME_TYPE = "video/" + SCREEN_RECORDED_SUBTYPE
-
+const MEDIA_TYPES=[
+    "video/webm\;codecs=vp8",
+    "video/webm\;codecs=vp9, opus",
+    "video/webm\;codecs=h264, opus",
+];
 function getMimeTypeSupport() {
-    let types = [
-        "video/webm\;codecs=vp8",
-        "video/webm\;codecs=vp9, opus",
-        "video/webm\;codecs=h264, opus",
-    ];
+
     let mimeType = null;
-    for (let i in types) {
-        if (MediaRecorder.isTypeSupported(types[i])) {
-            mimeType = types[i];
+    for (let i in MEDIA_TYPES) {
+        if (window.MediaRecorder.isTypeSupported(MEDIA_TYPES[i])) {
+            mimeType = MEDIA_TYPES[i]
             break;
         }
     }
@@ -24,9 +24,9 @@ function getMimeTypeSupport() {
 async function getVoiceDisplayStream() {
     try {
 
-        const width = screen.width * (window.devicePixelRatio || 1)
-        const height = screen.height * (window.devicePixelRatio || 1)
-        const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        const width = window.screen.width * (window.devicePixelRatio || 1)
+        const height = window.screen.height * (window.devicePixelRatio || 1)
+        const displayStream = await window.navigator.mediaDevices.getDisplayMedia({
             video: {
                 width,
                 height,
@@ -49,16 +49,15 @@ async function startScreenRecording(onBeforeStart) {
         const stream = await getVoiceDisplayStream();
         let recordedChunks = [];
         let mimeType = getMimeTypeSupport();
-        mediaRecorder = new MediaRecorder(stream, {mimeType: mimeType});
+        mediaRecorder = new window.MediaRecorder(stream, {mimeType: mimeType});
 
         mediaRecorder.ondataavailable = function (e) {
             if (e.data.size > 0) {
                 recordedChunks.push(e.data);
             }
         };
-        if (onBeforeStart) {
-            onBeforeStart()
-        }
+        window.parent.postMessage({eventType: 'chatWidget_hideChatClient'}, '*');
+
         mediaRecorder.start();
         recordingTimeout = setTimeout(() => {
             if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -81,6 +80,9 @@ async function startScreenRecording(onBeforeStart) {
                 recordedChunks = []
                 resolve(file);
             };
+        }).then(file=>{
+            window.chatService.uploadFile(file)
+            window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
         })
     } catch (ex) {
         if (mediaRecorder && mediaRecorder.state === 'recording') {

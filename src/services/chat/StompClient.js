@@ -11,7 +11,7 @@ const createSocket = (endpoint, accessToken, sessionId) => {
         sessionId: () => sessionId
     });
 }
-const createStompClient = async (accessToken, sessionId, eventCallback) => {
+async function createStompClient(accessToken, sessionId, eventCallback) {
 
     let count = 0;
     const changeState = (connectionState) => {
@@ -27,7 +27,7 @@ const createStompClient = async (accessToken, sessionId, eventCallback) => {
         stomp.connect({}, () => {
             changeState(ConnectionStates.CONNECTED)
             stomp.debug = (msg) => {
-                console.debug('stompClient : ', msg);
+                //console.debug('stompClient : ', msg);
             }
             resolve(stomp)
         }, () => {
@@ -39,19 +39,10 @@ const createStompClient = async (accessToken, sessionId, eventCallback) => {
         })
 
     }
-    const connectCallback = () => {
-        changeState(ConnectionStates.CONNECTED)
-    }
-    const errorCallBack = () => {
-        if (++count <= MAX_RETRY_CONNECT) {
-            setTimeout(() => tryConnect(), WAITING_RETRY_CONNECT)
-        } else {
-            changeState(ConnectionStates.DISCONNECTED)
-        }
-    }
-
-    return await new Promise(resolve => {
-        tryConnect(resolve)
+    let stompClient=await new Promise(resolve => {
+       tryConnect(resolve)
     })
+    console.error("eeeeeeeeeeeeeeeee ",stompClient,' at ',new Date())
+    return stompClient
 }
 export default createStompClient;
