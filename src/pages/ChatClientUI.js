@@ -1,9 +1,5 @@
 import React, {useEffect} from "react"
-import {ChatFooterContainer,
-    ChatHeaderContainer,
-    ConversionContainer,
-    EmojiContainer,
-    ConversationScoreContainer} from "../components";
+import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, ConversionContainer} from "../components";
 import {ChatService} from "../services";
 
 import {EventTypes} from "../model";
@@ -12,13 +8,19 @@ import EventDispatcher from "../utils/EventDispatcher";
 
 function ChatClientUI() {
     useEffect(() => {
-        window.chatService =new ChatService()
-        EventDispatcher.registerEventListener(EventTypes.CLOSE_APP,()=>{
-            if(window.chatService) {
+        let chatService = new ChatService()
+        window.chatService = chatService
+        EventDispatcher.registerEventListener(EventTypes.CLOSE_APP, () => {
+            if (window.chatService) {
                 window.chatService.disconnect()
                 window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*')
             }
         })
+        return () => {
+            if (chatService) {
+                chatService.disconnect()
+            }
+        }
     }, [])
 
     return <div className="container-fluid chat-container">
@@ -26,7 +28,6 @@ function ChatClientUI() {
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
-        <EmojiContainer/>
 
     </div>
 }

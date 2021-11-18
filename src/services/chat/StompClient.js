@@ -1,5 +1,5 @@
-import {EventTypes} from "../../model";
-import ConnectionStates from "../../model/ConnectionStates";
+import {EventTypes,ConnectionStates} from "../../model";
+import ApplicationConfig from "../../utils/ApplicationConfig";
 
 const MAX_RETRY_CONNECT = 5;
 const CONNECTION_TIMEOUT = 1000;
@@ -11,34 +11,47 @@ const createSocket = (endpoint, accessToken, sessionId) => {
         sessionId: () => sessionId
     });
 }
-const createStompClient = (endpoint, accessToken, sessionId, eventCallback, options) => {
+const createStompClient = async (accessToken, sessionId, eventCallback) => {
 
-    let stomp;
     let count = 0;
     const changeState = (connectionState) => {
-        eventCallback(EventTypes.CHANGE_CONNECTION_STATE, {connectionState,tryCount:count+1})
+        eventCallback(EventTypes.CHANGE_CONNECTION_STATE, {connectionState, tryCount: count + 1})
     }
     const createStompInstance = () => {
-        return window.Stomp.over(createSocket(endpoint, accessToken, sessionId));
+        return window.Stomp.over(createSocket(ApplicationConfig.socketEndpoint, accessToken, sessionId));
     }
-    const tryConnect = () => {
+    const tryConnect = (resolve) => {
         window.log('SocketClient.tryConnect >> ', count, 'MAX_RETRY ', MAX_RETRY_CONNECT, ' , @ ', new Date())
         changeState(ConnectionStates.CONNECTING)
-        stomp=createStompInstance();
-        stomp.connect({}, connectCallback, errorCallBack)
+        let stomp = createStompInstance();
+        stomp.connect({}, () => {
+            changeState(ConnectionStates.CONNECTED)
+            stomp.debug = (msg) => {
+                console.debug('stompClient : ', msg);
+            }
+            resolve(stomp)
+        }, () => {
+            if (++count <= MAX_RETRY_CONNECT) {
+                setTimeout(() => tryConnect(resolve), WAITING_RETRY_CONNECT)
+            } else {
+                changeState(ConnectionStates.DISCONNECTED)
+            }
+        })
+
     }
     const connectCallback = () => {
         changeState(ConnectionStates.CONNECTED)
     }
     const errorCallBack = () => {
         if (++count <= MAX_RETRY_CONNECT) {
-            setTimeout(tryConnect, WAITING_RETRY_CONNECT)
+            setTimeout(() => tryConnect(), WAITING_RETRY_CONNECT)
         } else {
             changeState(ConnectionStates.DISCONNECTED)
         }
     }
 
-    tryConnect()
-    return stomp
+    return await new Promise(resolve => {
+        tryConnect(resolve)
+    })
 }
 export default createStompClient;

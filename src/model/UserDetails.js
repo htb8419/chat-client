@@ -36,7 +36,7 @@ class UserDetails {
 
     isValidate(userDetails) {
         if (!userDetails) {
-            throw 'userDetails is undefined'
+            throw new Error('userDetails is undefined')
         }
         let {username, accessToken} = userDetails
         if (!(username && accessToken) || username.length === 0 || accessToken.length === 0) {

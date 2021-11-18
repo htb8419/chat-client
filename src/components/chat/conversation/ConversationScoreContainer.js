@@ -1,9 +1,9 @@
 import {useSharedState} from "../../../states/sharedState";
 import {memo} from "react";
-import SubjectTypes from "../../../model/SubjectTypes";
-import ConversationService from "../../../services/chat/ConversationService";
+
+import {ConversationService} from "../../../services";
 import EventDispatcher from "../../../utils/EventDispatcher";
-import {EventTypes} from "../../../model";
+import {EventTypes,SubjectTypes} from "../../../model";
 
 const ConversationScoreContainer = () => {
     let [conversationState] = useSharedState(SubjectTypes.CONVERSATION_STATE, {}, true)

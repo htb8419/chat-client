@@ -1,0 +1,10 @@
+{
+  "presets": ["@babel/preset-es2017",{
+    "modules": false,
+    "debug": true,
+    "useBuiltIns": false,
+    "targets": {
+      "esmodules": true
+    }
+  }]
+}

@@ -10,7 +10,7 @@ function useCustomEvent(eventType) {
         return () => {
             subscription.unsubscribe()
         }
-    }, []);
+    }, [eventType]);
     return message
 }
 

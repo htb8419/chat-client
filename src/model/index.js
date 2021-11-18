@@ -1,10 +1,17 @@
-import MessageHeaders from "./MessageHeaders";
-import ChatMessage from "./ChatMessage";
-import MessageQueue from "./MessageQueue";
+import ChatMessage from "./ChatMessage"
+import MessageQueue from "./MessageQueue"
 
-import EventTypes from "./EventTypes";
-import SubjectTypes from "./SubjectTypes";
+//Enums
+import MessageHeaders from "./MessageHeaders"
+import EventTypes from "./EventTypes"
+import SubjectTypes from "./SubjectTypes"
+import ConnectionStates from "./ConnectionStates"
+import DeliveryStatus from "./MessageDeliveryStatus"
 
 export {
-    ChatMessage, MessageHeaders, MessageQueue, EventTypes,SubjectTypes
+    ChatMessage,  MessageQueue
+}
+export {
+    MessageHeaders,
+    EventTypes,SubjectTypes,ConnectionStates,DeliveryStatus
 }

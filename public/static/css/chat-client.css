@@ -84,13 +84,13 @@ i {
 .online-agent-name {
     color: white;
     opacity: 0.9;
-    font-size: var(--text-font-size);
+    font-size: 0.7rem;
 }
 
 .useragent-state {
     color: whitesmoke;
     opacity: 0.8;
-    font-size: 0.7rem
+    font-size: 0.6rem
 }
 
 .online-agent-name > span:first-child {
@@ -131,7 +131,7 @@ i {
     justify-content: center;
     align-items: center;
     color: #eeeeee;
-    opacity: 0.8;
+    opacity: 0.9;
     font-size: 0.8rem;
 }
 /*header--end*/

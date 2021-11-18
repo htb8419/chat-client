@@ -21,7 +21,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             }
         }
     }
-    useEffect(() => textareaRef.current.focus(), [textareaRef.current]);
+    useEffect(() => textareaRef.current.focus(), []);
     useEffect(() => {
         let textAreaEl = textareaRef.current;
         if (emojiSymbol && textAreaEl) {
@@ -34,7 +34,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             //textAreaEl.selectionStart(cursorPosition+1)
             textAreaEl.focus();
         }
-    }, [emojiSymbol]);
+    }, [emojiSymbol,setValue]);
 
     return <textarea className="chat-input-message" name="chat_message"
                      placeholder="پیامی ارسال کنید ..."

@@ -8,7 +8,7 @@ class UserDetailsHolder {
 
     static validateUser(userDetails) {
         if (!userDetails) {
-            throw 'userDetails is undefined'
+            throw new Error('userDetails is undefined')
         }
     }
 

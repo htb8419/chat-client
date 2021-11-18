@@ -1,26 +1,27 @@
-import {useEffect, useState} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import InputMessageBox from './InputMessageBox'
 import ScreenRecorderButton from "./ScreenRecorderButton";
 import SendScreenshotButton from "./SendScreenshotButton";
 import SendFileButton from './SendFileButton'
 import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
-import {useSharedState} from "../../../states/sharedState";
-import {SubjectTypes} from "../../../model";
+import {EmojiContainer} from "../../index";
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
+    let [visibleEmojiContainer, setVisibleEmojiContainer] = useState(false)
     let [message, setMessage] = useState("")
-    let [, setVisibleEmojiContainer] = useSharedState(SubjectTypes.VISIBLE_EMOJI_CONTAINER, false)
 
-    const sendTextMessage = () => {
+
+    const sendTextMessage = useCallback(() => {
         let textMessage = message.trim()
         if (textMessage) {
             setMessage("")
             setVisibleEmojiContainer(false)
             window.chatService.sendTextMessage(textMessage)
         }
-    }
+    }, [message])
+    const onClickEmojiButton = useCallback(() => setVisibleEmojiContainer(s => !s), [])
 
     useEffect(() => setVisibleFileIcon(message === ''), [message])
 
@@ -30,23 +31,26 @@ function ChatFooterContainer() {
         }
     }
 
-    return <div className="chat-box-footer" onKeyDown={keyPressHandler}>
-        <div className="row m-0" style={{height: '100%'}}>
-            <div className="col-8 px-1">
-                <InputMessageBox sendTextMessage={sendTextMessage}
-                                 value={message} setValue={setMessage}/>
-            </div>
-            <div className="col-4 p-1">
-                <div className="row m-0" style={{justifyContent: 'flex-end'}}>
-                    <ScreenRecorderButton/>
-                    <SendScreenshotButton/>
-                    <SendEmojiButton/>
-                    {visibleFileIcon && <SendFileButton/>}
-                    {!visibleFileIcon && <SendTextButton onClick={sendTextMessage}/>}
+    return <React.Fragment>
+        <EmojiContainer visible={visibleEmojiContainer}/>
+        <div className="chat-box-footer" onKeyDown={keyPressHandler}>
+            <div className="row m-0" style={{height: '100%'}}>
+                <div className="col-8 px-1">
+                    <InputMessageBox sendTextMessage={sendTextMessage}
+                                     value={message} setValue={setMessage}/>
+                </div>
+                <div className="col-4 p-1">
+                    <div className="row m-0" style={{justifyContent: 'flex-end'}}>
+                        <ScreenRecorderButton/>
+                        <SendScreenshotButton/>
+                        <SendEmojiButton onClick={onClickEmojiButton}/>
+                        {visibleFileIcon && <SendFileButton/>}
+                        {!visibleFileIcon && <SendTextButton onClick={sendTextMessage}/>}
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </React.Fragment>
 }
 
 

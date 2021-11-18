@@ -1,6 +1,5 @@
-import {useSharedState} from "../../../states/sharedState";
 import EmojiRow from "./EmojiRow";
-import SubjectTypes from "../../../model/SubjectTypes";
+import {memo} from "react";
 
 const EMOJI_LIST = [
     ['😄', '😃', '🙂', '🙃', '🤗', '😎'],
@@ -9,9 +8,8 @@ const EMOJI_LIST = [
     ['☝', '👌', '👏', '🙏', '🌹', '🌷'],
 ]
 
-function EmojiContainer() {
-    let [state] = useSharedState(SubjectTypes.VISIBLE_EMOJI_CONTAINER, false)
-    return <div id="emoji-container" hidden={!state}>
+function EmojiContainer({visible}) {
+    return <div id="emoji-container" hidden={!visible}>
         <div className="row row-cols-1 m-1">
             {
                 EMOJI_LIST.map((row, index) => <EmojiRow key={index} emojiList={row}/>)
@@ -20,4 +18,4 @@ function EmojiContainer() {
     </div>
 }
 
-export default EmojiContainer
+export default memo(EmojiContainer)

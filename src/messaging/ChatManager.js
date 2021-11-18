@@ -13,7 +13,6 @@ class ChatManager {
            } else {
                this.socketClient.disconnect()
            }*/
-
     }
 
     serviceReady = () => {

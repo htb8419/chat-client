@@ -12,16 +12,34 @@ import MessageDeliveryStatus from "../../model/MessageDeliveryStatus"
 import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
+import EventDispatcher from "../../utils/EventDispatcher";
 
 
 class ChatService {
 
     constructor() {
         this.user = UserDetailsHolder.getUserDetails()
-        this.stompClient = createStompClient(ApplicationConfig.socketEndpoint, this.user.accessToken, this.user.sessionId, this.dispatchEvent)
-        console.log('stompClient >> ',this.stompClient)
-        this.messageSender = new MessageSender(this.stompClient)
-        this.conversationService = new ConversationService()
+        createStompClient(this.user.accessToken,
+            this.user.sessionId, this.dispatchEvent)
+            .then(stomp => {
+                this.stompClient = stomp
+                console.log('stompClient >> ', this.stompClient)
+                this.messageSender = new MessageSender(this.stompClient)
+                this.conversationService = new ConversationService()
+                this.subscribeTopic()
+                EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
+            })
+    }
+
+    handleServerErrors = (message) => {
+        let {blocking, errorMessage} = message
+        if (blocking) {
+            buildMessage(this.user.username, null, MessageTypes.TEXT, errorMessage)
+                .then(m => {
+                    m.isMessageOut = false
+                    this.addMessage(m)
+                })
+        }
     }
 
     sendTextMessage(payload) {
@@ -74,9 +92,11 @@ class ChatService {
     }
 
     disconnect = () => {
-        this.messageSender.shutdown()
-        this.conversationService.closeConversation()
-        this.stompClient.disconnect()
+        if (this.isReady()) {
+            this.messageSender.shutdown()
+            this.conversationService.closeConversation()
+            this.stompClient.disconnect()
+        }
     }
 
     subscribeTopic = () => {
@@ -90,7 +110,7 @@ class ChatService {
     }
 
     getCurrentConversation = () => {
-        if(!this.isReady()){
+        if (!this.isReady()) {
             return Promise.reject("chatService is not ready!")
         }
         if (this.conversationService.isOpenConversation()) {
@@ -102,7 +122,7 @@ class ChatService {
             return this.conversationService.getCurrentConversationId()
         })
     }
-    isReady=()=>{
+    isReady = () => {
         return this.stompClient &&
             this.stompClient.connected
     }
@@ -119,7 +139,7 @@ class ChatService {
             this.onCloseConversation(detail)
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
-        }else if (eventType===EventTypes.CHANGE_CONNECTION_STATE) {
+        } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         }
     }
@@ -158,7 +178,6 @@ class ChatService {
                     m.isMessageOut = false
                     this.addMessage(m)
                 })
-
         }
     }
 
@@ -170,10 +189,10 @@ class ChatService {
             })
         this.disconnect()
     }
-    onChangeConnectionState = ({connectionState,tryCount}) => {
+    onChangeConnectionState = ({connectionState, tryCount}) => {
         getSharedState(SubjectTypes.CONNECTION_STATE)
             .next({
-                state:connectionState,
+                state: connectionState,
                 tryCount
             })
     }
