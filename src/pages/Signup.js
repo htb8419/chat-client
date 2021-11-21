@@ -3,24 +3,28 @@ const Signup = () => {
     return <main>
         <div className="container-fluid ">
             <div className="signup">
-                <TicketForm/>
+                <SignupForm/>
             </div>
         </div>
     </main>
 }
-const SignupForm = () => {
+const SignupForm = ({sendActiveCode}) => {
+    let []
+    const onClick=()=>{
+        //sendActiveCode
+    }
     return <form>
         <div className="form-group">
             <label htmlFor="exampleInputEmail1">
                 موبایل/ایمیل
             </label>
-            <input type="email" className="form-control" aria-describedby="emailHelp"/>
+            <input name="userAccount" type="text" className="form-control" aria-describedby="emailHelp"/>
             <small id="emailHelp" className="form-text text-muted">
                 We'll never share your email with anyone else.
             </small>
         </div>
-        <div className="form-group pt-2">
-            <button type="submit" className="btn btn-primary">
+        <div className="form-group pt-2" >
+            <button type="submit" className="btn btn-primary" onClick={sendActiveCode}>
                 ارسال
             </button>
         </div>

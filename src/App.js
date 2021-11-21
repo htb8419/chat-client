@@ -12,7 +12,7 @@ function SuspenseFallback() {
 function App() {
 
     return <Suspense fallback={<SuspenseFallback/>}>
-        <ApplicationContext.Provider  value={null}>
+        <ApplicationContext.Provider value={null}>
             <BrowserRouter>
                 <SwitchRouter routes={appRoutes}/>
             </BrowserRouter>

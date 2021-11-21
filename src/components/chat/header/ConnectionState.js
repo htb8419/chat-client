@@ -1,6 +1,6 @@
 import React, {memo, useEffect, useState} from "react";
 import {useSharedState} from "../../../states/sharedState";
-import {SubjectTypes,ConnectionStates} from "../../../model";
+import {ConnectionStates, SubjectTypes} from "../../../model";
 
 const STATE_FA = {
     CONNECTING: 'در حال اتصال ',
@@ -28,7 +28,7 @@ function ConnectionState() {
         }
     }
     return <div className="row connectionState" hidden={hiddenEl}>
-        {STATE_FA[state] + dots}
+        <div className="col-5" style={{textAlign: 'right'}}>{STATE_FA[state] + dots}</div>
     </div>
 }
 

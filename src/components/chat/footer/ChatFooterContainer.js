@@ -34,13 +34,13 @@ function ChatFooterContainer() {
     return <React.Fragment>
         <EmojiContainer visible={visibleEmojiContainer}/>
         <div className="chat-box-footer" onKeyDown={keyPressHandler}>
-            <div className="row m-0" style={{height: '100%'}}>
-                <div className="col-8 px-1">
+            <div className="row p-1" style={{height: '100%'}}>
+                <div className="col-8">
                     <InputMessageBox sendTextMessage={sendTextMessage}
                                      value={message} setValue={setMessage}/>
                 </div>
-                <div className="col-4 p-1">
-                    <div className="row m-0" style={{justifyContent: 'flex-end'}}>
+                <div className="col-4">
+                    <div className="row gx-1" style={{justifyContent: 'center'}}>
                         <ScreenRecorderButton/>
                         <SendScreenshotButton/>
                         <SendEmojiButton onClick={onClickEmojiButton}/>

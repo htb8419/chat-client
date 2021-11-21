@@ -12,6 +12,7 @@ function Home() {
             if (eventType === 'CONNECT') {
 
                 let {userDetail} = event.data
+                userDetail=null
                 if (userDetail) {
                     window.location = "/chat"
                     UserDetailsHolder.setUserDetails(userDetail)

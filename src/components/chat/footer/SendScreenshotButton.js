@@ -9,7 +9,7 @@ function SendScreenshotButton() {
             window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
         })
     }
-    return <i onClick={clickHandler} className="col-auto p-0 fal fa-camera fa-mid" title="take screenshot"/>
+    return <i onClick={clickHandler} className="col-auto fal fa-camera fa-mid" title="take screenshot"/>
 }
 
 export default SendScreenshotButton

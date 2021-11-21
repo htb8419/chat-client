@@ -146,7 +146,6 @@ i {
 .chat-box-footer i.fal {
     color: #b9bbbe;
     cursor: pointer;
-    padding-left: 0.25rem !important;
 }
 
 .chat-box-footer i.fal:hover {

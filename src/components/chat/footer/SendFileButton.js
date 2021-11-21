@@ -11,7 +11,7 @@ function SendFileButton() {
     }
 
     return <React.Fragment>
-        <i onClick={()=>inputFileRef.current.click()} className="col-auto p-0 fal fa-paperclip fa-mid" title="send file"/>
+        <i onClick={()=>inputFileRef.current.click()} className="col-auto fal fa-paperclip fa-mid" title="send file"/>
         <input ref={inputFileRef} type="file" onChange={onSelectFile} hidden={true}/>
     </React.Fragment>
 }
