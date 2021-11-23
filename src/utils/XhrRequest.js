@@ -14,20 +14,25 @@ class XhrRequest {
 }
 
 function sendRequest(url, method, data, headers = {}, dispatchError = true) {
-    let accessToken = UserDetailsHolder.getAccessToken();
+    try {
+        let accessToken = UserDetailsHolder.getAccessToken();
+        headers["Authorization"] = `bearer ${accessToken}`
+    } catch (ignored) {
+    }
+
     let fetchOptions = {
         method: method,
-        headers: {
-            "Authorization": `bearer ${accessToken}`,
-            ...headers
-        }
+        headers
     }
+
     if (method === 'POST' && data) {
         let contentType = headers[MessageHeaders.CONTENT_TYPE] || '';
         fetchOptions.body = (contentType === MimeTypes.APPLICATION_JSON) ?
             JSON.stringify(data) : data
     }
+    console.log("fetch from url [",url,"] , method [",method,"] , options >> ",fetchOptions)
     return fetch(url, fetchOptions).then(response => {
+        console.log("url [",url,"] ,response >> ",response)
         if (response.ok) {
             const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
             return (contentType && contentType.indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
