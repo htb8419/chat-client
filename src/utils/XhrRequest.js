@@ -35,7 +35,7 @@ function sendRequest(url, method, data, headers = {}, dispatchError = true) {
         console.log("url [",url,"] ,response >> ",response)
         if (response.ok) {
             const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
-            return (contentType && contentType.indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
+            return (contentType && contentType.toLowerCase().indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
                 response.json()
                 : response
         }
