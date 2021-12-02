@@ -3,9 +3,9 @@ import XhrRequest from "../utils/XhrRequest";
 import {MessageHeaders} from "../model";
 import MimeTypes from "../model/MimeTypes";
 
+const CAPTCHA_CHAR_REGEX = new RegExp("^[a-zA-Z0-9]+$");
+const DATA_URL_PNG_PREFIX='data:image/png;base64,';
 const Signup = () => {
-
-
     console.log('render Signup > ', new Date())
     return <main>
         <div className="container-fluid ">
@@ -21,9 +21,8 @@ const SignupForm = () => {
     let [captcha, setCaptcha] = useState(null)
     let captchaImageEl = useRef()
     const onInputKeypress = (e) => {
-        let regex = new RegExp("^[a-zA-Z0-9 ]+$");
         let str = String.fromCharCode(!e.charCode ? e.which : e.charCode);
-        if (regex.test(str)) {
+        if (CAPTCHA_CHAR_REGEX.test(str)) {
             return true;
         }
         e.preventDefault();
@@ -34,8 +33,10 @@ const SignupForm = () => {
             {"captchaId": captcha.id, "captchaText": captchaText},
             {[MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON})
             .then(response => {
+
                 console.log("verify response >> ", response)
             }).catch(e => {
+            setCaptchaText(null)
             console.log('verify error > ', e)
         })
     }
@@ -43,14 +44,13 @@ const SignupForm = () => {
     useEffect(() => {
         XhrRequest.GET(`http://127.0.0.1:8008/captcha`).then(response => {
             setCaptcha(response)
-            captchaImageEl.current.src = 'data:image/png;base64,' + response.image
+            captchaImageEl.current.src =  `${DATA_URL_PNG_PREFIX}${response.image}`
         })
     }, [])
     console.log('render SignupForm > ', new Date())
     return <form>
-
         <div className="form-group ">
-            <div className="row " style={{alignItems: "center", height: "6rem"}}>
+            <div className="row" style={{alignItems: "center", height: "6rem"}}>
                 <img ref={captchaImageEl}/>
             </div>
         </div>
