@@ -7,13 +7,12 @@ function Home() {
     let history = useHistory();
     useEffect(()=>{
         let subscription=fromEvent(window, 'message').subscribe((event) => {
-            window.log('window.onmessage >> ', {event},' @ ',new Date())
+            window.log('window.onmessage >> ', event.data,' @ ',new Date())
             let {eventType} = event.data
             if (eventType === 'CONNECT') {
-
-                let {accessToken,extraUserInfo} = event.data
-                accessToken=null
-                if (accessToken) {
+                let {userDetail} = event.data
+                if (userDetail && userDetail.accessToken) {
+                    let {accessToken,extraUserInfo}=userDetail
                     let userDetails = UserDetailsHolder.buildUserDetails(accessToken,extraUserInfo)
                     UserDetailsHolder.setUserDetails(userDetails)
                     history.push( "/chat")

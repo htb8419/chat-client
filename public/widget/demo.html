@@ -6,7 +6,7 @@
     <script defer="defer" src="chat-widget.js?140008251100" type="application/javascript"></script>
     <style>
         body {
-            background-color: #588999 !important;
+            background-color: #15AABe !important;
             overflow: auto;
         }
     </style>
@@ -98,10 +98,9 @@
             username = 'customer-2'
         }
         if (!username) {
-            throw new Error("username is required!")
+            sessionStorage.setItem("username", username);
+            document.title = 'user : ' + username;
         }
-        sessionStorage.setItem("username", username);
-        document.title = 'user : ' + username;
         return username;
     }
 
