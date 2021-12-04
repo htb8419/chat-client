@@ -4,8 +4,8 @@ class UserDetails {
     constructor(username,
                 accessToken,
                 claim,
-                extraInfo) {
-        this.user = {username, accessToken, claim, extraInfo}
+                extraUserInfo) {
+        this.user = {username, accessToken, claim, extraUserInfo}
     }
 
     get username() {
@@ -21,7 +21,7 @@ class UserDetails {
     }
 
     get extraUserInfo() {
-        return this.user.userInfo;
+        return this.user.extraUserInfo;
     }
 
     get sessionId() {

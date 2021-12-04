@@ -12,8 +12,8 @@ import MessageDeliveryStatus from "../../model/MessageDeliveryStatus"
 import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
-import EventDispatcher from "../../utils/EventDispatcher";
-
+import EventDispatcher from "../../utils/EventDispatcher"
+import {dispatchWebRtcEvent} from "./WebRtcConnection"
 
 class ChatService {
 
@@ -143,6 +143,8 @@ class ChatService {
             this.subscribeTopic()
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
+        } else if (eventType.startsWith("WEBRTC_")) {
+            dispatchWebRtcEvent(eventType,detail)
         }
     }
 
@@ -198,7 +200,6 @@ class ChatService {
                 tryCount
             })
     }
-
 }
 
 export default ChatService

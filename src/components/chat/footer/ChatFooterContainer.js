@@ -42,6 +42,7 @@ function ChatFooterContainer() {
                 <div className="col-4">
                     <div className="row gx-1" style={{justifyContent: 'center'}}>
                         <ScreenRecorderButton/>
+                        <ScreenRecorderButton/>
                         <SendScreenshotButton/>
                         <SendEmojiButton onClick={onClickEmojiButton}/>
                         {visibleFileIcon && <SendFileButton/>}
