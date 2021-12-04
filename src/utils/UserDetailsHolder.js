@@ -22,11 +22,16 @@ class UserDetailsHolder {
         }
     }
 
-    static setUserDetails(userInfo) {
+    static buildUserDetails(accessToken, extraUserInfo) {
+        let tokenParts = accessToken.split('.', 3);
+        let claim = JSON.parse(atob(tokenParts[1]));
+        return new UserDetails(claim['user_name'],accessToken,claim,extraUserInfo)
+    }
+
+    static setUserDetails(userDetails) {
         //TODO  product mode ,sessionStorage.clear()
-        this.validateUser(userInfo)
+        this.validateUser(userDetails)
         try {
-            let userDetails = new UserDetails(userInfo);
             sessionStorage.setItem(_USER_DETAILS_KEY, userDetails.toString());
             UserDetailsHolder.userDetails = userDetails
             return UserDetailsHolder.userDetails

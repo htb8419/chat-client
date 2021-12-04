@@ -28,10 +28,9 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
             } else {
                 accessTokenResolver()
                     .then(accessToken => {
-                        userDetail = createUserDetails(accessToken);
-                        userDetail.userInfo = (typeof extraUserInfo === 'function') ?
+                        let _userInfo = (typeof extraUserInfo === 'function') ?
                             extraUserInfo() : extraUserInfo
-                        resolve(userDetail)
+                        resolve({accessToken,extraUserInfo:_userInfo})
                     })
             }
         }).then(userDetail => {
@@ -64,14 +63,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
                 ...payload
             }, '*')
     }
-    const createUserDetails = (accessToken) => {
-        let tokenParts = accessToken.split('.', 3);
-        let claim = JSON.parse(atob(tokenParts[1]));
-        return {
-            username: claim['user_name'],
-            accessToken: accessToken
-        }
-    }
+
     const loadDynamicResources = (tagName, url) => {
         let tag = document.createElement(tagName);
         if (tagName === 'script') {

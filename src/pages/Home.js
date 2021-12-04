@@ -11,11 +11,12 @@ function Home() {
             let {eventType} = event.data
             if (eventType === 'CONNECT') {
 
-                let {userDetail} = event.data
-                userDetail=null
-                if (userDetail) {
-                    window.location = "/chat"
-                    UserDetailsHolder.setUserDetails(userDetail)
+                let {accessToken,extraUserInfo} = event.data
+                accessToken=null
+                if (accessToken) {
+                    let userDetails = UserDetailsHolder.buildUserDetails(accessToken,extraUserInfo)
+                    UserDetailsHolder.setUserDetails(userDetails)
+                    history.push( "/chat")
                 }else{
                     history.push("/signup")
                 }

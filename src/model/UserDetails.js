@@ -1,16 +1,11 @@
 class UserDetails {
     user
 
-    constructor(user) {
-        let {username, accessToken, userInfo} = user
-        let tokenParts = accessToken.split('.');
-        let claim = JSON.parse(atob(tokenParts[1]));
-        this.user = {
-            username,
-            accessToken,
-            userInfo,
-            claim
-        };
+    constructor(username,
+                accessToken,
+                claim,
+                extraInfo) {
+        this.user = {username, accessToken, claim, extraInfo}
     }
 
     get username() {

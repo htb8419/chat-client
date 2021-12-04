@@ -1,4 +1,4 @@
-import {EventTypes,ConnectionStates} from "../../model";
+import {ConnectionStates, EventTypes} from "../../model";
 import ApplicationConfig from "../../utils/ApplicationConfig";
 
 const MAX_RETRY_CONNECT = 5;
@@ -39,10 +39,8 @@ async function createStompClient(accessToken, sessionId, eventCallback) {
         })
 
     }
-    let stompClient=await new Promise(resolve => {
-       tryConnect(resolve)
+    return await new Promise(resolve => {
+        tryConnect(resolve)
     })
-    console.error("eeeeeeeeeeeeeeeee ",stompClient,' at ',new Date())
-    return stompClient
 }
 export default createStompClient;

@@ -2,22 +2,23 @@ import {useEffect, useRef, useState} from "react";
 import XhrRequest from "../utils/XhrRequest";
 import {MessageHeaders} from "../model";
 import MimeTypes from "../model/MimeTypes";
+import UserDetailsHolder from "../utils/UserDetailsHolder";
 
 const CAPTCHA_CHAR_REGEX = new RegExp("^[a-zA-Z0-9]+$");
 const DATA_URL_PNG_PREFIX='data:image/png;base64,';
-const Signup = () => {
+const Signup = ({history}) => {
     console.log('render Signup > ', new Date())
     return <main>
         <div className="container-fluid ">
             <div className="signup">
-                <SignupForm/>
+                <SignupForm history={history}/>
             </div>
         </div>
     </main>
 }
 
-const SignupForm = () => {
-    let [captchaText, setCaptchaText] = useState("")
+const SignupForm = ({history}) => {
+    let [captchaText, setCaptchaText] = useState()
     let [captcha, setCaptcha] = useState(null)
     let captchaImageEl = useRef()
     const onInputKeypress = (e) => {
@@ -29,23 +30,30 @@ const SignupForm = () => {
         return false;
     }
     const onClick = () => {
-        XhrRequest.POST(`http://127.0.0.1:8008/captcha/verify`,
+        XhrRequest.POST(`http://127.0.0.1:8008/token`,
             {"captchaId": captcha.id, "captchaText": captchaText},
             {[MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON})
             .then(response => {
-
                 console.log("verify response >> ", response)
+                let {access_token}=response
+                let userDetails = UserDetailsHolder.buildUserDetails(access_token,{})
+                console.log("current userDetails >> ",userDetails)
+                UserDetailsHolder.setUserDetails(userDetails)
+                history.push( "/chat")
             }).catch(e => {
-            setCaptchaText(null)
-            console.log('verify error > ', e)
+            setCaptchaText("")
+            fetchCaptcha()
+            console.log('verify error > ')
         })
     }
-    const handleChangeInputText = (e) => setCaptchaText(e.target.value)
-    useEffect(() => {
+    const fetchCaptcha = () => {
         XhrRequest.GET(`http://127.0.0.1:8008/captcha`).then(response => {
             setCaptcha(response)
             captchaImageEl.current.src =  `${DATA_URL_PNG_PREFIX}${response.image}`
         })
+    }
+    useEffect(() => {
+        fetchCaptcha()
     }, [])
     console.log('render SignupForm > ', new Date())
     return <form>
@@ -60,7 +68,7 @@ const SignupForm = () => {
             </label>
             <input autoFocus={true} type="text" className="form-control" aria-describedby="emailHelp" lang="en-GB"
                    value={captchaText}
-                   onChange={handleChangeInputText}
+                   onChange={(e) => setCaptchaText(e.target.value)}
                    onKeyPress={onInputKeypress}
             />
             <small id="emailHelp" className="form-text text-muted">
