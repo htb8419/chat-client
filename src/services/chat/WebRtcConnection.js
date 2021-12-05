@@ -1,4 +1,3 @@
-import EventDispatcher from "../../utils/EventDispatcher";
 import {EventTypes} from "../../model";
 
 const WEBRTC_ICE_CONFIGURATION = {
@@ -16,7 +15,27 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
 
 let rtcConnection;
 
+const closeRtcPeerConnection = () => {
+    if (rtcConnection) {
+        rtcConnection.close()
+        rtcConnection = null;
+    }
+}
+const createAudioElement = () => {
+    let audioElement = document.getElementById("web-rtc-audio")
+    if (audioElement) {
+        document.body.removeChild(audioElement)
+    }
+    audioElement = document.createElement('audio')
+    audioElement.setAttribute('id', 'web-rtc-audio')
+    audioElement.setAttribute('autoplay', 'true')
+    audioElement.setAttribute('controls', 'true')
+    audioElement.setAttribute('hidden', 'true')
+    document.body.appendChild(audioElement)
+    return audioElement
+}
 const initRtcPeerConnection = () => {
+    closeRtcPeerConnection()
     rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
     rtcConnection.oniceconnectionstatechange = (e) => {
         console.log('rtcConnection.oniceconnectionstatechange >> ', rtcConnection.iceConnectionState, e)
@@ -24,28 +43,26 @@ const initRtcPeerConnection = () => {
             rtcConnection.close()
             rtcConnection = null
         } else if (rtcConnection.iceConnectionState === 'failed') {
-
         }
-
     }
     rtcConnection.onicecandidate = ({candidate}) => {
-        if (candidate) {
-            sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate);
-        }
-    };
+        console.log('rtcConnection.onicecandidate >> ', candidate)
+        sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate);
+    }
+    //let audioElement = document.querySelector('#audioElement')
+    let audioElement = createAudioElement()
     rtcConnection.addEventListener('track', ({track}) => {
-        let mediaStream = new MediaStream();
-        mediaStream.addTrack(track);
-        let audioElement = document.querySelector('#audioElement');
-        audioElement.srcObject = mediaStream;
-    });
+        let mediaStream = new MediaStream()
+        mediaStream.addTrack(track)
+        audioElement.srcObject = mediaStream
+    })
 
     return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS)
         .then(stream => {
             stream.getTracks().forEach(track => rtcConnection.addTrack(track, stream))
             return rtcConnection
         }).catch(error => {
-            console.error('Error accessing media devices.', error);
+            console.error('Error accessing media devices.', error)
             return error
         })
 }
@@ -56,7 +73,7 @@ function sendOffer() {
         sendEvent(EventTypes.WEBRTC_OFFER, offer)
         rtcConnection.setLocalDescription(offer)
     }, (error) => {
-        alert("An error has occurred." + error);
+        alert("An error has occurred." + error)
     })
 }
 
@@ -72,21 +89,36 @@ function onOffer(offer) {
         })
 }
 
-const dispatchWebRtcEvent = (eventType, detail)  => {
-    if(eventType===EventTypes.WEBRTC_CONNECTION_REQUEST){
-        initRtcPeerConnection().then(()=>{
-            sendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE,{})
-        })
-    }else if(eventType===EventTypes.WEBRTC_OFFER){
-        onOffer(detail.payload)
-    }else if(eventType===EventTypes.WEBRTC_ANSWER){
-        rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
-    }else if(eventType===EventTypes.WEBRTC_CANDIDATE){
-        rtcConnection.addIceCandidate(new RTCIceCandidate(detail.payload))
+function onRTCIceCandidate(iceCandidate) {
+
+    try {
+        if(rtcConnection && iceCandidate) {
+            rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate))
+        }
+    }catch (e){
+         console.log("error onRTCIceCandidate >>  ",e , " variables [ ",rtcConnection," ]")
+
     }
 }
+
+const dispatchWebRtcEvent = (eventType, detail) => {
+    console.log('dispatchEvent >> ', eventType, detail.payload)
+    if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
+        initRtcPeerConnection().then(() => {
+            sendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {})
+        })
+    } else if (eventType === EventTypes.WEBRTC_OFFER) {
+        onOffer(detail.payload)
+    } else if (eventType === EventTypes.WEBRTC_ANSWER) {
+        rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
+    } else if (eventType === EventTypes.WEBRTC_CANDIDATE) {
+        onRTCIceCandidate(detail.payload)
+    }
+}
+
 function sendEvent(event, payload) {
     window.chatService.buildAndSendEvent(event, payload)
 }
 
+//initRtcPeerConnection()
 export {dispatchWebRtcEvent, sendOffer}

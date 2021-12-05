@@ -130,7 +130,7 @@ class ChatService {
     }
 
     dispatchEvent = (eventType, detail) => {
-        console.log('dispatchEvent >> ', eventType)
+
         if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
@@ -144,6 +144,7 @@ class ChatService {
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType.startsWith("WEBRTC_")) {
+
             dispatchWebRtcEvent(eventType,detail)
         }
     }
