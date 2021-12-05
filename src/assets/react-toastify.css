@@ -10,7 +10,7 @@
   --toastify-icon-color-success: var(--toastify-color-success);
   --toastify-icon-color-warning: var(--toastify-color-warning);
   --toastify-icon-color-error: var(--toastify-color-error);
-  --toastify-toast-width: 15rem;
+  --toastify-toast-width: 18em;
   --toastify-toast-background: #fff;
   --toastify-toast-min-height: 4rem;
   --toastify-toast-max-height: 10rem;
