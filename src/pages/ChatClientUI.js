@@ -3,6 +3,7 @@ import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, Co
 import {ChatService} from "../services";
 import {EventTypes} from "../model";
 import EventDispatcher from "../utils/EventDispatcher";
+import VoiceCall from "../components/chat/VoiceCall";
 
 
 function ChatClientUI() {
@@ -27,6 +28,7 @@ function ChatClientUI() {
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
+        <VoiceCall/>
 
     </div>
 }

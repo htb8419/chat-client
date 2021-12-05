@@ -37,6 +37,13 @@ i {
     font-style: normal !important;
 }
 
+.voice-call{
+    display: block;
+    width: 90%;
+    top: 30%;
+    left: 10%;
+    height: 30rem;
+}
 .signup {
     position: absolute;
     top: 0;
