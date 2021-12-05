@@ -1,7 +1,6 @@
 import React, {useEffect} from "react"
 import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, ConversionContainer} from "../components";
 import {ChatService} from "../services";
-
 import {EventTypes} from "../model";
 import EventDispatcher from "../utils/EventDispatcher";
 

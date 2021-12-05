@@ -4,7 +4,7 @@ import StateNames from "../../model/SubjectTypes"
 import SubjectTypes from "../../model/SubjectTypes"
 import UserDetailsHolder from "../../utils/UserDetailsHolder"
 import ApplicationConfig from "../../utils/ApplicationConfig"
-import {EventTypes, MessageHeaders} from "../../model"
+import {ConnectionStates, EventTypes, MessageHeaders} from "../../model"
 import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
 import buildMessage from "./buildMessage"
@@ -14,6 +14,7 @@ import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
 import {dispatchWebRtcEvent} from "./WebRtcConnection"
+import {notify} from "../../utils";
 
 class ChatService {
 
@@ -195,6 +196,9 @@ class ChatService {
         this.disconnect()
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
+        if(connectionState===ConnectionStates.DISCONNECTED){
+            notify('ارتباط با سرور قطع شد!','warn')
+        }
         getSharedState(SubjectTypes.CONNECTION_STATE)
             .next({
                 state: connectionState,
