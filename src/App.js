@@ -16,7 +16,7 @@ function App() {
 
     return <Suspense fallback={<SuspenseFallback/>}>
         <ToastContainer position="top-right"
-                        limit={3}
+                        limit={1}
                         autoClose={6000}
                         hideProgressBar={false}
                         newestOnTop={true}

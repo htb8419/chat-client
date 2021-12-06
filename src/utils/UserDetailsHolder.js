@@ -44,10 +44,14 @@ class UserDetailsHolder {
         if (UserDetailsHolder.userDetails) {
             return UserDetailsHolder.userDetails;
         }
-        let str = sessionStorage.getItem(_USER_DETAILS_KEY);
-        if (str) {
-            let ud = JSON.parse(str);
-            return UserDetailsHolder.setUserDetails(ud)
+        try {
+            let str = sessionStorage.getItem(_USER_DETAILS_KEY);
+            if (str) {
+                let ud = JSON.parse(str);
+                return UserDetailsHolder.setUserDetails(ud)
+            }
+        }catch (e) {
+            console.error(e)
         }
         throw new Error('userDetails is undefined')
     }

@@ -6,24 +6,22 @@
 </head>
 <body>
 
-<button type="button" onclick="createAudioElement()" > create</button>
+<script>
+    function promiseTest() {
+        return new Promise((resolve, reject) => {
+            resolve('ok ')
+            //reject("errrrrrrrrrrrrrrrrrr")
+        }).then(result => {
 
- <script>
-
-     const createAudioElement=()=>{
-         let audioElement=document.getElementById("web-rtc-audio")
-         if(audioElement){
-             document.body.removeChild(audioElement)
-         }
-         audioElement = document.createElement('audio')
-         audioElement.setAttribute('id','web-rtc-audio')
-         audioElement.setAttribute('autoplay','true')
-         audioElement.setAttribute('controls','true')
-         //audioElement.setAttribute('hidden','true')
-         document.body.appendChild(audioElement)
-         return audioElement
-     }
-
- </script>
+            console.log("result >> ", result)
+            throw new Error("process error")
+          return result
+        }).catch(e => {
+            console.error("handled error  >> ", e)
+            throw e
+        })
+    }
+promiseTest().then(t=>console.log("okkkkkkkkkk > ",t)).catch(c=> console.log("catch2 > "))
+</script>
 </body>
 </html>

@@ -4,7 +4,9 @@ import SubjectTypes from "../../model/SubjectTypes";
 
 function VoiceCall({hidden}) {
     const handleAnswerCall = () => {
-        window.chatService.answerToCall(true)
+        window.chatService.answerToCall(true).then(()=>{
+
+        })
     }
     const handleRejectCall = () => {
 

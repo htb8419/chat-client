@@ -146,7 +146,7 @@ class ChatService {
         const sendWebRtcResponse = (hasError) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
         }
-        initRtcPeerConnection().then((rtcConnection) => {
+       return  initRtcPeerConnection().then((rtcConnection) => {
             if (rtcConnection && rtcConnection.getLocalStreams()) {
                 sendWebRtcResponse(false)
             } else {
