@@ -90,24 +90,17 @@ function onOffer(offer) {
 }
 
 function onRTCIceCandidate(iceCandidate) {
-
     try {
-        if(rtcConnection && iceCandidate) {
+        if (rtcConnection && iceCandidate) {
             rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate))
         }
-    }catch (e){
-         console.log("error onRTCIceCandidate >>  ",e , " variables [ ",rtcConnection," ]")
-
+    } catch (e) {
+        console.log("error onRTCIceCandidate >>  ", e, " variables [ ", rtcConnection, " ]")
     }
 }
 
 const dispatchWebRtcEvent = (eventType, detail) => {
-    console.log('dispatchEvent >> ', eventType, detail.payload)
-    if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
-        initRtcPeerConnection().then(() => {
-            sendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {})
-        })
-    } else if (eventType === EventTypes.WEBRTC_OFFER) {
+    if (eventType === EventTypes.WEBRTC_OFFER) {
         onOffer(detail.payload)
     } else if (eventType === EventTypes.WEBRTC_ANSWER) {
         rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
@@ -121,4 +114,4 @@ function sendEvent(event, payload) {
 }
 
 //initRtcPeerConnection()
-export {dispatchWebRtcEvent, sendOffer}
+export {dispatchWebRtcEvent, initRtcPeerConnection, sendOffer}

@@ -13,14 +13,16 @@ import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
-import {dispatchWebRtcEvent} from "./WebRtcConnection"
+import {dispatchWebRtcEvent, initRtcPeerConnection} from "./WebRtcConnection"
 import {notify} from "../../utils";
-
+const notifyServiceIsNotReady=()=>{
+    notify('سرویس قادر به پاسخگویی نیست')
+}
 class ChatService {
 
     constructor() {
         this.user = UserDetailsHolder.getUserDetails()
-        this.stopServiceFlag=true
+        this.stopServiceFlag = true
         createStompClient(this.user.accessToken,
             this.user.sessionId, this.dispatchEvent)
             .then(stomp => {
@@ -29,11 +31,12 @@ class ChatService {
                 this.conversationService = new ConversationService()
                 this.subscribeTopic()
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
-                this.stopServiceFlag=false
-            }).catch(()=>this.stopServiceFlag=true)
+                this.stopServiceFlag = false
+            }).catch(() => this.stopServiceFlag = true)
     }
 
     handleServerErrors = (message) => {
+        console.log('handleServerErrors >> ',message)
         let {blocking, errorMessage} = message
         if (blocking) {
             buildMessage(this.user.username, null, MessageTypes.TEXT, errorMessage)
@@ -68,16 +71,26 @@ class ChatService {
     }
 
     buildAndSendMessage = (messageType, payload) => {
+        if (!this.isReady()) {
+            notifyServiceIsNotReady()
+            return
+        }
         buildMessage(this.user.username, null, messageType, payload).then(message => {
             this.addMessage(message)
             this.getCurrentConversation().then(conversationId => {
                 message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
                 this.messageSender.send(message)
+            }).catch(e=>{
+                notify(e,'error')
             })
         })
     }
 
     buildAndSendEvent = (eventType, payload) => {
+        if (!this.isReady()) {
+            notifyServiceIsNotReady()
+            return
+        }
         this.getCurrentConversation().then(conversationId => {
             let headers = {[MessageHeaders.EVENT_TYPE]: eventType}
             buildMessage(this.user.username, conversationId, MessageTypes.EVENT, payload, headers)
@@ -99,7 +112,7 @@ class ChatService {
             this.conversationService.closeConversation()
             this.stompClient.disconnect()
         }
-        this.stopServiceFlag=true
+        this.stopServiceFlag = true
     }
 
     subscribeTopic = () => {
@@ -129,9 +142,22 @@ class ChatService {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
-
+    answerToCall = () => {
+        const sendWebRtcResponse = (hasError) => {
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
+        }
+        initRtcPeerConnection().then((rtcConnection) => {
+            if (rtcConnection && rtcConnection.getLocalStreams()) {
+                sendWebRtcResponse(false)
+            } else {
+                sendWebRtcResponse(true)
+            }
+        }).catch((err) => {
+            sendWebRtcResponse(true)
+        })
+    }
     dispatchEvent = (eventType, detail) => {
-
+        console.log('dispatchEvent >> ', eventType, detail.payload)
         if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
@@ -144,9 +170,10 @@ class ChatService {
             this.subscribeTopic()
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
+        } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
+            EventDispatcher.dispatchEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
         } else if (eventType.startsWith("WEBRTC_")) {
-
-            dispatchWebRtcEvent(eventType,detail)
+            dispatchWebRtcEvent(eventType, detail)
         }
     }
 
@@ -160,9 +187,8 @@ class ChatService {
     }
 //-----------------------------------------------------------------------------
     /*
-    * event handler
+    * Message handler
     */
-
     onMessageDelivery = (message) => {
         let {messageId, deliveryStatus} = message.payload
         let messageState = this.getMessageState()
@@ -196,8 +222,8 @@ class ChatService {
         this.disconnect()
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
-        if(connectionState===ConnectionStates.DISCONNECTED){
-            notify('ارتباط با سرور قطع شد!','warn')
+        if (connectionState === ConnectionStates.DISCONNECTED) {
+            notify('ارتباط با سرور قطع شد!', 'warn')
         }
         getSharedState(SubjectTypes.CONNECTION_STATE)
             .next({

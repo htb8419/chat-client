@@ -12,8 +12,14 @@ function ConnectionState() {
     let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
     let [hiddenEl, setHiddenEl] = useState(false)
     useEffect(() => {
+        let timeoutId
         if (connectionState && connectionState.state === ConnectionStates.CONNECTED) {
-            setTimeout(() => setHiddenEl(true), 2000)
+            timeoutId=setTimeout(() => setHiddenEl(true), 2000)
+        }
+        return ()=>{
+            if(timeoutId){
+                window.clearTimeout(timeoutId)
+            }
         }
     }, [connectionState])
     if (!connectionState) {

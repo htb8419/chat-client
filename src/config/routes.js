@@ -1,7 +1,7 @@
 import React from 'react'
 import DefaultLayout from "../components/layout/DefaultLayout";
 
-let ChatClientUI = React.lazy(() => import("../pages/ChatClientUI"))
+let ChatClientUI = React.lazy(() => import("../pages/Chat"))
 let Signup = React.lazy(() => import("../pages/Signup"))
 let Home = React.lazy(() => import("../pages/Home"))
 

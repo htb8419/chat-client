@@ -39,7 +39,7 @@ function sendRequest(url, method, data, headers = {}, dispatchError = true) {
                 response.json()
                 : response
         }
-        throw new Error('Something went wrong.');
+       // throw new Error('Something went wrong.');
     }).then((response) => {
         let {payload, errors} = response
         if (errors) {

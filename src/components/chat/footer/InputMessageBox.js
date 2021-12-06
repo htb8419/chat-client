@@ -1,10 +1,18 @@
 import {memo, useEffect, useRef} from "react";
 import useCustomEvent from "../../../states/useCustomEvent";
-import {EventTypes} from "../../../model";
+import {ConnectionStates, EventTypes, SubjectTypes} from "../../../model";
+import {useSharedState} from "../../../states/sharedState";
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
+    let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
     let emojiSymbol = useCustomEvent(EventTypes.ADD_EMOJI);
     let textareaRef = useRef(null)
+
+    if(textareaRef.current){
+        let enabled=(connectionState && connectionState.state !== ConnectionStates.CONNECTED)
+        textareaRef.current.disabled=enabled
+        textareaRef.current.readonly=enabled
+    }
 
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
@@ -34,7 +42,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             //textAreaEl.selectionStart(cursorPosition+1)
             textAreaEl.focus();
         }
-    }, [emojiSymbol,setValue]);
+    }, [emojiSymbol, setValue]);
 
     return <textarea autoFocus={true}
                      className="chat-input-message" name="chat_message"
