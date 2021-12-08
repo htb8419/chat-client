@@ -15,6 +15,7 @@ import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
 import {dispatchWebRtcEvent, initRtcPeerConnection} from "./WebRtcConnection"
 import {notify} from "../../utils";
+
 const notifyServiceIsNotReady=()=>{
     notify('سرویس قادر به پاسخگویی نیست')
 }
@@ -141,6 +142,9 @@ class ChatService {
     isReady = () => {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
+    }
+    endCall = () => {
+        return Promise.resolve("ok")
     }
     answerToCall = () => {
         const sendWebRtcResponse = (hasError) => {

@@ -7,7 +7,7 @@ import VoiceCall from "../components/chat/VoiceCall";
 
 
 function Chat() {
-    let [incomingCall,setIncomingCall]=useState(false)
+    let [visibleVoiceCall,setVisibleVoiceCall]=useState(false)
     useEffect(() => {
         let chatService = new ChatService()
         window.chatService = chatService
@@ -18,7 +18,7 @@ function Chat() {
             }
         })
         EventDispatcher.registerEventListener(EventTypes.WEBRTC_CONNECTION_REQUEST, () => {
-            setIncomingCall(true)
+            setVisibleVoiceCall(true)
         })
         return () => {
             if (chatService) {
@@ -32,7 +32,7 @@ function Chat() {
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
-        <VoiceCall hidden={!incomingCall}/>
+        {visibleVoiceCall &&  <VoiceCall changeVisibleState={()=>{setVisibleVoiceCall(false)}} />}
 
     </div>
 }
