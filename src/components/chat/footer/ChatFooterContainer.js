@@ -6,6 +6,7 @@ import SendFileButton from './SendFileButton'
 import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
 import {EmojiContainer} from "../../index";
+import CallButon from "./CallButon";
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
@@ -39,8 +40,9 @@ function ChatFooterContainer() {
                     <InputMessageBox sendTextMessage={sendTextMessage}
                                      value={message} setValue={setMessage}/>
                 </div>
-                <div className="col-4">
+                <div className="col-4 gy-1">
                     <div className="row gx-1" style={{justifyContent: 'center'}}>
+                        <CallButon/>
                         <ScreenRecorderButton/>
                         <SendScreenshotButton/>
                         <SendEmojiButton onClick={onClickEmojiButton}/>

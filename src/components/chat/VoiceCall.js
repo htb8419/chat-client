@@ -2,38 +2,24 @@ import React, {useCallback, useEffect, useState} from "react"
 import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
 
-function VoiceCall({changeVisibleState}) {
-    let {voiceCalling, setVoiceCalling} = useState()
-    console.log("voiceCalling >> ", voiceCalling, setVoiceCalling)
-    useEffect(() => setVoiceCalling("true"), [])
-    const handleIncomingCall = useCallback((accept) => {
-        if (accept) {
-            window.chatService.answerToCall(true).then(() => {
-                setVoiceCalling(true)
-            })
-        } else {
-            changeVisibleState()
-        }
-    }, []);
-    const handleEndCall = useCallback(() => {
-        console.log("end voice call ")
-        window.chatService.endCall().then(() => {
-            changeVisibleState()
-        })
-    }, []);
-
+function VoiceCall({visibleVoiceCall,changeVisibleState}) {
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
 
-    if (!currentAgent) {
+    if (!currentAgent || !visibleVoiceCall) {
         return null
     }
     let {agentImage, agentNickname} = currentAgent
-    return voiceCalling ?
-        <Calling agentImage={agentImage} agentNickname={agentNickname} handleEndCall={handleEndCall}/> :
-        <IncomingCall agentImage={agentImage} agentNickname={agentNickname} handleIncomingCall={handleIncomingCall}/>
+
+    return  <Calling agentImage={agentImage} agentNickname={agentNickname} />
 }
 
-function Calling({agentImage, agentNickname, handleEndCall}) {
+function Calling({agentImage, agentNickname}) {
+    const handleEndCall = useCallback(() => {
+        console.log("end voice call ")
+        window.chatService.endCall().then(() => {
+            //changeVisibleState()
+        })
+    }, []);
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
             <div className="modal-content">
@@ -44,7 +30,7 @@ function Calling({agentImage, agentNickname, handleEndCall}) {
                 <div className="modal-footer justify-content-center">
                     <div className="row">
                         <div className="col-auto">
-                            <button onClick={() => handleEndCall(false)} type="button" className="btn btn-danger ">قطع
+                            <button onClick={() => handleEndCall(false)} type="button" className="btn btn-danger btn-lg ">قطع
                             </button>
                         </div>
                     </div>
@@ -54,7 +40,21 @@ function Calling({agentImage, agentNickname, handleEndCall}) {
     </div>
 }
 
-function IncomingCall({agentImage, agentNickname, handleIncomingCall}) {
+function IncomingCall({agentImage, agentNickname}) {
+    let {voiceCalling, setVoiceCalling} = useState()
+    console.log("voiceCalling >> ", voiceCalling, setVoiceCalling)
+    useEffect(() => setVoiceCalling("true"), [])
+    const handleIncomingCall = useCallback((accept) => {
+        if (accept) {
+            window.chatService.answerToCall(true).then(() => {
+                setVoiceCalling(true)
+            })
+        } else {
+            //changeVisibleState()
+        }
+    }, []);
+
+
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
             <div className="modal-content">

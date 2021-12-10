@@ -143,6 +143,9 @@ class ChatService {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
+    sendWebRtcOffer=()=>{
+
+    }
     endCall = () => {
         return Promise.resolve("ok")
     }

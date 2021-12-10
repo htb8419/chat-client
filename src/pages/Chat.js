@@ -17,7 +17,7 @@ function Chat() {
                 window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*')
             }
         })
-        EventDispatcher.registerEventListener(EventTypes.WEBRTC_CONNECTION_REQUEST, () => {
+        EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)
         })
         return () => {
@@ -32,7 +32,7 @@ function Chat() {
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
-        {visibleVoiceCall &&  <VoiceCall changeVisibleState={()=>{setVisibleVoiceCall(false)}} />}
+          <VoiceCall visibleVoiceCall={visibleVoiceCall} changeVisibleState={()=>{setVisibleVoiceCall(false)}} />
 
     </div>
 }

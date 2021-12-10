@@ -81,6 +81,7 @@ i {
 .chat-header {
     background: var(--chat-primary-color);
     height: var(--header-container-height);
+    padding: 1rem;
 }
 .chat-header div.row:first-child{
     min-height: 75%;
@@ -106,10 +107,10 @@ i {
 }
 
 .chat-header-toolbars {
-    padding: 0.8rem 0;
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
+
 }
 
 .chat-header-toolbars > i {

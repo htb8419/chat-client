@@ -4,7 +4,7 @@ import {EventTypes} from "../../../model";
 
 function ChatHeaderToolbar() {
     let helpEl = useRef(null)
-    return <div className="chat-header-toolbars col-2 px-3">
+    return <div className="chat-header-toolbars col-2 ">
                     <span className="fal fa-window-minimize fa-1x" style={{display: 'none'}}
                           title="minimize">
                     </span>

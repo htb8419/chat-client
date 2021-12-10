@@ -67,13 +67,15 @@ const initRtcPeerConnection = () => {
         })
 }
 
-function sendOffer() {
-    console.log('onOffer rtcConnection >> ', rtcConnection.getLocalStreams())
-    rtcConnection.createOffer((offer) => {
-        sendEvent(EventTypes.WEBRTC_OFFER, offer)
-        rtcConnection.setLocalDescription(offer)
-    }, (error) => {
-        alert("An error has occurred." + error)
+function sendWebRtcOffer() {
+    initRtcPeerConnection().then(rtcConnection=>{
+        console.log('onOffer rtcConnection >> ', rtcConnection.getLocalStreams())
+        rtcConnection.createOffer((offer) => {
+            sendEvent(EventTypes.WEBRTC_OFFER, offer)
+            rtcConnection.setLocalDescription(offer)
+        }, (error) => {
+            alert("An error has occurred." + error)
+        })
     })
 }
 
@@ -101,7 +103,7 @@ function onRTCIceCandidate(iceCandidate) {
 
 const dispatchWebRtcEvent = (eventType, detail) => {
     if (eventType === EventTypes.WEBRTC_OFFER) {
-        onOffer(detail.payload)
+       // onOffer(detail.payload)
     } else if (eventType === EventTypes.WEBRTC_ANSWER) {
         rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
     } else if (eventType === EventTypes.WEBRTC_CANDIDATE) {
@@ -114,4 +116,4 @@ function sendEvent(event, payload) {
 }
 
 //initRtcPeerConnection()
-export {dispatchWebRtcEvent, initRtcPeerConnection, sendOffer}
+export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer}
