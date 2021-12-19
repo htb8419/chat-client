@@ -13,12 +13,13 @@ import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
-import {dispatchWebRtcEvent, initRtcPeerConnection} from "./WebRtcConnection"
+import {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
 
-const notifyServiceIsNotReady=()=>{
+const notifyServiceIsNotReady = () => {
     notify('سرویس قادر به پاسخگویی نیست')
 }
+
 class ChatService {
 
     constructor() {
@@ -37,7 +38,7 @@ class ChatService {
     }
 
     handleServerErrors = (message) => {
-        console.log('handleServerErrors >> ',message)
+        console.log('handleServerErrors >> ', message)
         let {blocking, errorMessage} = message
         if (blocking) {
             buildMessage(this.user.username, null, MessageTypes.TEXT, errorMessage)
@@ -81,8 +82,8 @@ class ChatService {
             this.getCurrentConversation().then(conversationId => {
                 message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
                 this.messageSender.send(message)
-            }).catch(e=>{
-                notify(e,'error')
+            }).catch(e => {
+                notify(e, 'error')
             })
         })
     }
@@ -143,8 +144,11 @@ class ChatService {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
-    sendWebRtcOffer=()=>{
+    sendWebRtcOffer = () => {
 
+    }
+    call = () => {
+        sendWebRtcOffer()
     }
     endCall = () => {
         return Promise.resolve("ok")
@@ -153,7 +157,8 @@ class ChatService {
         const sendWebRtcResponse = (hasError) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
         }
-       return  initRtcPeerConnection().then((rtcConnection) => {
+        return initRtcPeerConnection().then((rtcConnection) => {
+            console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
             if (rtcConnection && rtcConnection.getLocalStreams()) {
                 sendWebRtcResponse(false)
             } else {
@@ -178,7 +183,8 @@ class ChatService {
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
-            EventDispatcher.dispatchEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+            // EventDispatcher.dispatchEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+            this.answerToCall()
         } else if (eventType.startsWith("WEBRTC_")) {
             dispatchWebRtcEvent(eventType, detail)
         }
@@ -209,14 +215,19 @@ class ChatService {
         this.sendDelivery(message)
     }
     onOpenConversation = (message) => {
-        getSharedState(SubjectTypes.CURRENT_AGENT, null, true).next(message)
-        let {reopenedConversation, welcomeMessage} = message
-        if (!reopenedConversation) {
-            buildMessage(this.user.username, this.getCurrentConversation(), MessageTypes.TEXT, welcomeMessage)
-                .then(m => {
-                    m.isMessageOut = false
-                    this.addMessage(m)
-                })
+        if (UserDetailsHolder.isCustomerUser()) {
+            getSharedState(SubjectTypes.CURRENT_AGENT, null, true).next(message)
+            let {reopenedConversation, welcomeMessage} = message
+            if (!reopenedConversation) {
+                buildMessage(this.user.username, this.getCurrentConversation(), MessageTypes.TEXT, welcomeMessage)
+                    .then(m => {
+                        m.isMessageOut = false
+                        this.addMessage(m)
+                    })
+            }
+        }else {
+            console.log('setCurrentConversation > ',message.payload)
+            this.conversationService.setCurrentConversation(message.payload)
         }
     }
 

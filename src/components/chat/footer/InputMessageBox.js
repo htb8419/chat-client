@@ -8,12 +8,11 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let emojiSymbol = useCustomEvent(EventTypes.ADD_EMOJI);
     let textareaRef = useRef(null)
 
-    if(textareaRef.current){
-        let enabled=(connectionState && connectionState.state !== ConnectionStates.CONNECTED)
-        textareaRef.current.disabled=enabled
-        textareaRef.current.readonly=enabled
-    }
-
+    useEffect(() => {
+        let enabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
+        textareaRef.current.disabled = enabled
+        textareaRef.current.readonly = enabled
+    }, [connectionState])
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()

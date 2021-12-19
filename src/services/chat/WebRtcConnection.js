@@ -13,7 +13,7 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
     'audio': true
 }
 
-let rtcConnection;
+let rtcConnection=null;
 
 const closeRtcPeerConnection = () => {
     if (rtcConnection) {
@@ -35,19 +35,24 @@ const createAudioElement = () => {
     return audioElement
 }
 const initRtcPeerConnection = () => {
-    closeRtcPeerConnection()
+    //closeRtcPeerConnection()
+    if(rtcConnection){
+        return Promise.resolve(rtcConnection)
+    }
     rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
-    rtcConnection.oniceconnectionstatechange = (e) => {
+    /*rtcConnection.oniceconnectionstatechange = (e) => {
         console.log('rtcConnection.oniceconnectionstatechange >> ', rtcConnection.iceConnectionState, e)
         if (rtcConnection.iceConnectionState === 'disconnected') {
             rtcConnection.close()
             rtcConnection = null
         } else if (rtcConnection.iceConnectionState === 'failed') {
         }
-    }
+    }*/
     rtcConnection.onicecandidate = ({candidate}) => {
         console.log('rtcConnection.onicecandidate >> ', candidate)
-        sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate);
+        if(candidate){
+            sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate)
+        }
     }
     //let audioElement = document.querySelector('#audioElement')
     let audioElement = createAudioElement()
@@ -68,11 +73,13 @@ const initRtcPeerConnection = () => {
 }
 
 function sendWebRtcOffer() {
-    initRtcPeerConnection().then(rtcConnection=>{
+    initRtcPeerConnection().then(rtcConnection => {
         console.log('onOffer rtcConnection >> ', rtcConnection.getLocalStreams())
         rtcConnection.createOffer((offer) => {
             sendEvent(EventTypes.WEBRTC_OFFER, offer)
-            rtcConnection.setLocalDescription(offer)
+            rtcConnection.setLocalDescription(offer).then(value => {
+                console.log('after setLocalDescription >> ',value)
+            })
         }, (error) => {
             alert("An error has occurred." + error)
         })
@@ -80,7 +87,8 @@ function sendWebRtcOffer() {
 }
 
 function onOffer(offer) {
-    rtcConnection.setRemoteDescription(new RTCSessionDescription(offer))
+    rtcConnection
+        .setRemoteDescription(new RTCSessionDescription(offer))
         .then(() => {
             rtcConnection.createAnswer((answer) => {
                 sendEvent(EventTypes.WEBRTC_ANSWER, answer)
@@ -88,12 +96,15 @@ function onOffer(offer) {
             }, (error) => {
                 alert("oops..." + error);
             })
+        }).catch(error => {
+        alert("oops..." + error)
         })
 }
 
 function onRTCIceCandidate(iceCandidate) {
     try {
-        if (rtcConnection && iceCandidate) {
+        console.log("onRTCIceCandidate >>  ",iceCandidate)
+        if (iceCandidate) {
             rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate))
         }
     } catch (e) {
@@ -103,7 +114,7 @@ function onRTCIceCandidate(iceCandidate) {
 
 const dispatchWebRtcEvent = (eventType, detail) => {
     if (eventType === EventTypes.WEBRTC_OFFER) {
-       // onOffer(detail.payload)
+        onOffer(detail.payload)
     } else if (eventType === EventTypes.WEBRTC_ANSWER) {
         rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
     } else if (eventType === EventTypes.WEBRTC_CANDIDATE) {
@@ -115,5 +126,5 @@ function sendEvent(event, payload) {
     window.chatService.buildAndSendEvent(event, payload)
 }
 
-//initRtcPeerConnection()
+initRtcPeerConnection()
 export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer}

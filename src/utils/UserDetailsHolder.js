@@ -25,7 +25,7 @@ class UserDetailsHolder {
     static buildUserDetails(accessToken, extraUserInfo) {
         let tokenParts = accessToken.split('.', 3);
         let claim = JSON.parse(atob(tokenParts[1]));
-        return new UserDetails(claim['user_name'],accessToken,claim,extraUserInfo)
+        return new UserDetails(claim['user_name'], accessToken, claim, extraUserInfo)
     }
 
     static setUserDetails(userDetails) {
@@ -50,7 +50,7 @@ class UserDetailsHolder {
                 let ud = JSON.parse(str);
                 return UserDetailsHolder.setUserDetails(ud)
             }
-        }catch (e) {
+        } catch (e) {
             console.error(e)
         }
         throw new Error('userDetails is undefined')
@@ -66,6 +66,11 @@ class UserDetailsHolder {
 
     static getAccessToken() {
         return UserDetailsHolder.getUserDetails().accessToken;
+    }
+
+    static isCustomerUser() {
+        let {claim} = UserDetailsHolder.getUserDetails()
+        return claim.authorities.indexOf('ROLE_CUSTOMER') >= 0
     }
 }
 
