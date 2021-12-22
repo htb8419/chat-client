@@ -21,8 +21,8 @@ function Chat() {
             setVisibleVoiceCall(true)
         })
         return () => {
-            if (chatService) {
-                chatService.disconnect()
+            if (window.chatService) {
+                window.chatService.disconnect()
             }
         }
     }, [])

@@ -9,11 +9,11 @@ import './assets/react-toastify.css';
 const ApplicationContext = React.createContext({theme: {color: 'blue'}})
 
 function SuspenseFallback() {
-    return <div>why!!!</div>
+    return <div>Loading...</div>
 }
 
 function App() {
-
+    console.log('process.env.PUBLIC_URL >>' ,process.env.PUBLIC_URL)
     return <Suspense fallback={<SuspenseFallback/>}>
         <ToastContainer position="top-right"
                         limit={1}
@@ -27,7 +27,7 @@ function App() {
                         pauseOnHover
                         theme={"dark"}/>
         <ApplicationContext.Provider value={null}>
-            <BrowserRouter>
+            <BrowserRouter basename={"/client"}>
                 <SwitchRouter routes={appRoutes}/>
             </BrowserRouter>
         </ApplicationContext.Provider>

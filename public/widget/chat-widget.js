@@ -1,8 +1,5 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
-    let applicationUrl = `http://127.0.0.1:5000/` //'..'//serverUrl? serverUrl: `https://hd.demisco.com/client`;
-    const CHAT_WIDGET_CSS_URL = `${applicationUrl}static/css/chat-widget.css?v=140008251100`
-    const CHAT_CLIENT_URL = `${applicationUrl}`
-    const IFRAME_ELEMENT_ID = 'chatWidget_chat-app-iframe'
+function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
+
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">        
         <span id="chatWidget_primary-btn-icon" class="fal fa-comment-alt-dots fa-lx"></span>        
     </a>`;
@@ -13,10 +10,10 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
     const createIframeElement = () => {
         let iframe = document.createElement('iframe')
         iframe.title = 'chat client'
-        iframe.id = IFRAME_ELEMENT_ID
+        iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = 'lazy'
         iframe.allow = "microphone 'src';display-capture 'src'; encrypted-media 'src'"
-        iframe.src = CHAT_CLIENT_URL
+        iframe.src = `${baseUrl}/`
 
         document.body.appendChild(iframe)
         return iframe;
@@ -57,11 +54,12 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
         }
     }
     const chatClientPostMessage = (eventType, payload) => {
+        console.log('send message ['+eventType+'] to iframe , payload >> ',payload)
         iframeElement.contentWindow.postMessage(
             {
                 eventType,
                 ...payload
-            }, '*')
+            },'*')
     }
 
     const loadDynamicResources = (tagName, url) => {
@@ -77,7 +75,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, serverUrl}) {
     }
     const changeChatClientVisibility = (state) => iframeElement.style.display = state ? "block" : "none"
 
-    loadDynamicResources('link', CHAT_WIDGET_CSS_URL);
+    loadDynamicResources('link', `${baseUrl}/static/css/chat-widget.css?v=140008251100`)
     document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
     let primaryBtn = document.querySelector('#chatWidget_primary-btn');
     primaryBtn.onclick = () => {

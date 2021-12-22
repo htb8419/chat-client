@@ -7,7 +7,7 @@ function ScreenRecorderButton() {
     return <i onClick={()=>{
         EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL,{})
         window.chatService.call()
-    }} className="col-auto fal fa-phone fa-mid" title="screen recording"/>
+    }} className="col-auto fal fa-phone fa-mid" title="call"/>
 }
 
 export default memo(ScreenRecorderButton)

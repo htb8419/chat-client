@@ -1,19 +1,30 @@
 import {EventTypes} from "../../model";
 
-const WEBRTC_ICE_CONFIGURATION = {
-    "iceServers": [{"urls": "stun:stun.l.google.com:19302"},
+/*const WEBRTC_ICE_CONFIGURATION = {
+    "iceServers": [{"urls":"stun:numb.viagenie.ca:3478"},
         {
-            "urls": "turn:core-dev2.demisco.com:3478",
-            "username": "turn",
-            "credential": "turn"
+            "urls":"turn:numb.viagenie.ca:3478",
+            "credential":"rasool9272",
+            "username":"bisivok554@britted.com"
+        }]
+}*/
+const WEBRTC_ICE_CONFIGURATION = {
+    "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
+        {
+            "urls": "turn:turn.demisco.com:5349",
+            "credential": "turn",
+            "username": "turn"
         }]
 }
 const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
     'video': false,
-    'audio': true
+    'audio': {
+        echoCancellation: true,
+        noiseSuppression: true,
+    }
 }
 
-let rtcConnection=null;
+let rtcConnection = null;
 
 const closeRtcPeerConnection = () => {
     if (rtcConnection) {
@@ -34,55 +45,38 @@ const createAudioElement = () => {
     document.body.appendChild(audioElement)
     return audioElement
 }
+const handleRtcErrors = error => {
+    console.error('RtcErrors >> ', error)
+}
 const initRtcPeerConnection = () => {
     //closeRtcPeerConnection()
-    if(rtcConnection){
+    if (rtcConnection) {
         return Promise.resolve(rtcConnection)
     }
     rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
-    /*rtcConnection.oniceconnectionstatechange = (e) => {
-        console.log('rtcConnection.oniceconnectionstatechange >> ', rtcConnection.iceConnectionState, e)
-        if (rtcConnection.iceConnectionState === 'disconnected') {
-            rtcConnection.close()
-            rtcConnection = null
-        } else if (rtcConnection.iceConnectionState === 'failed') {
+    const onGetUserMedia = (stream) => {
+        rtcConnection.onicecandidate = ({candidate}) => {
+            if (candidate) {
+                sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate)
+            }
         }
-    }*/
-    rtcConnection.onicecandidate = ({candidate}) => {
-        console.log('rtcConnection.onicecandidate >> ', candidate)
-        if(candidate){
-            sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate)
-        }
-    }
-    //let audioElement = document.querySelector('#audioElement')
-    let audioElement = createAudioElement()
-    rtcConnection.addEventListener('track', ({track}) => {
-        let mediaStream = new MediaStream()
-        mediaStream.addTrack(track)
-        audioElement.srcObject = mediaStream
-    })
-
-    return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS)
-        .then(stream => {
-            stream.getTracks().forEach(track => rtcConnection.addTrack(track, stream))
-            return rtcConnection
-        }).catch(error => {
-            console.error('Error accessing media devices.', error)
-            return error
+        let audioElement = createAudioElement()
+        rtcConnection.addEventListener('track', ({track}) => {
+            let mediaStream = new MediaStream()
+            mediaStream.addTrack(track)
+            audioElement.srcObject = mediaStream
         })
+        stream.getTracks().forEach(track => rtcConnection.addTrack(track, stream))
+    }
+    navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(onGetUserMedia).catch(handleRtcErrors)
 }
 
 function sendWebRtcOffer() {
-    initRtcPeerConnection().then(rtcConnection => {
-        console.log('onOffer rtcConnection >> ', rtcConnection.getLocalStreams())
-        rtcConnection.createOffer((offer) => {
-            sendEvent(EventTypes.WEBRTC_OFFER, offer)
-            rtcConnection.setLocalDescription(offer).then(value => {
-                console.log('after setLocalDescription >> ',value)
-            })
-        }, (error) => {
-            alert("An error has occurred." + error)
-        })
+    rtcConnection.createOffer((offer) => {
+        sendEvent(EventTypes.WEBRTC_OFFER, offer)
+        rtcConnection.setLocalDescription(offer)
+    }, (error) => {
+        alert("An error has occurred." + error)
     })
 }
 
@@ -98,13 +92,13 @@ function onOffer(offer) {
             })
         }).catch(error => {
         alert("oops..." + error)
-        })
+    })
 }
 
 function onRTCIceCandidate(iceCandidate) {
     try {
-        console.log("onRTCIceCandidate >>  ",iceCandidate)
-        if (iceCandidate) {
+        console.log("onRTCIceCandidate >>  ", rtcConnection.currentRemoteDescription, iceCandidate)
+        if (iceCandidate && rtcConnection.currentRemoteDescription) {
             rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate))
         }
     } catch (e) {
