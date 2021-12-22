@@ -1,13 +1,5 @@
 import {EventTypes} from "../../model";
 
-/*const WEBRTC_ICE_CONFIGURATION = {
-    "iceServers": [{"urls":"stun:numb.viagenie.ca:3478"},
-        {
-            "urls":"turn:numb.viagenie.ca:3478",
-            "credential":"rasool9272",
-            "username":"bisivok554@britted.com"
-        }]
-}*/
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
         {
@@ -23,22 +15,30 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
         noiseSuppression: true,
     }
 }
-
+const WEBRTC_AUDIO_ELEMENT_ID="web-rtc-audio"
 let rtcConnection = null;
+let rtcRtpSender = null;
 
 const closeRtcPeerConnection = () => {
     if (rtcConnection) {
+        rtcConnection.removeTrack(rtcRtpSender)
         rtcConnection.close()
         rtcConnection = null;
+        removeAudioElement()
     }
 }
-const createAudioElement = () => {
-    let audioElement = document.getElementById("web-rtc-audio")
+
+const removeAudioElement = () => {
+    let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
     if (audioElement) {
         document.body.removeChild(audioElement)
     }
-    audioElement = document.createElement('audio')
-    audioElement.setAttribute('id', 'web-rtc-audio')
+}
+
+const createAudioElement = () => {
+    removeAudioElement()
+    let audioElement = document.createElement('audio')
+    audioElement.setAttribute('id', WEBRTC_AUDIO_ELEMENT_ID)
     audioElement.setAttribute('autoplay', 'true')
     audioElement.setAttribute('controls', 'true')
     audioElement.setAttribute('hidden', 'true')
@@ -53,20 +53,25 @@ const initRtcPeerConnection = () => {
     if (rtcConnection) {
         return Promise.resolve(rtcConnection)
     }
-    rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
+
     const onGetUserMedia = (stream) => {
+        rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
         rtcConnection.onicecandidate = ({candidate}) => {
             if (candidate) {
                 sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate)
             }
         }
-        let audioElement = createAudioElement()
         rtcConnection.addEventListener('track', ({track}) => {
             let mediaStream = new MediaStream()
             mediaStream.addTrack(track)
             audioElement.srcObject = mediaStream
         })
-        stream.getTracks().forEach(track => rtcConnection.addTrack(track, stream))
+        let audioElement = createAudioElement()
+        let mediaStreamTracks = stream.getAudioTracks();
+        if (!mediaStreamTracks || mediaStreamTracks.length < 1) {
+            throw new Error('call error')
+        }
+        rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream);
     }
     navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(onGetUserMedia).catch(handleRtcErrors)
 }
@@ -121,4 +126,4 @@ function sendEvent(event, payload) {
 }
 
 initRtcPeerConnection()
-export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer}
+export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer, closeRtcPeerConnection}

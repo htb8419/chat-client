@@ -13,7 +13,7 @@ import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
-import {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
+import {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer,closeRtcPeerConnection } from "./WebRtcConnection"
 import {notify} from "../../utils";
 
 const notifyServiceIsNotReady = () => {
@@ -114,6 +114,7 @@ class ChatService {
             this.conversationService.closeConversation()
             this.stompClient.disconnect()
         }
+        closeRtcPeerConnection()
         this.stopServiceFlag = true
     }
 

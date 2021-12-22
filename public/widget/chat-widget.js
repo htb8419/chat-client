@@ -27,7 +27,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
                     .then(accessToken => {
                         let _userInfo = (typeof extraUserInfo === 'function') ?
                             extraUserInfo() : extraUserInfo
-                        resolve({accessToken,extraUserInfo:_userInfo})
+                        resolve({accessToken, extraUserInfo: _userInfo})
                     })
             }
         }).then(userDetail => {
@@ -43,7 +43,12 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
         }
         switch (eventType) {
             case 'chatWidget_closeWindow':
-                changeChatClientVisibility(false)
+                //changeChatClientVisibility(false)
+                console.log('---------------------------- ',window.parent,new Date())
+                if(iframeElement) {
+                    document.body.removeChild(iframeElement)
+                    iframeElement = null
+                }
                 break;
             case 'chatWidget_showChatClient':
                 changeChatClientVisibility(true)
@@ -54,12 +59,12 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
         }
     }
     const chatClientPostMessage = (eventType, payload) => {
-        console.log('send message ['+eventType+'] to iframe , payload >> ',payload)
+        console.log('send message [' + eventType + '] to iframe , payload >> ', payload)
         iframeElement.contentWindow.postMessage(
             {
                 eventType,
                 ...payload
-            },'*')
+            }, '*')
     }
 
     const loadDynamicResources = (tagName, url) => {
@@ -79,7 +84,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
     document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
     let primaryBtn = document.querySelector('#chatWidget_primary-btn');
     primaryBtn.onclick = () => {
-        iframeElement =iframeElement ? iframeElement : createIframeElement()
+        iframeElement = iframeElement ? iframeElement : createIframeElement()
         loadChatClient()
     }
     window.addEventListener('message', onMessage);

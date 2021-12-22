@@ -24,7 +24,7 @@ function Home() {
         return ()=>{
             subscription.unsubscribe()
         }
-    })
+    },[])
 
     return <div>
          home page

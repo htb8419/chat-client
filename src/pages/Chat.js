@@ -7,22 +7,18 @@ import VoiceCall from "../components/chat/VoiceCall";
 
 
 function Chat() {
-    let [visibleVoiceCall,setVisibleVoiceCall]=useState(false)
+    let [visibleVoiceCall, setVisibleVoiceCall] = useState(false)
+
     useEffect(() => {
         let chatService = new ChatService()
         window.chatService = chatService
-        EventDispatcher.registerEventListener(EventTypes.CLOSE_APP, () => {
-            if (window.chatService) {
-                window.chatService.disconnect()
-                window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*')
-            }
-        })
         EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)
         })
         return () => {
             if (window.chatService) {
                 window.chatService.disconnect()
+                window.chatService = null
             }
         }
     }, [])
@@ -32,7 +28,9 @@ function Chat() {
         <ChatHeaderContainer/>
         <ConversionContainer/>
         <ChatFooterContainer/>
-          <VoiceCall visibleVoiceCall={visibleVoiceCall} changeVisibleState={()=>{setVisibleVoiceCall(false)}} />
+        <VoiceCall visibleVoiceCall={visibleVoiceCall} changeVisibleState={() => {
+            setVisibleVoiceCall(false)
+        }}/>
 
     </div>
 }
