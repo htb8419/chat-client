@@ -1,8 +1,8 @@
 function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
-
-    const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">        
-        <span id="chatWidget_primary-btn-icon" class="fal fa-comment-alt-dots fa-lx"></span>        
-    </a>`;
+    const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
+        <span class="fal fa-comment-alt-dots fa-lx"
+         style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
+        </span></a>`;
 
     let userDetail;
     let iframeElement;
@@ -14,8 +14,6 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
         iframe.loading = 'lazy'
         iframe.allow = "microphone 'src';display-capture 'src'; encrypted-media 'src'"
         iframe.src = `${baseUrl}/`
-
-        document.body.appendChild(iframe)
         return iframe;
     }
     const loadChatClient = () => {
@@ -37,15 +35,14 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
     }
 
     const onMessage = (event) => {
-        let {eventType} = event.data;
-        if (!eventType) {
-            return 0;
+        let {data, origin} = event;
+        console.log('onMessage from origin [', origin, '] event.data >> ', data.eventType)
+        if (origin !== baseUrl) {
+            return null
         }
-        switch (eventType) {
+        switch (data.eventType) {
             case 'chatWidget_closeWindow':
-                //changeChatClientVisibility(false)
-                console.log('---------------------------- ',window.parent,new Date())
-                if(iframeElement) {
+                if (iframeElement) {
                     document.body.removeChild(iframeElement)
                     iframeElement = null
                 }
@@ -56,6 +53,8 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
             case 'chatWidget_hideChatClient':
                 changeChatClientVisibility(false)
                 break
+            default:
+                console.error('unknown event type')
         }
     }
     const chatClientPostMessage = (eventType, payload) => {
@@ -64,29 +63,25 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
             {
                 eventType,
                 ...payload
-            }, '*')
+            }, baseUrl)
     }
 
-    const loadDynamicResources = (tagName, url) => {
-        let tag = document.createElement(tagName);
-        if (tagName === 'script') {
-            tag.src = url;
-            tag.type = "application/javascript"
-        } else {
-            tag.href = url;
-            tag.rel = "stylesheet"
-        }
-        document.head.appendChild(tag);
-    }
     const changeChatClientVisibility = (state) => iframeElement.style.display = state ? "block" : "none"
 
-    loadDynamicResources('link', `${baseUrl}/static/css/chat-widget.css?v=140008251100`)
-    document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
-    let primaryBtn = document.querySelector('#chatWidget_primary-btn');
-    primaryBtn.onclick = () => {
-        iframeElement = iframeElement ? iframeElement : createIframeElement()
-        loadChatClient()
+    let chatWidgetCss = document.createElement('link');
+    chatWidgetCss.href = `${baseUrl}/static/css/chat-widget.css?v=140008251100`
+    chatWidgetCss.rel = "stylesheet"
+    chatWidgetCss.onload = async () => {
+        document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
+        let primaryBtn = document.querySelector('#chatWidget_primary-btn');
+        if (primaryBtn) {
+            primaryBtn.onclick = () => {
+                iframeElement = createIframeElement()
+                iframeElement.onload = loadChatClient
+                document.body.appendChild(iframeElement)
+            }
+            window.addEventListener('message', onMessage, false)
+        }
     }
-    window.addEventListener('message', onMessage);
-
+    document.head.appendChild(chatWidgetCss)
 }

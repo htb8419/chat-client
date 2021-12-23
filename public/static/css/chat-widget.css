@@ -54,11 +54,6 @@
     animation: action-swing 700ms;
 }
 
-#chatWidget_primary-btn-icon {
-    color: #f0f0f0;
-    transition: all 200ms ease-in-out
-}
-
 @media all
 and (max-device-width: 767px) {
     #chatWidget_chat-app-iframe {
