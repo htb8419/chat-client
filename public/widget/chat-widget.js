@@ -1,6 +1,6 @@
 function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
-        <span class="fal fa-comment-alt-dots fa-lx"
+        <span class="fal fa-comment-alt-dots fa-mid"
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
 
@@ -12,7 +12,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
         iframe.title = 'chat client'
         iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = 'lazy'
-        iframe.allow = "microphone 'src';display-capture 'src'; encrypted-media 'src'"
+        iframe.allow = "microphone 'src';display-capture 'src'"
         iframe.src = `${baseUrl}/`
         return iframe;
     }
@@ -71,7 +71,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
     let chatWidgetCss = document.createElement('link');
     chatWidgetCss.href = `${baseUrl}/static/css/chat-widget.css?v=140008251100`
     chatWidgetCss.rel = "stylesheet"
-    chatWidgetCss.onload = async () => {
+    chatWidgetCss.onload = () => {
         document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
         let primaryBtn = document.querySelector('#chatWidget_primary-btn');
         if (primaryBtn) {
