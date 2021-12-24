@@ -64,22 +64,22 @@
 
 <script type="application/javascript">
 
-    window.onload = async () => {
-        let baseUrl=''
-        let bootstrapLink = document.createElement('link');
-        bootstrapLink.href = `${baseUrl}/static/css/bootstrap/bootstrap-v5.1.1.min.css`;
+    window.onload =async () => {
+        //let baseUrl='http://127.0.0.1:3000'
+        let baseUrl='https://core-dev.demisco.com:9094/client'
+        let bootstrapLink = document.createElement('link')
+        bootstrapLink.href = `${baseUrl}/static/css/bootstrap/bootstrap-v5.1.1.min.css`
         bootstrapLink.rel = "stylesheet"
         bootstrapLink.type = "text/css"
-        document.head.appendChild(bootstrapLink);
-
+        document.head.appendChild(bootstrapLink)
         initializeChatWidget({
             accessTokenResolver,
             extraUserInfo: getExtraUserInfo,
             baseUrl
         })
-        const sleep = m => new Promise(r => setTimeout(r, m));
-        await sleep(300);
-        document.getElementById('chatWidget_primary-btn').click()
+        const sleep = m => new Promise(r => setTimeout(r, m))
+        await sleep(500)
+        //document.getElementById('chatWidget_primary-btn').click()
     }
 
     /*-------------Third-Party App---------*/

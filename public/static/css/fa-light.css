@@ -64,24 +64,18 @@
 }
 
 .fa-xs {
-    font-size: .75rem;
+    font-size: calc(0.5rem + 1vmin);
 }
 
 .fa-sm {
-    font-size: .875rem;
+    font-size: calc(0.75rem + 1vmin);
 }
-
-.fa-fw {
-    text-align: center;
-    width: 1rem;
-}
-
 .fa-mid {
-    font-size: 1.2em;
+   font-size: calc(0.9rem + 2vmin);
 }
 
 .fa-lx {
-    font-size: 2rem;
+    font-size: calc(1rem + 3vmin);
 }
 
 .fa-1x {

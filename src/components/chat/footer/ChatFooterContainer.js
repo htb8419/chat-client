@@ -35,20 +35,18 @@ function ChatFooterContainer() {
     return <React.Fragment>
         <EmojiContainer visible={visibleEmojiContainer}/>
         <div className="chat-box-footer" onKeyDown={keyPressHandler}>
-            <div className="row p-1" style={{height: '100%'}}>
-                <div className="col-8">
+            <div className="row p-1 m-0" style={{height: '100%'}}>
+                <div className=" col-8 px-0">
                     <InputMessageBox sendTextMessage={sendTextMessage}
                                      value={message} setValue={setMessage}/>
                 </div>
-                <div className="col-4 gy-1">
-                    <div className="row gx-1" style={{justifyContent: 'center'}}>
-                        <CallButon/>
-                        <ScreenRecorderButton/>
-                        <SendScreenshotButton/>
-                        <SendEmojiButton onClick={onClickEmojiButton}/>
-                        {visibleFileIcon && <SendFileButton/>}
-                        {!visibleFileIcon && <SendTextButton onClick={sendTextMessage}/>}
-                    </div>
+                <div className="col-4 px-0" style={{display: "flex", justifyContent: "space-around"}}>
+                    <CallButon/>
+                    <ScreenRecorderButton/>
+                    <SendScreenshotButton/>
+                    <SendEmojiButton onClick={onClickEmojiButton}/>
+                    {visibleFileIcon && <SendFileButton/>}
+                    {!visibleFileIcon && <SendTextButton onClick={sendTextMessage}/>}
                 </div>
             </div>
         </div>
