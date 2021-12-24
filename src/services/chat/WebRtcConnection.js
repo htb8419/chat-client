@@ -1,4 +1,4 @@
-import {EventTypes} from "../../model";
+import {EventTypes} from "../../model"
 
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
@@ -15,9 +15,8 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
         noiseSuppression: true,
     }
 }
-const WEBRTC_AUDIO_ELEMENT_ID="web-rtc-audio"
-let rtcConnection = null;
-let rtcRtpSender = null;
+const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
+let rtcConnection = null, rtcRtpSender = null
 
 const closeRtcPeerConnection = () => {
     if (rtcConnection) {
@@ -49,12 +48,9 @@ const handleRtcErrors = error => {
     console.error('RtcErrors >> ', error)
 }
 const initRtcPeerConnection = () => {
-    //closeRtcPeerConnection()
-    if (rtcConnection) {
-        return Promise.resolve(rtcConnection)
-    }
+    closeRtcPeerConnection()
 
-    const onGetUserMedia = (stream) => {
+    const setUserMedia = (stream) => {
         rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
         rtcConnection.onicecandidate = ({candidate}) => {
             if (candidate) {
@@ -71,17 +67,22 @@ const initRtcPeerConnection = () => {
         if (!mediaStreamTracks || mediaStreamTracks.length < 1) {
             throw new Error('call error')
         }
-        rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream);
+        rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream)
     }
-    navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(onGetUserMedia).catch(handleRtcErrors)
+    return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
+        setUserMedia(stream)
+        return rtcConnection
+    }).catch(handleRtcErrors)
 }
 
 function sendWebRtcOffer() {
-    rtcConnection.createOffer((offer) => {
-        sendEvent(EventTypes.WEBRTC_OFFER, offer)
-        rtcConnection.setLocalDescription(offer)
-    }, (error) => {
-        alert("An error has occurred." + error)
+    initRtcPeerConnection().then(rtcConnection => {
+        rtcConnection.createOffer({iceRestart: true}).then(offer => {
+            sendEvent(EventTypes.WEBRTC_OFFER, offer)
+            rtcConnection.setLocalDescription(offer)
+        }).catch(error => {
+            alert("An error has occurred." + error)
+        })
     })
 }
 
@@ -125,5 +126,5 @@ function sendEvent(event, payload) {
     window.chatService.buildAndSendEvent(event, payload)
 }
 
-initRtcPeerConnection()
+
 export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer, closeRtcPeerConnection}

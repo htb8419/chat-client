@@ -7,6 +7,7 @@ const WAITING_RETRY_CONNECT = 3000;
 
 const createSocket = (endpoint, accessToken, sessionId) => {
     return new window.SockJS(`${endpoint}?access_token=${accessToken}`, [], {
+        transports:["websocket"],
         timeout: CONNECTION_TIMEOUT,
         sessionId: () => sessionId
     });

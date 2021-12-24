@@ -40,9 +40,9 @@ i {
 .voice-call{
     display: block;
     width: 80%;
+    height: auto;
     top: 40%;
     left: 10%;
-
 }
 .signup {
     position: absolute;

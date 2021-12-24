@@ -2,9 +2,9 @@ const SCREEN_RECORDING_MAX_TIME = 60_000
 const SCREEN_RECORDED_SUBTYPE = "webm"
 const SCREEN_RECORDED_MIME_TYPE = "video/" + SCREEN_RECORDED_SUBTYPE
 const MEDIA_TYPES=[
-    "video/webm\;codecs=vp8",
-    "video/webm\;codecs=vp9, opus",
-    "video/webm\;codecs=h264, opus",
+    `video/webm\;codecs=vp8`,
+    `video/webm\;codecs=vp9, opus`,
+    `video/webm\;codecs=h264, opus`,
 ];
 function getMimeTypeSupport() {
 

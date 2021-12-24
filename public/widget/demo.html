@@ -65,8 +65,8 @@
 <script type="application/javascript">
 
     window.onload =async () => {
-        //let baseUrl='http://127.0.0.1:3000'
-        let baseUrl='https://core-dev.demisco.com:9094/client'
+        let baseUrl='http://127.0.0.1:3000'
+        //let baseUrl='https://core-dev.demisco.com:9094/client'
         let bootstrapLink = document.createElement('link')
         bootstrapLink.href = `${baseUrl}/static/css/bootstrap/bootstrap-v5.1.1.min.css`
         bootstrapLink.rel = "stylesheet"
@@ -84,7 +84,7 @@
 
     /*-------------Third-Party App---------*/
     function getUserName() {
-        let username ='h'//sessionStorage.getItem("username");
+        let username =sessionStorage.getItem("username");
         if (username) {
             return username
         }

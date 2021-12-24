@@ -34,6 +34,9 @@ class ChatService {
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
                 this.stopServiceFlag = false
             }).catch(() => this.stopServiceFlag = true)
+        if(!UserDetailsHolder.isCustomerUser()){
+            initRtcPeerConnection()
+        }
     }
 
     handleServerErrors = (message) => {
@@ -151,7 +154,7 @@ class ChatService {
         sendWebRtcOffer()
     }
     endCall = () => {
-        return Promise.resolve("ok")
+        return closeRtcPeerConnection()
     }
     answerToCall = () => {
         const sendWebRtcResponse = (hasError) => {

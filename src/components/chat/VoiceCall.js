@@ -5,21 +5,18 @@ import SubjectTypes from "../../model/SubjectTypes";
 function VoiceCall({visibleVoiceCall,changeVisibleState}) {
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
 
+    const handleEndCall = useCallback(() => {
+        console.log("end voice call ")
+        window.chatService.endCall().then(() => {
+            changeVisibleState(false)
+        })
+    }, []);
     if (!currentAgent || !visibleVoiceCall) {
         return null
     }
     let {agentImage, agentNickname} = currentAgent
 
-    return  <Calling agentImage={agentImage} agentNickname={agentNickname} />
-}
 
-function Calling({agentImage, agentNickname}) {
-    const handleEndCall = useCallback(() => {
-        console.log("end voice call ")
-        window.chatService.endCall().then(() => {
-            //changeVisibleState()
-        })
-    }, []);
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
             <div className="modal-content">
@@ -40,15 +37,20 @@ function Calling({agentImage, agentNickname}) {
     </div>
 }
 
+function Calling({agentImage, agentNickname}) {
+
+}
+
 function IncomingCall({agentImage, agentNickname}) {
     let {voiceCalling, setVoiceCalling} = useState()
     console.log("voiceCalling >> ", voiceCalling, setVoiceCalling)
     useEffect(() => setVoiceCalling("true"), [])
     const handleIncomingCall = useCallback((accept) => {
         if (accept) {
-            window.chatService.answerToCall(true).then(() => {
+            setVoiceCalling(true)
+           /* window.chatService.answerToCall(true).then(() => {
                 setVoiceCalling(true)
-            })
+            })*/
         } else {
             //changeVisibleState()
         }
