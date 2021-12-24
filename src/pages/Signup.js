@@ -30,7 +30,7 @@ const SignupForm = ({history}) => {
         return false;
     }
     const onClick = () => {
-        XhrRequest.POST(`http://127.0.0.1:8008/token`,
+        XhrRequest.POST(`/token`,
             {"captchaId": captcha.id, "captchaText": captchaText},
             {[MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON})
             .then(response => {

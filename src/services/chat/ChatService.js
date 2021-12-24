@@ -3,7 +3,6 @@ import MessageTypes from "../../model/MessageTypes"
 import StateNames from "../../model/SubjectTypes"
 import SubjectTypes from "../../model/SubjectTypes"
 import UserDetailsHolder from "../../utils/UserDetailsHolder"
-import ApplicationConfig from "../../utils/ApplicationConfig"
 import {ConnectionStates, EventTypes, MessageHeaders} from "../../model"
 import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
@@ -63,7 +62,7 @@ class ChatService {
         if (!fileMimeType || fileMimeType === '') {
             fileMimeType = "text/plain"
         }
-        XhrRequest.POST(ApplicationConfig.fileEndpoint, data).then(fileId => {
+        XhrRequest.POST("/file", data).then(fileId => {
             this.sendFileMessage({fileId, fileName, fileSize, fileMimeType})
         }).catch(error => console.error('server error >> ', error));
     }

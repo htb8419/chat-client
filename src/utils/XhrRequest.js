@@ -2,6 +2,7 @@ import UserDetailsHolder from "./UserDetailsHolder";
 import {EventTypes, MessageHeaders} from "../model";
 import EventDispatcher from "./EventDispatcher";
 import MimeTypes from "../model/MimeTypes";
+import ApplicationConfig from "./ApplicationConfig";
 
 class XhrRequest {
     static GET(url, headers, dispatchError) {
@@ -9,6 +10,7 @@ class XhrRequest {
     }
 
     static POST(url, data, headers, dispatchError) {
+        url=url.startsWith("http")?url: `${ApplicationConfig.serverUrl}${url}`
         return sendRequest(url, 'POST', data, headers, dispatchError);
     }
 }
