@@ -7,9 +7,8 @@ function VoiceCall({visibleVoiceCall,changeVisibleState}) {
 
     const handleEndCall = useCallback(() => {
         console.log("end voice call ")
-        window.chatService.endCall().then(() => {
-            changeVisibleState(false)
-        })
+        changeVisibleState(false)
+        window.chatService.endCall()
     }, []);
     if (!currentAgent || !visibleVoiceCall) {
         return null

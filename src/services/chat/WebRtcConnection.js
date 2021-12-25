@@ -19,7 +19,9 @@ const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
 let rtcConnection = null, rtcRtpSender = null
 
 const closeRtcPeerConnection = () => {
+    console.log('rtcConnection  >> ',rtcConnection)
     if (rtcConnection) {
+        console.log('closeRtcPeerConnection  >> ', new Date())
         rtcConnection.removeTrack(rtcRtpSender)
         rtcConnection.close()
         rtcConnection = null;
@@ -30,6 +32,11 @@ const closeRtcPeerConnection = () => {
 const removeAudioElement = () => {
     let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
     if (audioElement) {
+        let stream=audioElement.srcObject
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+        audioElement.pause()
+        audioElement.srcObject=null
         document.body.removeChild(audioElement)
     }
 }
