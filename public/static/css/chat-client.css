@@ -18,7 +18,8 @@ color2: #4EEEEE;
     --header-container-height: 13%;
     --conversation-container-height: 75%;
     --footer-container-height: 12%;
-    --text-font-size: 0.9rem;
+    --root-font-size: calc(0.5rem + 3vmin);
+    --text-font-size: 0.8rem;
 }
 
 @font-face {
@@ -30,6 +31,7 @@ color2: #4EEEEE;
 
 body {
     font-family: var(--chat-font-family);
+    font-size: var(--root-font-size);
     scrollbar-width: thin;
 }
 
@@ -135,12 +137,12 @@ i {
 .overlap-image {
     margin-right: -1rem;
 }
-.connectionState{
+.connection-state{
     justify-content: center;
     align-items: center;
     color: #eeeeee;
     opacity: 0.9;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
 }
 /*header--end*/
 
@@ -272,7 +274,7 @@ textarea.chat-input-message {
 
 .chat-msg-item-time {
     direction: ltr;
-    font-size: 0.7rem;
+    font-size: calc( var(--text-font-size) * 0.8);
     text-align: left;
     padding: 0.2rem;
 }

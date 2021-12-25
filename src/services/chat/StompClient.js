@@ -1,9 +1,9 @@
 import {ConnectionStates, EventTypes} from "../../model";
 import ApplicationConfig from "../../utils/ApplicationConfig";
 
-const MAX_RETRY_CONNECT = 3;
-const CONNECTION_TIMEOUT = 10000;
-const WAITING_RETRY_CONNECT = 3000;
+const MAX_RETRY_CONNECT = 1;
+const CONNECTION_TIMEOUT = 1000;
+const WAITING_RETRY_CONNECT = 1000;
 
 const createSocket = (endpoint, accessToken, sessionId) => {
     return new window.SockJS(`${endpoint}?access_token=${accessToken}`, [], {

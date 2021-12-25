@@ -33,7 +33,7 @@ function ConnectionState() {
             dots += '.'
         }
     }
-    return <div className="row connectionState" hidden={hiddenEl}>
+    return <div className="row connection-state" hidden={hiddenEl}>
         <div className="col-5" style={{textAlign: 'right'}}>{STATE_FA[state] + dots}</div>
     </div>
 }

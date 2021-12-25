@@ -68,10 +68,10 @@
 }
 
 .fa-sm {
-    font-size: calc(0.75rem + 1vmin);
+    font-size: calc(0.6rem + 1vmin);
 }
 .fa-mid {
-   font-size: calc(0.9rem + 2vmin);
+   font-size: calc(var(--root-font-size) *  1.2 );
 }
 
 .fa-lx {

@@ -79,12 +79,12 @@
         })
         const sleep = m => new Promise(r => setTimeout(r, m))
         await sleep(500)
-        //document.getElementById('chatWidget_primary-btn').click()
+        document.getElementById('chatWidget_primary-btn').click()
     }
 
     /*-------------Third-Party App---------*/
     function getUserName() {
-        let username =sessionStorage.getItem("username");
+        let username =localStorage.getItem("username");
         if (username) {
             return username
         }
@@ -101,7 +101,7 @@
             username = 'customer-2'
         }
         if (!username) {
-            sessionStorage.setItem("username", username);
+            localStorage.setItem("username", username);
             document.title = 'user : ' + username;
         }
         return username;
