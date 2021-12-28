@@ -17,8 +17,8 @@ class XhrRequest {
 
 function sendRequest(url, method, data, headers = {}, dispatchError = true) {
     try {
-        let accessToken = UserDetailsHolder.getAccessToken();
-        headers["Authorization"] = `bearer ${accessToken}`
+        //let accessToken = UserDetailsHolder.getAccessToken();
+        //headers["Authorization"] = `bearer ${accessToken}`
     } catch (ignored) {
     }
 

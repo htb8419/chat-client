@@ -26,8 +26,8 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
                         let customerPageUrl = window.location.href.substring(0, 255);
                         let _userInfo = (typeof extraUserInfo === 'function') ?
                             extraUserInfo() : extraUserInfo
-                        _userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
-                        resolve({accessToken, extraUserInfo: {..._userInfo}})
+                        //_userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
+                        resolve({accessToken, extraUserInfo:_userInfo})
                     })
             }
         }).then(userDetail => {

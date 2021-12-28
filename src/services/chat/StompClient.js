@@ -5,9 +5,9 @@ const MAX_RETRY_CONNECT = 1;
 const CONNECTION_TIMEOUT = 1000;
 const WAITING_RETRY_CONNECT = 1000;
 
-const createSocket = (endpoint, accessToken, sessionId) => {
-    return new window.SockJS(`${endpoint}?access_token=${accessToken}`, [], {
-        transports:["websocket"],
+const createSocket = (endpoint, sessionId) => {
+    return new window.SockJS(`${endpoint}`, [], {
+        transports:["xhr-polling"],
         timeout: CONNECTION_TIMEOUT,
         sessionId: () => sessionId
     });
@@ -19,7 +19,7 @@ async function createStompClient(accessToken, sessionId, eventCallback) {
         eventCallback(EventTypes.CHANGE_CONNECTION_STATE, {connectionState, tryCount: count + 1})
     }
     const createStompInstance = () => {
-        return window.Stomp.over(createSocket(ApplicationConfig.socketEndpoint, accessToken, sessionId));
+        return window.Stomp.over(createSocket(ApplicationConfig.socketEndpoint,sessionId));
     }
     const tryConnect = (resolve) => {
         window.log('SocketClient.tryConnect >> ', count, 'MAX_RETRY ', MAX_RETRY_CONNECT, ' , @ ', new Date())
@@ -38,10 +38,9 @@ async function createStompClient(accessToken, sessionId, eventCallback) {
                 changeState(ConnectionStates.DISCONNECTED)
             }
         })
-
     }
     return await new Promise(resolve => {
-        tryConnect(resolve)
+        setTimeout(()=>tryConnect(resolve),1500)
     })
 }
 export default createStompClient;
