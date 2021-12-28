@@ -7,7 +7,7 @@ color2: #4EEEEE;
 :root {
     --chat-primary-color: #0088CC;
     --chat-secondary-color: #2E47EC;
-    --chat-font-family: "vazir";
+    --chat-font-family: "iranyekanweb";
     --chat-direction: right;
     --conversation-background-color: #FFFFFF;
     --msg-in-color: #000;
@@ -23,8 +23,8 @@ color2: #4EEEEE;
 }
 
 @font-face {
-    font-family: vazir;
-    src: url(../fonts/vazir-Regular-FD-UI.woff2) format('woff2');
+    font-family: iranyekanweb;
+    src: url(../fonts/iranyekanwebregular.woff) format('woff');
     font-weight: normal;
     font-style: normal;
 }

@@ -45,7 +45,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
 
     return <textarea autoFocus={true}
                      className="chat-input-message" name="chat_message"
-                     placeholder="پیامی ارسال کنید ..."
+                     placeholder="برای شروع گفتگو پیامی ارسال کنید"
                      ref={textareaRef}
                      value={value}
                      onChange={e => setValue(e.target.value)}
