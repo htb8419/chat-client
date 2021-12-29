@@ -19,11 +19,11 @@ function Home() {
                         "Authorization": `bearer ${userDetail.accessToken}`,
                         [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
                     }
-                    XhrRequest.GET("http://127.0.0.1:9000/me", headers, false).then(() => {
+                    XhrRequest.GET("/me", headers, false).then(() => {
                         let {accessToken, extraUserInfo} = userDetail
                         let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
                         UserDetailsHolder.setUserDetails(userDetails)
-                        history.push("/chat")
+                        //history.push("/chat")
                     })
                 } else {
                     history.push("/signup")
