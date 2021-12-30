@@ -126,6 +126,7 @@ class ChatService {
     }
 
     processIncomingMessage = (message) => {
+        message.ack()
         let chatMessage = convertIncomingMessage(message)
         this.dispatchEvent(chatMessage.getEventType(), chatMessage)
     }

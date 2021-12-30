@@ -1,13 +1,15 @@
 import {ConnectionStates, EventTypes} from "../../model";
 import ApplicationConfig from "../../utils/ApplicationConfig";
+import UserDetailsHolder from "../../utils/UserDetailsHolder";
 
 const MAX_RETRY_CONNECT = 1;
 const CONNECTION_TIMEOUT = 1000;
 const WAITING_RETRY_CONNECT = 1000;
 
 const createSocket = (endpoint, sessionId) => {
-    return new window.SockJS(`${endpoint}`, [], {
-        transports:["xhr-polling"],
+    let accessToken = UserDetailsHolder.getAccessToken()
+    return new window.SockJS(`${endpoint}?access_token=${accessToken}`, [], {
+        transports:["websocket","xhr-polling"],
         timeout: CONNECTION_TIMEOUT,
         sessionId: () => sessionId
     });
@@ -40,7 +42,7 @@ async function createStompClient(accessToken, sessionId, eventCallback) {
         })
     }
     return await new Promise(resolve => {
-        setTimeout(()=>tryConnect(resolve),1500)
+        setTimeout(()=>tryConnect(resolve),2000)
     })
 }
 export default createStompClient;

@@ -10,9 +10,9 @@ const Logout = () => {
 }
 
 const MAIN_ROUTES = [
-    {path: '/signup', component: Signup},
-    {path: '/chat', component: ChatClientUI},
-    {path: '/', component: Home}
+    {path: '/signup',exact: true, component: Signup},
+    {path: '/chat',exact: true, component: ChatClientUI},
+    {path: '/',exact: true, component: Home}
 ];
 
 const Layout = (props) => <DefaultLayout {...props} mainRoutes={MAIN_ROUTES}/>;

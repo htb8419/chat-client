@@ -16,14 +16,13 @@ function Home() {
                 let {userDetail} = event.data
                 if (userDetail && userDetail.accessToken) {
                     let headers = {
-                        "Authorization": `bearer ${userDetail.accessToken}`,
-                        [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+                        "Authorization": `bearer ${userDetail.accessToken}`
                     }
                     XhrRequest.GET("/me", headers, false).then(() => {
                         let {accessToken, extraUserInfo} = userDetail
                         let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
                         UserDetailsHolder.setUserDetails(userDetails)
-                        //history.push("/chat")
+                        history.push("/chat")
                     })
                 } else {
                     history.push("/signup")
