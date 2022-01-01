@@ -5,7 +5,6 @@ import {EventTypes} from "../model";
 import EventDispatcher from "../utils/EventDispatcher";
 import VoiceCall from "../components/chat/VoiceCall";
 
-
 function Chat() {
     let [visibleVoiceCall, setVisibleVoiceCall] = useState(false)
 
@@ -13,6 +12,7 @@ function Chat() {
         window.chatService =  new ChatService()
         EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)
+            window.chatService.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
         })
         return () => {
             if (window.chatService) {
@@ -30,7 +30,6 @@ function Chat() {
         <VoiceCall visibleVoiceCall={visibleVoiceCall} changeVisibleState={() => {
             setVisibleVoiceCall(false)
         }}/>
-
     </div>
 }
 

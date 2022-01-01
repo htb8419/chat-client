@@ -1,42 +1,37 @@
-import {fromEvent} from "rxjs";
 import UserDetailsHolder from "../utils/UserDetailsHolder";
 import {useHistory} from "react-router-dom";
 import {useEffect} from "react";
 import XhrRequest from "../utils/XhrRequest";
-import MimeTypes from "../model/MimeTypes";
-import {MessageHeaders} from "../model";
 
 function Home() {
     let history = useHistory();
     useEffect(() => {
-        let subscription = fromEvent(window, 'message').subscribe((event) => {
-            window.log('window.onmessage >> ', event.data, ' @ ', new Date())
-            let {eventType} = event.data
-            if (eventType === 'CONNECT') {
-                let {userDetail} = event.data
-                if (userDetail && userDetail.accessToken) {
-                    let headers = {
-                        "Authorization": `bearer ${userDetail.accessToken}`
-                    }
-                    XhrRequest.GET("/me", headers, false).then(() => {
-                        let {accessToken, extraUserInfo} = userDetail
-                        let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
-                        UserDetailsHolder.setUserDetails(userDetails)
-                        history.push("/chat")
-                    })
-                } else {
-                    history.push("/signup")
-                }
-            }
-        })
-        return () => {
-            subscription.unsubscribe()
-        }
+        window.addEventListener('message', handleWindowMessages.bind(null, history))
     }, [])
-
     return <div>
         Home
     </div>
+}
+
+function handleWindowMessages(history, event) {
+    window.log('window.onmessage >> ', event.data, ' @ ', new Date())
+    let {eventType} = event.data
+    if (eventType === 'CONNECT') {
+        let {userDetail} = event.data
+        if (userDetail && userDetail.accessToken) {
+            let headers = {
+                "Authorization": `bearer ${userDetail.accessToken}`
+            }
+            XhrRequest.GET("/me", headers, false).then(() => {
+                let {accessToken, extraUserInfo} = userDetail
+                let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
+                UserDetailsHolder.setUserDetails(userDetails)
+                history.push("/chat")
+            })
+        } else {
+            history.push("/signup")
+        }
+    }
 }
 
 export default Home

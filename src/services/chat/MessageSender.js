@@ -74,11 +74,8 @@ class MessageSender {
     }
 
     _encryptPayload({headers, payload}) {
-        let conversationId = headers[MessageHeaders.CONVERSATION_ID];
-        let contentType = headers[MessageHeaders.CONTENT_TYPE];
-        let messagePayload = (contentType === MimeTypes.APPLICATION_JSON) ? JSON.stringify(payload) : payload;
-
-        return encryptMessage(messagePayload, conversationId);
+        let contentType = headers[MessageHeaders.CONTENT_TYPE]
+        return (contentType === MimeTypes.APPLICATION_JSON) ? JSON.stringify(payload) : payload
     }
 }
 

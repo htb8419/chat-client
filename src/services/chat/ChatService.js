@@ -12,7 +12,7 @@ import ConversationService from "./ConversationService"
 import convertIncomingMessage from "./convertIncomingMessage"
 import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
-import {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer,closeRtcPeerConnection } from "./WebRtcConnection"
+import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
 
 const notifyServiceIsNotReady = () => {
@@ -24,8 +24,7 @@ class ChatService {
     constructor() {
         this.user = UserDetailsHolder.getUserDetails()
         this.stopServiceFlag = true
-        createStompClient(this.user.accessToken,
-            this.user.sessionId, this.dispatchEvent)
+        createStompClient(this.user.sessionId, this.dispatchEvent)
             .then(stomp => {
                 this.stompClient = stomp
                 this.messageSender = new MessageSender(this.stompClient)
@@ -34,7 +33,7 @@ class ChatService {
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
                 this.stopServiceFlag = false
             }).catch(() => this.stopServiceFlag = true)
-        if(!UserDetailsHolder.isCustomerUser()){
+        if (!UserDetailsHolder.isCustomerUser()) {
             initRtcPeerConnection()
         }
     }
@@ -157,9 +156,12 @@ class ChatService {
     endCall = () => {
         return closeRtcPeerConnection()
     }
-    answerToCall = () => {
+    answerToCall = (payload) => {
         const sendWebRtcResponse = (hasError) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
+        }
+        if (!payload.accepted) {
+            return 0
         }
         return initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
@@ -187,8 +189,11 @@ class ChatService {
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
-            // EventDispatcher.dispatchEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
-            this.answerToCall()
+        } else if (eventType === EventTypes.WEBRTC_CONNECTION_RESPONSE) {
+            if (detail.payload.accepted) {
+                sendWebRtcOffer()
+            }
+            //this.answerToCall()
         } else if (eventType.startsWith("WEBRTC_")) {
             dispatchWebRtcEvent(eventType, detail)
         }
@@ -229,8 +234,8 @@ class ChatService {
                         this.addMessage(m)
                     })
             }
-        }else {
-            console.log('setCurrentConversation > ',message.payload)
+        } else {
+            console.log('setCurrentConversation > ', message.payload)
             this.conversationService.setCurrentConversation(message.payload)
         }
     }

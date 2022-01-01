@@ -33,7 +33,7 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
     }
     console.log("fetch from url [", url, "] , method [", method, "] , options >> ", fetchOptions)
     return fetch(url, fetchOptions).then(response => {
-        console.log("url [", url, "] ,response >> ", response)
+        console.debug("url [", url, "] ,response >> ", response)
         if (response.ok) {
             const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
             return (contentType && contentType.toLowerCase().indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?

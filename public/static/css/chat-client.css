@@ -18,7 +18,7 @@ color2: #4EEEEE;
     --header-container-height: 13%;
     --conversation-container-height: 75%;
     --footer-container-height: 12%;
-    --root-font-size: calc(0.5rem + 3vmin);
+    --root-font-size: calc(0.6rem + 3vmin);
     --text-font-size: 0.8rem;
 }
 
@@ -28,8 +28,7 @@ color2: #4EEEEE;
     font-weight: normal;
     font-style: normal;
 }
-
-body {
+body{
     font-family: var(--chat-font-family);
     font-size: var(--root-font-size);
     scrollbar-width: thin;
@@ -39,13 +38,14 @@ i {
     font-style: normal !important;
 }
 
-.voice-call{
+.voice-call {
     display: block;
     width: 80%;
     height: auto;
     top: 40%;
     left: 10%;
 }
+
 .signup {
     position: absolute;
     top: 0;
@@ -85,12 +85,15 @@ i {
     height: var(--header-container-height);
     padding: 1rem;
 }
-.chat-header div.row:first-child{
+
+.chat-header div.row:first-child {
     min-height: 75%;
 }
-.chat-header div.row:nth-child(2){
+
+.chat-header div.row:nth-child(2) {
     min-height: 25%;
 }
+
 .online-agent-name {
     color: white;
     opacity: 0.9;
@@ -137,13 +140,15 @@ i {
 .overlap-image {
     margin-right: -1rem;
 }
-.connection-state{
+
+.connection-state {
     justify-content: center;
     align-items: center;
     color: #eeeeee;
     opacity: 0.9;
     font-size: 0.7rem;
 }
+
 /*header--end*/
 
 
@@ -151,6 +156,13 @@ i {
 .chat-box-footer {
     border-top: 0.1rem solid #eeeeee;
     height: var(--footer-container-height);
+}
+
+.footer__toolbar {
+    display: flex;
+    flex-flow: wrap;
+    justify-content: space-evenly;
+    align-content: flex-start;
 }
 
 .chat-box-footer i.fal {
@@ -200,10 +212,13 @@ textarea.chat-input-message {
 }
 
 .emoji-icon {
-    text-align: center;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     cursor: pointer;
     border-radius: 50%;
+}
+
+.emoji-icon:hover {
+    transform: scale(1.2);
 }
 
 #conversation-score-container {
@@ -274,7 +289,7 @@ textarea.chat-input-message {
 
 .chat-msg-item-time {
     direction: ltr;
-    font-size: calc( var(--text-font-size) * 0.8);
+    font-size: calc(var(--text-font-size) * 0.7);
     text-align: left;
     padding: 0.2rem;
 }
@@ -350,6 +365,7 @@ and (min-device-width: 992px) {
         font-size: 1rem;
     }
 }
+
 @media all
 and (min-device-width: 1200px) {
     html {

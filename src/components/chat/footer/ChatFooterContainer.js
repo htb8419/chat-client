@@ -40,7 +40,7 @@ function ChatFooterContainer() {
                     <InputMessageBox sendTextMessage={sendTextMessage}
                                      value={message} setValue={setMessage}/>
                 </div>
-                <div className="col-4 px-0" style={{display: "flex", justifyContent: "space-around"}}>
+                <div className="col-4 px-0 footer__toolbar">
                     <CallButon/>
                     <ScreenRecorderButton/>
                     <SendScreenshotButton/>

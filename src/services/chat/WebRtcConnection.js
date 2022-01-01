@@ -19,13 +19,12 @@ const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
 let rtcConnection = null, rtcRtpSender = null
 
 const closeRtcPeerConnection = () => {
-    console.log('rtcConnection  >> ',rtcConnection)
+    console.log('closeRtcPeerConnection  >> ', new Date())
     if (rtcConnection) {
-        console.log('closeRtcPeerConnection  >> ', new Date())
+        removeAudioElement()
         rtcConnection.removeTrack(rtcRtpSender)
         rtcConnection.close()
         rtcConnection = null;
-        removeAudioElement()
     }
 }
 
@@ -33,8 +32,10 @@ const removeAudioElement = () => {
     let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
     if (audioElement) {
         let stream=audioElement.srcObject
-        stream.getTracks().forEach(track => track.stop());
-        stream = null;
+        if(stream && stream.getTracks()) {
+            stream.getTracks().forEach(track => track.stop())
+            stream = null
+        }
         audioElement.pause()
         audioElement.srcObject=null
         document.body.removeChild(audioElement)
@@ -56,7 +57,7 @@ const handleRtcErrors = error => {
 }
 const initRtcPeerConnection = () => {
     closeRtcPeerConnection()
-
+    console.log('create new RtcPeerConnection')
     const setUserMedia = (stream) => {
         rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
         rtcConnection.onicecandidate = ({candidate}) => {
@@ -84,6 +85,7 @@ const initRtcPeerConnection = () => {
 
 function sendWebRtcOffer() {
     initRtcPeerConnection().then(rtcConnection => {
+        console.log('sendWebRtcOffer')
         rtcConnection.createOffer({iceRestart: true}).then(offer => {
             sendEvent(EventTypes.WEBRTC_OFFER, offer)
             rtcConnection.setLocalDescription(offer)
