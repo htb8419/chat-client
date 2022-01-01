@@ -64,7 +64,7 @@
 }
 
 .fa-xs {
-    font-size: calc(var(--root-font-size) * 0.75);
+    font-size: calc(var(--root-font-size) * 0.6);
 }
 
 .fa-sm {

@@ -31,13 +31,13 @@ const closeRtcPeerConnection = () => {
 const removeAudioElement = () => {
     let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
     if (audioElement) {
-        let stream=audioElement.srcObject
-        if(stream && stream.getTracks()) {
+        let stream = audioElement.srcObject
+        if (stream && stream.getTracks()) {
             stream.getTracks().forEach(track => track.stop())
             stream = null
         }
         audioElement.pause()
-        audioElement.srcObject=null
+        audioElement.srcObject = null
         document.body.removeChild(audioElement)
     }
 }
@@ -111,13 +111,10 @@ function onOffer(offer) {
 }
 
 function onRTCIceCandidate(iceCandidate) {
-    try {
-        console.log("onRTCIceCandidate >>  ", rtcConnection.currentRemoteDescription, iceCandidate)
-        if (iceCandidate && rtcConnection.currentRemoteDescription) {
-            rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate))
-        }
-    } catch (e) {
-        console.log("error onRTCIceCandidate >>  ", e, " variables [ ", rtcConnection, " ]")
+    if (iceCandidate && rtcConnection.currentRemoteDescription) {
+        rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate)).catch((err) => {
+            console.error("error onRTCIceCandidate >>  ", err, " variables [ ", rtcConnection, " ]")
+        })
     }
 }
 
