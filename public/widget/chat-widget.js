@@ -1,4 +1,4 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
+function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl}) {
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
         <span class="fal fa-comment-alt-dots fa-mid"
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
@@ -13,7 +13,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
         iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = 'lazy'
         iframe.allow = "microphone 'src';display-capture 'src'"
-        iframe.src = `${baseUrl}/`
+        iframe.src = `${chatClientUrl}/`
         return iframe;
     }
     const loadChatClient = () => {
@@ -39,7 +39,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
     const onMessage = (event) => {
         let {data, origin} = event;
         console.log('onMessage from origin [', origin, '] event.data >> ', data.eventType)
-        if (origin !== baseUrl) {
+        if (origin !== chatClientUrl) {
             return null
         }
         switch (data.eventType) {
@@ -65,13 +65,13 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, baseUrl}) {
             {
                 eventType,
                 ...payload
-            }, baseUrl)
+            }, chatClientUrl)
     }
 
     const changeChatClientVisibility = (state) => iframeElement.style.display = state ? "block" : "none"
 
     let chatWidgetCss = document.createElement('link');
-    chatWidgetCss.href = `${baseUrl}/static/css/chat-widget.css?v=140008251100`
+    chatWidgetCss.href = `${chatClientUrl}/static/css/chat-widget.css?v=140008251100`
     chatWidgetCss.rel = "stylesheet"
     chatWidgetCss.onload = () => {
         document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)

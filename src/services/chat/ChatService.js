@@ -186,6 +186,8 @@ class ChatService {
             this.onCloseConversation(detail)
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
+        } else if (eventType === EventTypes.CHANGE_PRESENCE_STATUS) {
+            this.onChangePeerPresenceStatus(detail)
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
@@ -247,6 +249,9 @@ class ChatService {
                 conversationId: message.payload.conversationId
             })
         this.disconnect()
+    }
+    onChangePeerPresenceStatus = ({presenceStatus}) => {
+      console.log('change agent presenceStatus ',presenceStatus)
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
         if (connectionState === ConnectionStates.DISCONNECTED) {
