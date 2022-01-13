@@ -1,12 +1,19 @@
 import {memo} from "react";
-import {EventTypes} from "../../../model";
+import {EventTypes, SubjectTypes} from "../../../model";
 import EventDispatcher from "../../../utils/EventDispatcher";
+import {getSharedStateValue} from "../../../states/sharedState";
+import {notify} from "../../../utils";
 
 function ScreenRecorderButton() {
-
-    return <i onClick={() => {
-        EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
-    }} className="col-auto fal fa-phone fa-mid" title="call"/>
+    const handleClick = () => {
+        let presenceStatus = getSharedStateValue(SubjectTypes.PEER_PRESENCE_STATUS)
+        if (presenceStatus && presenceStatus === 'BUSY') {
+           notify('agent is calling','warn')
+        } else {
+            EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
+        }
+    }
+    return <i onClick={ handleClick} className="col-auto fal fa-phone fa-mid" title="call"/>
 }
 
 export default memo(ScreenRecorderButton)

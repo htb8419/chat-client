@@ -32,9 +32,6 @@ function ChatFooterContainer() {
             setVisibleEmojiContainer(false)
         }
     }
-    const testFunc = (event) => {
-        window.chatService.buildAndSendEvent(EventTypes.CHANGE_PRESENCE_STATUS, {presenceStatus: 'BUSY'})
-    }
 
     return <React.Fragment>
         <EmojiContainer visible={visibleEmojiContainer}/>
@@ -45,7 +42,6 @@ function ChatFooterContainer() {
                                      value={message} setValue={setMessage}/>
                 </div>
                 <div className="col-4 px-0 footer__toolbar">
-                    <button type={"button"} onClick={testFunc}>test</button>
                     <CallButon/>
                     <ScreenRecorderButton/>
                     <SendScreenshotButton/>

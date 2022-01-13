@@ -1,4 +1,4 @@
-import {getSharedState} from '../../states/sharedState'
+import {getSharedState, getSharedStateValue} from '../../states/sharedState'
 import MessageTypes from "../../model/MessageTypes"
 import StateNames from "../../model/SubjectTypes"
 import SubjectTypes from "../../model/SubjectTypes"
@@ -252,6 +252,10 @@ class ChatService {
     }
     onChangePeerPresenceStatus = ({presenceStatus}) => {
       console.log('change agent presenceStatus ',presenceStatus)
+      let sharedState=getSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{presenceStatus},true)
+        if(sharedState.value!==presenceStatus){
+          sharedState.next(presenceStatus)
+        }
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
         if (connectionState === ConnectionStates.DISCONNECTED) {

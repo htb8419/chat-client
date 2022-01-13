@@ -100,7 +100,7 @@ and (max-device-width: 1399px) {
 @media all
 and (min-device-width: 1400px) {
     #chatWidget_chat-app-iframe {
-        width: 20vw;
+        width: 22vw;
         height: 66vh;
         left: 1.2rem;
         bottom: 2rem;

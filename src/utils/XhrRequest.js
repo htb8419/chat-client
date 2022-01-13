@@ -2,6 +2,7 @@ import {EventTypes, MessageHeaders} from "../model";
 import EventDispatcher from "./EventDispatcher";
 import MimeTypes from "../model/MimeTypes";
 import ApplicationConfig from "./ApplicationConfig";
+import notify from "./notify";
 
 class XhrRequest {
     static GET(path, headers, dispatchError) {
@@ -50,6 +51,9 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
             throw errors
         }
         return payload ? payload : response;
+    }).catch(e=>{
+        EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
+            {blocking:false, errorMessage:'network error'});
     })
 }
 

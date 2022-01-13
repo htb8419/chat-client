@@ -21,6 +21,13 @@ function getSharedState(subjectName, initialVal, isBehavior) {
     return subjects[subjectName];
 }
 
+function newSharedState(subjectName, initialVal, isBehavior) {
+    if (!subjects[subjectName]) {
+        subjects[subjectName] = isBehavior ? new BehaviorSubject(initialVal) : new Subject();
+    }
+    return subjects[subjectName];
+}
+
 const getSharedStateValue = (subjectName) => {
     if (!subjects[subjectName]) {
         return undefined;
@@ -52,4 +59,4 @@ const useSharedState = (subjectName, initialVal, isBehavior) => {
     return [state, setState];
 }
 
-export {useSharedState, getSharedState, getSharedStateValue}
+export {useSharedState,newSharedState , getSharedState, getSharedStateValue}
