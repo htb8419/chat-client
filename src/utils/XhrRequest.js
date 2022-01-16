@@ -15,11 +15,6 @@ class XhrRequest {
 }
 
 function sendRequest(path, method, data, headers = {}, dispatchError = true) {
-    try {
-        //let accessToken = UserDetailsHolder.getAccessToken();
-        //headers["Authorization"] = `bearer ${accessToken}`
-    } catch (ignored) {
-    }
     let url = path.startsWith("/") ?  `${ApplicationConfig.serverUrl}${path}` : path
     let fetchOptions = {
         credentials: "include",

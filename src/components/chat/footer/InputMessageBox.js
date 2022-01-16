@@ -9,6 +9,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let textareaRef = useRef(null)
 
     useEffect(() => {
+        console.log('useEffect onChangeConnectState')
         let enabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
         textareaRef.current.disabled = enabled
         textareaRef.current.readonly = enabled
@@ -28,7 +29,11 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             }
         }
     }
-    useEffect(() => textareaRef.current.focus(), []);
+    useEffect(() => {
+        textareaRef.current.focus()
+        textareaRef.current.readonly = true
+        textareaRef.current.disabled = true
+    }, [textareaRef.current]);
     useEffect(() => {
         let textAreaEl = textareaRef.current;
         if (emojiSymbol && textAreaEl) {
@@ -50,8 +55,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
                      value={value}
                      onChange={e => setValue(e.target.value)}
                      onKeyPress={keyPressHandler}
-                     onPaste={clipboardPasteHandler}
-    >
+                     onPaste={clipboardPasteHandler}>
     </textarea>
 }
 export default memo(InputMessageBox)

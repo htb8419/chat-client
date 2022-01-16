@@ -8,13 +8,12 @@ const MessageItemContent = ({message}) => {
     let isTextMessage = ChatMessage.isTextMessage(message);
     let downloadFormRef = useRef(null)
     if (isTextMessage) {
-        return <div className="row" style={{cursor: 'pointer'}}>
+        return <div className="row">
             <TextMessageContent textMessage={message.payload}/>
         </div>
     }
     return <React.Fragment>
-        <div className="row" style={{cursor: 'pointer'}}
-             onClick={() => downloadFormRef.current && downloadFormRef.current.submit()}>
+        <div className="row" style={{cursor: 'pointer'}} onClick={() => downloadFormRef.current && downloadFormRef.current.submit()}>
             <FileMessageContent fileName={message.headers.fileName}/>
             <FileDownloader formRef={downloadFormRef} fileId={message.payload}/>
         </div>
