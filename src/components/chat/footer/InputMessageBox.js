@@ -10,9 +10,12 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
 
     useEffect(() => {
         console.log('useEffect onChangeConnectState')
-        let enabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
-        textareaRef.current.disabled = enabled
-        textareaRef.current.readonly = enabled
+        let disabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
+        textareaRef.current.disabled = disabled
+        textareaRef.current.readonly = disabled
+        if(!disabled){
+            textareaRef.current.focus()
+        }
     }, [connectionState])
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {

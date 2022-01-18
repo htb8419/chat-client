@@ -76,6 +76,23 @@ const initRtcPeerConnection = () => {
             throw new Error('call error')
         }
         rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream)
+
+        rtcConnection.onconnectionstatechange = (event) =>{
+            switch(rtcConnection.connectionState) {
+                case "connected":
+                    console.log('connected')
+                    break;
+                case "disconnected":
+                    closeRtcPeerConnection()
+                    break;
+                case "failed":
+                    closeRtcPeerConnection()
+                    break;
+                case "closed":
+                    console.log('closed')
+                    break;
+            }
+        }
     }
     return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
         setUserMedia(stream)

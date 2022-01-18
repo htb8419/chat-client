@@ -72,19 +72,22 @@
         bootstrapLink.rel = "stylesheet"
         bootstrapLink.type = "text/css"
         document.head.appendChild(bootstrapLink)
-        initializeChatWidget({
-            accessTokenResolver,
-            extraUserInfo: getExtraUserInfo,
-            chatClientUrl
-        })
-        const sleep = m => new Promise(r => setTimeout(r, m))
-        await sleep(500)
-        document.getElementById('chatWidget_primary-btn').click()
+        let currentUsername = getUserName();
+        if(currentUsername) {
+            initializeChatWidget({
+                accessTokenResolver:accessTokenResolver.bind(null,currentUsername),
+                extraUserInfo: getExtraUserInfo,
+                chatClientUrl
+            })
+            const sleep = m => new Promise(r => setTimeout(r, m))
+            await sleep(500)
+            document.getElementById('chatWidget_primary-btn').click()
+        }
     }
 
     /*-------------Third-Party App---------*/
     function getUserName() {
-        let username =localStorage.getItem("username");
+        let username =sessionStorage.getItem("username");
         if (username) {
             return username
         }
@@ -101,7 +104,7 @@
             username = 'customer-2'
         }
         if (!username) {
-            localStorage.setItem("username", username);
+            sessionStorage.setItem("username", username);
             document.title = 'user : ' + username;
         }
         return username;
@@ -130,7 +133,7 @@
         ]
     }
 
-    function accessTokenResolver() {
+    function accessTokenResolver(username) {
         const userAccessTokens = {
             "h": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiUFJPRFVDVFMiOlsiUkFTQV9IQ1AiXSwiT1dORVJfSUQiOjEsIlNJRCI6InpxcjR6MWQ4biJ9LCJ1c2VyX25hbWUiOiJoLnRheWViaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiNDA4MTMxOTEtNTU1Ny00Y2NjLWJkODUtZTk2YThjOTE1MDQ5IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.C_ugBfGkEnWsEZww8gkCSMph6YKka5BPIhpNIpXUIeArr-xB-077lkKoGSSaSKoXnLbIgRhBPzpp655XF0JH5VfxiKOHm3GxGGxqvmjutTun8vr9aUi-fNH8jqzgTZ7mpyHbrzrqh7aBuH19OB1tJl1mwqL55O-nK5riZ9jU4qOABAi7yfLPYfyGBNxxHk7UAtxeO2eRrGQeQhSEFhwnxmiIrJKG_6mTZp0ybkyVEw8snGNfgIv2_b0yPS9GPWYoRIYmlj5s6rznGrGxOkLhuGV8GnMzox3FFLwYsdvWurCK2iYLPwm4cDzRkaYqp_OdsmbPq-tG8UPgQUb01OkCLw",
             "s": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlBST0RVQ1RTIjpbIlJBU0FfSENQIl0sIlNJRCI6ImtyYXlta3pqeCJ9LCJ1c2VyX25hbWUiOiJzLmJpamFuaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiYWJjMzFmNWItNWIwOS00NGY5LTk0YjEtMzkxZmJmZjE5NTI3IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.KaZa8XlBtGegB6XWClc7tcqLlVcEZ1TQnmFabUzVtBZ8eVKFcPghpof9fk0JMP5jDZ1MtNk7_ijt5QT5V_lU8FgJpWYcnMW6_mO-6f_eoe4T0WFKgoVcO7fJzrk2udNGyzhwsgu5eJ9-w1OXlJ4u0XzgaZQzWe5KTN4_b0yKGSmm7gv3iaV7atmPfZNMgAVbI0Pk2qXo3gTuGMuQRRoFj4kcbi4zxUXyFJoDhuWqYcFlRkILpLtJ44z_bLAPwMUxIflKLfDoe9Vi79WHVBjFufgFzrlEbS8A_88CwefL5H49by5s8wGmHqM3rKpPK2UBI53DUM7Jiujml3SLZ5LQSA",
@@ -143,9 +146,8 @@
 
         return new Promise(resolve => {
             setTimeout(() => {
-                let username = getUserName();
                 resolve(userAccessTokens[username]);
-            }, 700)
+            }, 200)
         })
 
     }

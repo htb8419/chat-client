@@ -6,11 +6,12 @@ import {notify} from "../../../utils";
 
 function ScreenRecorderButton() {
     const handleClick = () => {
+        EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
         let presenceStatus = getSharedStateValue(SubjectTypes.PEER_PRESENCE_STATUS)
         if (presenceStatus && presenceStatus === 'BUSY') {
-           notify('agent is calling','warn')
+           //notify('agent is calling','warn')
         } else {
-            EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
+
         }
     }
     return <i onClick={ handleClick} className="col-auto fal fa-phone fa-mid" title="call"/>

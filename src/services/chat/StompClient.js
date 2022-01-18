@@ -41,7 +41,7 @@ async function createStompClient(sessionId, eventCallback) {
         })
     }
     return await new Promise(resolve => {
-        setTimeout(() => tryConnect(resolve), 2000)
+        setTimeout(() => tryConnect(resolve), 1000)
     })
 }
 

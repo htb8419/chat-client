@@ -79,7 +79,7 @@ and (max-device-width: 991px) {
 and (min-device-width: 992px)
 and (max-device-width: 1199px) {
     #chatWidget_chat-app-iframe {
-        width: 30vw;
+        width: 25vw;
         height: 70vh;
         left: 1rem;
         bottom: 1rem;
@@ -90,7 +90,7 @@ and (max-device-width: 1199px) {
 and (min-device-width: 1200px)
 and (max-device-width: 1399px) {
     #chatWidget_chat-app-iframe {
-        width: 25vw;
+        width: 22vw;
         height: 70vh;
         left: 1rem;
         bottom: 2rem;
@@ -100,9 +100,9 @@ and (max-device-width: 1399px) {
 @media all
 and (min-device-width: 1400px) {
     #chatWidget_chat-app-iframe {
-        width: 22vw;
+        width: 19vw;
         height: 66vh;
-        left: 1.2rem;
+        left: 1rem;
         bottom: 2rem;
     }
 }
