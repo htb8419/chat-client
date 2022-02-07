@@ -15,11 +15,11 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --header-container-height: 13%;
-    --conversation-container-height: 75%;
-    --footer-container-height: 12%;
-    --root-font-size: calc(0.6rem + 3vmin);
-    --text-font-size: 0.8rem;
+    --header-container-height: clamp(90px, 15vh, 7rem);
+    --footer-container-height: clamp(80px, 13vh, 5rem);
+    --root-font-size: calc(0.5rem + 2vmin);
+    --text-font-size: 0.9rem;
+    --agent-profile-image-size:clamp(60px,9vw,4rem);
 }
 
 @font-face {
@@ -82,11 +82,15 @@ i {
     background-color: #FFFFFF;
     overflow: hidden;
     padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
 }
 
 .chat-conversion {
+    flex-grow: 1;
     overflow-y: auto;
-    height: var(--conversation-container-height);
     background-image: url("../images/background.png");
 }
 
@@ -94,17 +98,19 @@ i {
 .chat-header {
     background: var(--chat-primary-color);
     height: var(--header-container-height);
-    padding: 1rem;
+    padding: 0.3rem;
 }
 
 .chat-header div.row:first-child {
-    min-height: 75%;
+    height: 80%;
 }
 
 .chat-header div.row:nth-child(2) {
-    min-height: 25%;
+    height: 20%;
 }
-
+.useragent-container{
+    min-height: var(--agent-profile-image-size)
+}
 .online-agent-name {
     color: white;
     opacity: 0.9;
@@ -124,15 +130,13 @@ i {
 
 .chat-header-toolbars {
     display: flex;
-    justify-content: flex-end;
-    align-items: flex-start;
-
+    justify-content: space-around;
+    align-items: baseline;
 }
 
 .chat-header-toolbars > i {
     opacity: 0.8;
     color: white;
-    padding: 0.2rem;
 }
 
 .chat-header-toolbars > i:hover {
@@ -141,8 +145,8 @@ i {
 }
 
 .agent-profile-image {
-    width: 3rem;
-    height: 3rem;
+    width: var(--agent-profile-image-size);
+    height: var(--agent-profile-image-size);
     border-radius: 50%;
     border: 0.1rem solid #15AABF;
     position: relative;
@@ -166,13 +170,13 @@ i {
 /*footer--start*/
 .chat-box-footer {
     border-top: 0.1rem solid #eeeeee;
-    height: var(--footer-container-height);
+    min-height: var(--footer-container-height);
 }
 
 .footer__toolbar {
     display: flex;
     flex-flow: wrap;
-    justify-content: space-evenly;
+    justify-content: space-around;
     align-content: flex-start;
 }
 

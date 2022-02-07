@@ -14,6 +14,7 @@ import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
 import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
+import browserNotify from '../../utils/BrowserNotify'
 
 const notifyServiceIsNotReady = () => {
     notify('سرویس قادر به پاسخگویی نیست')
@@ -222,6 +223,7 @@ class ChatService {
         messageState.next([...messageList])
     }
     onMessageReceived = (message) => {
+        browserNotify(message.payload)
         this.addMessage(message)
         this.sendDelivery(message)
     }

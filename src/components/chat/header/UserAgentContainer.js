@@ -5,7 +5,7 @@ import SubjectTypes from "../../../model/SubjectTypes";
 
 function UserAgentContainer() {
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
-    return <div className="col-10">
+    return <div className="col-10 useragent-container">
             {
                 currentAgent ? <CurrentAgentInfo agent={currentAgent}/> : <OnlineAgentList/>
             }

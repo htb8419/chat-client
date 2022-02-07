@@ -6,8 +6,8 @@ import SendFileButton from './SendFileButton'
 import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
 import {EmojiContainer} from "../../index";
-import CallButon from "./CallButon";
-import {EventTypes} from "../../../model";
+import CallButton from "./CallButton";
+
 
 function ChatFooterContainer() {
     let [visibleFileIcon, setVisibleFileIcon] = useState(true)
@@ -42,7 +42,7 @@ function ChatFooterContainer() {
                                      value={message} setValue={setMessage}/>
                 </div>
                 <div className="col-4 px-0 footer__toolbar">
-                    <CallButon/>
+                    <CallButton/>
                     <ScreenRecorderButton/>
                     <SendScreenshotButton/>
                     <SendEmojiButton onClick={onClickEmojiButton}/>

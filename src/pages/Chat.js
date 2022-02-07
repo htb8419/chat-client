@@ -10,7 +10,6 @@ function Chat() {
 
     useEffect(() => {
         window.chatService =  new ChatService()
-        window.chatService.onChangePeerPresenceStatus({presenceStatus:'BUSY'})
         EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)
             window.chatService.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})

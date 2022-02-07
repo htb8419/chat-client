@@ -1,4 +1,4 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl}) {
+function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
         <span class="fal fa-comment-alt-dots fa-mid"
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
@@ -21,14 +21,11 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
             if (userDetail) {
                 resolve(userDetail)
             } else {
-                accessTokenResolver()
-                    .then(accessToken => {
-                        let customerPageUrl = window.location.href.substring(0, 255);
-                        let _userInfo = (typeof extraUserInfo === 'function') ?
-                            extraUserInfo() : extraUserInfo
-                        //_userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
-                        resolve({accessToken, extraUserInfo:_userInfo})
-                    })
+                let customerPageUrl = window.location.href.substring(0, 255);
+                let _userInfo = (typeof extraUserInfo === 'function') ?
+                    extraUserInfo() : extraUserInfo
+                //_userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
+                resolve({accessToken, extraUserInfo: _userInfo})
             }
         }).then(userDetail => {
             chatClientPostMessage('CONNECT', {userDetail})

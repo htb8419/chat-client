@@ -65,19 +65,23 @@
 <script type="application/javascript">
 
     window.onload =async () => {
-        let chatClientUrl='http://127.0.0.1:3000'
-        //let chatClientUrl='https://core-dev.demisco.com:9094/client'
+        //let chatClientUrl='http://127.0.0.1:3000'
+        let chatClientUrl='http://192.168.103.34:3000'
+        //let chatClientUrl='https://hdtest.demisco.com/client'
         let bootstrapLink = document.createElement('link')
         bootstrapLink.href = `${chatClientUrl}/static/css/bootstrap/bootstrap-v5.1.1.min.css`
         bootstrapLink.rel = "stylesheet"
         bootstrapLink.type = "text/css"
         document.head.appendChild(bootstrapLink)
         let currentUsername = getUserName();
+        let extraUserInfo= getExtraUserInfo()
         if(currentUsername) {
-            initializeChatWidget({
-                accessTokenResolver:accessTokenResolver.bind(null,currentUsername),
-                extraUserInfo: getExtraUserInfo,
-                chatClientUrl
+            accessTokenResolver(currentUsername).then(accessToken=>{
+                initializeChatWidget({
+                    accessToken,
+                    extraUserInfo,
+                    chatClientUrl
+                })
             })
             const sleep = m => new Promise(r => setTimeout(r, m))
             await sleep(500)
@@ -102,8 +106,10 @@
             username = 'customer-1'
         } else if (username === "c2") {
             username = 'customer-2'
+        }else {
+            username = 'h'
         }
-        if (!username) {
+        if (username) {
             sessionStorage.setItem("username", username);
             document.title = 'user : ' + username;
         }
@@ -133,7 +139,7 @@
         ]
     }
 
-    function accessTokenResolver(username) {
+    async function accessTokenResolver(username) {
         const userAccessTokens = {
             "h": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiUFJPRFVDVFMiOlsiUkFTQV9IQ1AiXSwiT1dORVJfSUQiOjEsIlNJRCI6InpxcjR6MWQ4biJ9LCJ1c2VyX25hbWUiOiJoLnRheWViaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiNDA4MTMxOTEtNTU1Ny00Y2NjLWJkODUtZTk2YThjOTE1MDQ5IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.C_ugBfGkEnWsEZww8gkCSMph6YKka5BPIhpNIpXUIeArr-xB-077lkKoGSSaSKoXnLbIgRhBPzpp655XF0JH5VfxiKOHm3GxGGxqvmjutTun8vr9aUi-fNH8jqzgTZ7mpyHbrzrqh7aBuH19OB1tJl1mwqL55O-nK5riZ9jU4qOABAi7yfLPYfyGBNxxHk7UAtxeO2eRrGQeQhSEFhwnxmiIrJKG_6mTZp0ybkyVEw8snGNfgIv2_b0yPS9GPWYoRIYmlj5s6rznGrGxOkLhuGV8GnMzox3FFLwYsdvWurCK2iYLPwm4cDzRkaYqp_OdsmbPq-tG8UPgQUb01OkCLw",
             "s": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlBST0RVQ1RTIjpbIlJBU0FfSENQIl0sIlNJRCI6ImtyYXlta3pqeCJ9LCJ1c2VyX25hbWUiOiJzLmJpamFuaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiYWJjMzFmNWItNWIwOS00NGY5LTk0YjEtMzkxZmJmZjE5NTI3IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.KaZa8XlBtGegB6XWClc7tcqLlVcEZ1TQnmFabUzVtBZ8eVKFcPghpof9fk0JMP5jDZ1MtNk7_ijt5QT5V_lU8FgJpWYcnMW6_mO-6f_eoe4T0WFKgoVcO7fJzrk2udNGyzhwsgu5eJ9-w1OXlJ4u0XzgaZQzWe5KTN4_b0yKGSmm7gv3iaV7atmPfZNMgAVbI0Pk2qXo3gTuGMuQRRoFj4kcbi4zxUXyFJoDhuWqYcFlRkILpLtJ44z_bLAPwMUxIflKLfDoe9Vi79WHVBjFufgFzrlEbS8A_88CwefL5H49by5s8wGmHqM3rKpPK2UBI53DUM7Jiujml3SLZ5LQSA",
@@ -143,7 +149,6 @@
             "dms-agent-2": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoibnJqbDQ5ZW9kIiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2LfbjNio24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6M30sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0yIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiJjYWZiOTE3Mi0zNTA4LTQxOWQtODk4NS02OTZhMjU1ZTBlMzUiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.gboks7Z3LDDVusSio7KHp6VRFadZMJrJ8qVSvb9eqCyVdGsPOgWPOXCYHZ5QIdLtmB3KLy_OPntJZOxBjyJYOHBSQ3v9bGEC75L3lMaQG104igfe8wJbi_b5_rRpNMBan8T5OHu_oTop8i6SDOy9SMrE8Wiz08tEiNvaplOxCesCQ2AisOVDdt_lCtMbauw-VCcVirGWVU5kz_BAbE0YKfVCbyWt0J5x88VxWyt19djKrPoV0v36Urn76AvJDaP-lxRRKpjfsOPvzj2Ao4bV0Ihyr1M-bE2-GtMPtVMPQxAXZgHGliUwDD-zvUCtWa5f5hy7l5P_UbfpjFJu6hqUIw",
             "dms-agent-3": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoib3B3ajNub2d4IiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2KLZgtin2KzYp9mG24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6NH0sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0zIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiI0ODYzYmEyZi04MWExLTQ4NDQtODFlOC04MDMxMDEzMzhmYjEiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.cqhvyYnG5xbycLWeEiwumZJuZqivc-Tg3gKy-2Ir5qy1oWA3RzFoepb2XWjlGFa8I_jHZO5T9cGgAfZlKJRZgbwXVwLZuv5enz8uXb1f2Dz6Dc_VyXUu1byuMdiFjvb-QiGqsfmayOUPmJy4Rp9VbIyt6Gy1PjM19oTnZJkhYaitNKxRFKwqtPXKh7MsOhexxhw5SqAiKk0DJtQgEbBeWkiT0Dtlz1yWt3gaG-RRfkMXxbNJ4j4vPj2UfYnVe8HLP_Jn9AHT2z0UHi0-J1CMRe0w3VDCEPMjjpGtHeSQfCNYuG1H4O7LCG9RFEhPKxvNljqxC4mRTExgkPhapCLUKw"
         };
-
         return new Promise(resolve => {
             setTimeout(() => {
                 resolve(userAccessTokens[username]);

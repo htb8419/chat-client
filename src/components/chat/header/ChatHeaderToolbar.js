@@ -13,12 +13,12 @@ function ChatHeaderToolbar() {
                     </span>
 
         <i className="fal fa-question-circle fa-sm"
-           onClick={() => helpEl && helpEl.current.click()}
-        />
+           onClick={() => helpEl && helpEl.current.click()}>
+            <a hidden href="https://hd.demisco.com/tutorials/client/index.html" ref={helpEl} target="_blank">help</a>
+        </i>
         <i onClick={() => history.push("/logout")}
-           className="fal fa-times fa-sm"
+           className="fal fa-times fa-mid"
            title="close"/>
-        <a hidden href="https://hd.demisco.com/tutorials/client/index.html" ref={helpEl} target="_blank">help</a>
     </div>
 }
 
