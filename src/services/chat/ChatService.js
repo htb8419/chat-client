@@ -223,7 +223,7 @@ class ChatService {
         messageState.next([...messageList])
     }
     onMessageReceived = (message) => {
-        browserNotify(message.payload)
+        //browserNotify(message.payload)
         this.addMessage(message)
         this.sendDelivery(message)
     }

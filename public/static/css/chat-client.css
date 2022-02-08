@@ -15,11 +15,11 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --header-container-height: clamp(90px, 15vh, 7rem);
-    --footer-container-height: clamp(80px, 13vh, 5rem);
-    --root-font-size: calc(0.5rem + 2vmin);
-    --text-font-size: 0.9rem;
-    --agent-profile-image-size:clamp(60px,9vw,4rem);
+    --header-container-height: clamp(15vh, 90px, 7rem);
+    --footer-container-height: clamp(13vh, 80px, 5rem);
+    --root-font-size: clamp(0.6rem + 1.2vmax, 16px, 1rem);
+    --text-font-size: calc(var(--root-font-size) * 0.8);
+    --agent-profile-image-size: clamp(8vh, 48px, 3.3rem);
 }
 
 @font-face {
@@ -108,9 +108,11 @@ i {
 .chat-header div.row:nth-child(2) {
     height: 20%;
 }
-.useragent-container{
+
+.useragent-container {
     min-height: var(--agent-profile-image-size)
 }
+
 .online-agent-name {
     color: white;
     opacity: 0.9;
@@ -161,7 +163,7 @@ i {
     align-items: center;
     color: #eeeeee;
     opacity: 0.9;
-    font-size: 0.7rem;
+    font-size: calc( var(--root-font-size) * 0.7);
 }
 
 /*header--end*/

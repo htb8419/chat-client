@@ -27,3 +27,10 @@ ReactDOM.render(
     </React.StrictMode>,
     document.getElementById('root')
 )
+window.onresize=()=>{
+    let innerHeight=window.innerHeight
+    let innerWidth = window.innerWidth;
+    console.debug(innerWidth+' * '+innerHeight)
+    //let textarea=document.getElementById("#input-message")
+    //textarea.value=innerWidth+' * '+innerHeight
+}

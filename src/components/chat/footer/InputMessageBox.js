@@ -51,7 +51,8 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         }
     }, [emojiSymbol, setValue]);
 
-    return <textarea autoFocus={true}
+    return <textarea id="input-message"
+                     autoFocus={true}
                      className="chat-input-message" name="chat_message"
                      placeholder="برای شروع گفتگو پیامی ارسال کنید"
                      ref={textareaRef}
