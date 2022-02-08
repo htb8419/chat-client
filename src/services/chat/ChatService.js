@@ -161,9 +161,9 @@ class ChatService {
         const sendWebRtcResponse = (hasError) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
         }
-        if (!payload.accepted) {
+       /* if (!payload.accepted) {
             return 0
-        }
+        }*/
         return initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
             if (rtcConnection && rtcConnection.getLocalStreams()) {
@@ -192,11 +192,9 @@ class ChatService {
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
+            this.answerToCall()
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_RESPONSE) {
-            if (detail.payload.accepted) {
-                sendWebRtcOffer()
-            }
-            //this.answerToCall()
+            this.onWebRtcConnectionResponse(detail)
         } else if (eventType.startsWith("WEBRTC_")) {
             dispatchWebRtcEvent(eventType, detail)
         }
@@ -253,10 +251,10 @@ class ChatService {
         this.disconnect()
     }
     onChangePeerPresenceStatus = ({presenceStatus}) => {
-      console.log('change agent presenceStatus ',presenceStatus)
-      let sharedState=getSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{presenceStatus},true)
-        if(sharedState.value!==presenceStatus){
-          sharedState.next(presenceStatus)
+        console.log('change agent presenceStatus ', presenceStatus)
+        let sharedState = getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, {presenceStatus}, true)
+        if (sharedState.value !== presenceStatus) {
+            sharedState.next(presenceStatus)
         }
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
@@ -269,6 +267,15 @@ class ChatService {
                 tryCount
             })
     }
+    onWebRtcConnectionResponse = (message) => {
+        console.log('message.payload.accepted >> ',message.payload.accepted)
+        if (false) {
+            sendWebRtcOffer()
+        } else {
+            EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {desc: 'unknown'})
+        }
+    }
+
 }
 
 export default ChatService

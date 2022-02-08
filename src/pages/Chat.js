@@ -4,6 +4,7 @@ import {ChatService} from "../services";
 import {EventTypes} from "../model";
 import EventDispatcher from "../utils/EventDispatcher";
 import VoiceCall from "../components/chat/VoiceCall";
+import {notify} from "../utils";
 
 function Chat() {
     let [visibleVoiceCall, setVisibleVoiceCall] = useState(false)
@@ -13,6 +14,10 @@ function Chat() {
         EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)
             window.chatService.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+        })
+        EventDispatcher.registerEventListener(EventTypes.REJECT_VOICE_CALL, (detail) => {
+            setVisibleVoiceCall(false)
+            notify('agent reject call','warn')
         })
         return () => {
             if (window.chatService) {

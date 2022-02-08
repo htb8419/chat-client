@@ -5,7 +5,7 @@ import {getSharedStateValue} from "../../../states/sharedState";
 import {notify} from "../../../utils";
 
 function ScreenRecorderButton() {
-    const callEnabled = false
+    const callEnabled = true
     const handleClick = () => {
         let presenceStatus = getSharedStateValue(SubjectTypes.PEER_PRESENCE_STATUS)
         if (presenceStatus && presenceStatus === 'BUSY') {
