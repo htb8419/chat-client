@@ -17,7 +17,6 @@ function Chat() {
         })
         EventDispatcher.registerEventListener(EventTypes.REJECT_VOICE_CALL, (detail) => {
             setVisibleVoiceCall(false)
-            notify('agent reject call','warn')
         })
         return () => {
             if (window.chatService) {

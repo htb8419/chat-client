@@ -1,4 +1,7 @@
 import {EventTypes} from "../../model"
+import translateErrors from "../../utils/translateErrors"
+import notify from "../../utils/notify";
+import EventDispatcher from "../../utils/EventDispatcher";
 
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
@@ -53,8 +56,16 @@ const createAudioElement = () => {
     return audioElement
 }
 const handleRtcErrors = error => {
-    console.error('RtcErrors >> ', error)
+    if (error.name) {
+        let errorMessage = translateErrors(error.name)
+        if (!errorMessage) {
+            errorMessage = error.name + ": " + error.message
+        }
+        notify(errorMessage,'error');
+    }
+    //throw error
 }
+
 const initRtcPeerConnection = () => {
     closeRtcPeerConnection()
     console.log('create new RtcPeerConnection')
@@ -77,8 +88,8 @@ const initRtcPeerConnection = () => {
         }
         rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream)
 
-        rtcConnection.onconnectionstatechange = (event) =>{
-            switch(rtcConnection.connectionState) {
+        rtcConnection.onconnectionstatechange = (event) => {
+            switch (rtcConnection.connectionState) {
                 case "connected":
                     console.log('connected')
                     break;
@@ -97,18 +108,22 @@ const initRtcPeerConnection = () => {
     return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
         setUserMedia(stream)
         return rtcConnection
-    }).catch(handleRtcErrors)
+    })
 }
 
 function sendWebRtcOffer() {
     initRtcPeerConnection().then(rtcConnection => {
-        console.log('sendWebRtcOffer')
+        console.log('sendWebRtcOffer >> ', rtcConnection)
+
         rtcConnection.createOffer({iceRestart: true}).then(offer => {
             sendEvent(EventTypes.WEBRTC_OFFER, offer)
             rtcConnection.setLocalDescription(offer)
         }).catch(error => {
             alert("An error has occurred." + error)
         })
+    }).catch(error => {
+        handleRtcErrors(error)
+        EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL,{})
     })
 }
 

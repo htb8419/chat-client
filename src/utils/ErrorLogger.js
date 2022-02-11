@@ -16,7 +16,7 @@ function log(event) {
     try {
         let chatServiceUrl = ApplicationConfig.serverUrl
         let username = UserDetailsHolder.getUsername()
-        let {customerPageUrl} = getCustomerPageUrl()
+        let customerPageUrl = getCustomerPageUrl()
         let {filename, lineno, colno, message, error} = event;
         let stack = "";
         if (error) {

@@ -158,25 +158,21 @@ class ChatService {
         return closeRtcPeerConnection()
     }
     answerToCall = (payload) => {
-        const sendWebRtcResponse = (hasError) => {
-            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {hasError})
+        const sendWebRtcResponse = (accepted) => {
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
        /* if (!payload.accepted) {
             return 0
         }*/
         return initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
-            if (rtcConnection && rtcConnection.getLocalStreams()) {
-                sendWebRtcResponse(false)
-            } else {
-                sendWebRtcResponse(true)
-            }
+            sendWebRtcResponse(rtcConnection && rtcConnection.getLocalStreams())
         }).catch((err) => {
             sendWebRtcResponse(true)
         })
     }
     dispatchEvent = (eventType, detail) => {
-        console.log('dispatchEvent >> ', eventType, detail.payload)
+        console.log('dispatchEvent >> ', eventType, detail)
         if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
@@ -267,9 +263,9 @@ class ChatService {
                 tryCount
             })
     }
-    onWebRtcConnectionResponse = (message) => {
-        console.log('message.payload.accepted >> ',message.payload.accepted)
-        if (false) {
+    onWebRtcConnectionResponse = ({payload}) => {
+        console.log('message.payload.accepted >> ',payload)
+        if (payload.accepted) {
             sendWebRtcOffer()
         } else {
             EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {desc: 'unknown'})
