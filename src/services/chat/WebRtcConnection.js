@@ -1,5 +1,5 @@
 import {EventTypes} from "../../model"
-import translateErrors from "../../utils/translateErrors"
+import translateErrors,{ERROR_MESSAGES} from "../../utils/translateErrors"
 import notify from "../../utils/notify";
 import EventDispatcher from "../../utils/EventDispatcher";
 
@@ -56,13 +56,17 @@ const createAudioElement = () => {
     return audioElement
 }
 const handleRtcErrors = error => {
+    let errorMessage;
     if (error.name) {
-        let errorMessage = translateErrors(error.name)
+        errorMessage = translateErrors(error.name);
         if (!errorMessage) {
             errorMessage = error.name + ": " + error.message
         }
-        notify(errorMessage,'error');
+    }else {
+        translateErrors(ERROR_MESSAGES.unknownError)
     }
+
+    notify(errorMessage,'error');
     //throw error
 }
 
@@ -108,7 +112,7 @@ const initRtcPeerConnection = () => {
     return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
         setUserMedia(stream)
         return rtcConnection
-    })
+    }).catch(handleRtcErrors)
 }
 
 function sendWebRtcOffer() {
@@ -122,7 +126,7 @@ function sendWebRtcOffer() {
             alert("An error has occurred." + error)
         })
     }).catch(error => {
-        handleRtcErrors(error)
+        //handleRtcErrors(error)
         EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL,{})
     })
 }
