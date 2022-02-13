@@ -3,7 +3,10 @@
 <head dir="ltr">
     <title>chat client demo</title>
     <meta charset="UTF-8">
-    <script defer="defer" src="chat-widget.js?140008251100" type="application/javascript"></script>
+    <link href="https://hdtest.demisco.com/client/static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet" type="text/css">
+
+    <script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140011241250"
+            type="application/javascript"></script>
     <style>
         body {
             background-color: #15AABe !important;
@@ -64,24 +67,13 @@
 
 <script type="application/javascript">
 
-    window.onload =async () => {
-        let chatClientUrl='http://127.0.0.1:3000'
-        //let chatClientUrl='http://192.168.103.34:3000'
-        //let chatClientUrl='https://hdtest.demisco.com/client'
-        let bootstrapLink = document.createElement('link')
-        bootstrapLink.href = `${chatClientUrl}/static/css/bootstrap/bootstrap-v5.1.1.min.css`
-        bootstrapLink.rel = "stylesheet"
-        bootstrapLink.type = "text/css"
-        document.head.appendChild(bootstrapLink)
+    window.onload = async () => {
         let currentUsername = getUserName();
-        let extraUserInfo= getExtraUserInfo()
-        if(currentUsername) {
-            accessTokenResolver(currentUsername).then(accessToken=>{
-                initializeChatWidget({
-                    accessToken,
-                    extraUserInfo,
-                    chatClientUrl
-                })
+        let extraUserInfo = getExtraUserInfo()
+        if (currentUsername) {
+            initializeChatWidget({
+                accessTokenResolver: accessTokenResolver.bind(null, currentUsername),
+                extraUserInfo
             })
             const sleep = m => new Promise(r => setTimeout(r, m))
             await sleep(500)
@@ -91,7 +83,7 @@
 
     /*-------------Third-Party App---------*/
     function getUserName() {
-        let username =sessionStorage.getItem("username");
+        let username = sessionStorage.getItem("username");
         if (username) {
             return username
         }
@@ -106,7 +98,7 @@
             username = 'customer-1'
         } else if (username === "c2") {
             username = 'customer-2'
-        }else {
+        } else {
             username = 'h'
         }
         if (username) {

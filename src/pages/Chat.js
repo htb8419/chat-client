@@ -15,6 +15,9 @@ function Chat() {
             setVisibleVoiceCall(true)
             window.chatService.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
         })
+        EventDispatcher.registerEventListener(EventTypes.END_VOICE_CALL, (detail) => {
+            setVisibleVoiceCall(false)
+        })
         EventDispatcher.registerEventListener(EventTypes.REJECT_VOICE_CALL, (detail) => {
             setVisibleVoiceCall(false)
         })

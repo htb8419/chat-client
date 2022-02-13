@@ -21,13 +21,16 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
 const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
 let rtcConnection = null, rtcRtpSender = null
 
-const closeRtcPeerConnection = () => {
+const closeRtcPeerConnection = (force=false) => {
     console.log('closeRtcPeerConnection  >> ', new Date())
     if (rtcConnection) {
         removeAudioElement()
         rtcConnection.removeTrack(rtcRtpSender)
         rtcConnection.close()
         rtcConnection = null;
+    }
+    if(!force){
+        EventDispatcher.dispatchEvent(EventTypes.END_VOICE_CALL,{})
     }
 }
 
@@ -71,7 +74,7 @@ const handleRtcErrors = error => {
 }
 
 const initRtcPeerConnection = () => {
-    closeRtcPeerConnection()
+    closeRtcPeerConnection(true)
     console.log('create new RtcPeerConnection')
     const setUserMedia = (stream) => {
         rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)

@@ -1,11 +1,34 @@
-function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
+function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl}) {
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
         <span class="fal fa-comment-alt-dots fa-mid"
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
-
+    const CHAT_CLIENT_SERVER_INFO = [
+        {name:'local',origin: 'http://127.0.0.1:3000', url: '/'},
+        {name:'test',origin: 'https://hdtest.demisco.com', url: '/client'},
+        {name:'prod',origin: 'https://hd.demisco.com', url: '/client'},
+    ]
+    const getChatClientServerInfo = () => {
+        let scripts = document.querySelectorAll("script[defer='defer']")
+        let clientUrl = null
+        scripts.forEach(s => {
+            if (s.src.indexOf('chat-widget.js') > -1) {
+                clientUrl = s.src
+            }
+        })
+        let serverInfo = CHAT_CLIENT_SERVER_INFO.find(s => clientUrl.startsWith(s.origin))
+        if (!serverInfo) {
+            serverInfo = CHAT_CLIENT_SERVER_INFO[0]
+        }
+        return serverInfo
+    }
+    const serverInfo=getChatClientServerInfo()
     let userDetail;
     let iframeElement;
+
+    if (!chatClientUrl) {
+        chatClientUrl = serverInfo.origin+serverInfo.url
+    }
 
     const createIframeElement = () => {
         let iframe = document.createElement('iframe')
@@ -13,7 +36,7 @@ function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
         iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = 'lazy'
         iframe.allow = "microphone 'src';display-capture 'src'"
-        iframe.src = `${chatClientUrl}/`
+        iframe.src = `${chatClientUrl}`
         return iframe;
     }
     const loadChatClient = () => {
@@ -24,19 +47,21 @@ function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
                 let customerPageUrl = window.location.href.substring(0, 255);
                 let _userInfo = (typeof extraUserInfo === 'function') ?
                     extraUserInfo() : extraUserInfo
-                //_userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
-                resolve({accessToken, extraUserInfo: _userInfo})
+                _userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
+                accessTokenResolver().then(accessToken => {
+                    resolve({accessToken, extraUserInfo: _userInfo})
+                })
             }
         }).then(userDetail => {
+            console.log('userDetails >> ', userDetail)
             chatClientPostMessage('CONNECT', {userDetail})
-            changeChatClientVisibility(true)
         });
     }
 
     const onMessage = (event) => {
         let {data, origin} = event;
         console.log('onMessage from origin [', origin, '] event.data >> ', data.eventType)
-        if (origin !== chatClientUrl) {
+        if (origin !== serverInfo.origin || !(data && data.eventType)) {
             return null
         }
         switch (data.eventType) {
@@ -62,7 +87,7 @@ function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
             {
                 eventType,
                 ...payload
-            }, chatClientUrl)
+            }, serverInfo.origin)
     }
 
     const changeChatClientVisibility = (state) => iframeElement.style.display = state ? "block" : "none"
@@ -83,4 +108,12 @@ function initializeChatWidget({accessToken, extraUserInfo, chatClientUrl}) {
         }
     }
     document.head.appendChild(chatWidgetCss)
+
+    window.onresize = () => {
+        let innerHeight = window.innerHeight
+        let innerWidth = window.innerWidth;
+        console.debug('window size >> ', (innerWidth + ' * ' + innerHeight))
+        //let textarea=document.getElementById("#input-message")
+        //textarea.value=innerWidth+' * '+innerHeight
+    }
 }

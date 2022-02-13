@@ -1,11 +1,13 @@
 import React from 'react'
 import DefaultLayout from "../components/layout/DefaultLayout";
+import postMessageToParent from '../utils/postMessageToParent'
+import {WindowEvents} from '../model'
 
 const ChatClientUI = React.lazy(() => import("../pages/Chat"))
 const Signup = React.lazy(() => import("../pages/Signup"))
 const Home = React.lazy(() => import("../pages/Home"))
 const Logout = () => {
-    window.parent.postMessage({eventType: 'chatWidget_closeWindow'}, '*')
+    postMessageToParent(WindowEvents.CLOSE_WINDOW)
     return null
 }
 

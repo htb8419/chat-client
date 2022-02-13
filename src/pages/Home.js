@@ -2,6 +2,8 @@ import UserDetailsHolder from "../utils/UserDetailsHolder";
 import {useHistory} from "react-router-dom";
 import {useEffect} from "react";
 import XhrRequest from "../utils/XhrRequest";
+import postMessageToParent from "../utils/postMessageToParent";
+import {WindowEvents} from "../model";
 
 function Home() {
     let history = useHistory();
@@ -22,11 +24,15 @@ function handleWindowMessages(history, event) {
             let headers = {
                 "Authorization": `bearer ${userDetail.accessToken}`
             }
-            XhrRequest.GET("/me", headers, false).then(() => {
-                let {accessToken, extraUserInfo} = userDetail
-                let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
-                UserDetailsHolder.setUserDetails(userDetails)
-                history.push("/chat")
+            XhrRequest.GET("/me", headers, false).then(response => {
+                console.log('me ?? ',response)
+                if(response) {
+                    postMessageToParent(WindowEvents.SHOW_WINDOW)
+                    let {accessToken, extraUserInfo} = userDetail
+                    let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
+                    UserDetailsHolder.setUserDetails(userDetails)
+                    history.push("/chat")
+                }
             })
         } else {
             history.push("/signup")

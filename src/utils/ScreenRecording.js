@@ -1,11 +1,15 @@
+import {WindowEvents} from "../model"
+import postMessageToParent from "./postMessageToParent"
+
 const SCREEN_RECORDING_MAX_TIME = 60_000
 const SCREEN_RECORDED_SUBTYPE = "webm"
 const SCREEN_RECORDED_MIME_TYPE = "video/" + SCREEN_RECORDED_SUBTYPE
-const MEDIA_TYPES=[
+const MEDIA_TYPES = [
     `video/webm\;codecs=vp8`,
     `video/webm\;codecs=vp9, opus`,
     `video/webm\;codecs=h264, opus`,
 ];
+
 function getMimeTypeSupport() {
 
     let mimeType = null;
@@ -56,8 +60,7 @@ async function startScreenRecording(onBeforeStart) {
                 recordedChunks.push(e.data);
             }
         };
-        window.parent.postMessage({eventType: 'chatWidget_hideChatClient'}, '*');
-
+        postMessageToParent(WindowEvents.HIDE_WINDOW)
         mediaRecorder.start();
         recordingTimeout = setTimeout(() => {
             if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -80,9 +83,9 @@ async function startScreenRecording(onBeforeStart) {
                 recordedChunks = []
                 resolve(file);
             };
-        }).then(file=>{
+        }).then(file => {
             window.chatService.uploadFile(file)
-            window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
+            postMessageToParent(WindowEvents.SHOW_WINDOW)
         })
     } catch (ex) {
         if (mediaRecorder && mediaRecorder.state === 'recording') {

@@ -1,12 +1,13 @@
-import takeScreenshot from "../../../utils/ScreenShot";
+import {screenShot,postMessageToParent} from "../../../utils"
+import {WindowEvents} from "../../../model"
 
 function SendScreenshotButton() {
     const clickHandler=()=>{
-        takeScreenshot(() => {
-            window.parent.postMessage({eventType: 'chatWidget_hideChatClient'}, '*');
+        screenShot(() => {
+            postMessageToParent(WindowEvents.HIDE_WINDOW)
         }).then((file) => {
             window.chatService.uploadFile(file)
-            window.parent.postMessage({eventType: 'chatWidget_showChatClient'}, '*');
+            postMessageToParent(WindowEvents.SHOW_WINDOW)
         })
     }
     return <i onClick={clickHandler} className="col-auto fal fa-camera fa-mid" title="take screenshot"/>

@@ -68,7 +68,7 @@ and (max-device-width: 767px) {
 and (min-device-width: 768px)
 and (max-device-width: 991px) {
     #chatWidget_chat-app-iframe {
-        width: clamp(330px,35vw,20rem);
+        width: clamp(300px,35vw,20rem);
         height: clamp(550px,90vh,33rem);
         left: 1rem;
         bottom: 1rem;
@@ -77,8 +77,8 @@ and (max-device-width: 991px) {
 @media all
 and (min-device-width: 992px) {
     #chatWidget_chat-app-iframe {
-        width: clamp(360px,20vw,22rem);
-        height: clamp(620px,66vh,36rem);
+        width: clamp(330px,20vw,22rem);
+        height: clamp(600px,62vh,37rem);
     }
 }
 
