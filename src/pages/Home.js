@@ -4,6 +4,7 @@ import {useEffect} from "react";
 import XhrRequest from "../utils/XhrRequest";
 import postMessageToParent from "../utils/postMessageToParent";
 import {WindowEvents} from "../model";
+import {ERROR_MESSAGES} from "../utils/translateErrors";
 
 function Home() {
     let history = useHistory();
@@ -33,6 +34,8 @@ function handleWindowMessages(history, event) {
                     UserDetailsHolder.setUserDetails(userDetails)
                     history.push("/chat")
                 }
+            }).catch(err=>{
+                postMessageToParent(WindowEvents.ERROR,{message:ERROR_MESSAGES.outOfServiceError})
             })
         } else {
             history.push("/signup")

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <link href="https://hdtest.demisco.com/client/static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet" type="text/css">
 
-    <script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140011241250"
+    <script defer="defer" src="http://127.0.0.1:3000/widget/chat-widget.js?140011241250"
             type="application/javascript"></script>
     <style>
         body {
@@ -109,7 +109,7 @@
     }
 
     function getExtraUserInfo() {
-        return [
+        return Promise.resolve([
             {
                 key: 'MainInsured-NationalCode', value: 12245686
             },
@@ -128,7 +128,7 @@
             {
                 key: 'path', value: document.location.href
             }
-        ]
+        ])
     }
 
     async function accessTokenResolver(username) {

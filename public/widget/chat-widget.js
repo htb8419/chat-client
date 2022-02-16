@@ -4,9 +4,9 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
     const CHAT_CLIENT_SERVER_INFO = [
-        {name:'local',origin: 'http://127.0.0.1:3000', url: '/'},
-        {name:'test',origin: 'https://hdtest.demisco.com', url: '/client'},
-        {name:'prod',origin: 'https://hd.demisco.com', url: '/client'},
+        {name: 'local', origin: 'http://127.0.0.1:3000', url: '/'},
+        {name: 'test', origin: 'https://hdtest.demisco.com', url: '/client'},
+        {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
     ]
     const getChatClientServerInfo = () => {
         let scripts = document.querySelectorAll("script[defer='defer']")
@@ -22,12 +22,12 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         }
         return serverInfo
     }
-    const serverInfo=getChatClientServerInfo()
+    const serverInfo = getChatClientServerInfo()
     let userDetail;
     let iframeElement;
 
     if (!chatClientUrl) {
-        chatClientUrl = serverInfo.origin+serverInfo.url
+        chatClientUrl = serverInfo.origin + serverInfo.url
     }
 
     const createIframeElement = () => {
@@ -44,12 +44,10 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
             if (userDetail) {
                 resolve(userDetail)
             } else {
-                let customerPageUrl = window.location.href.substring(0, 255);
-                let _userInfo = (typeof extraUserInfo === 'function') ?
-                    extraUserInfo() : extraUserInfo
-                _userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
                 accessTokenResolver().then(accessToken => {
-                    resolve({accessToken, extraUserInfo: _userInfo})
+                    getUserInfo(extraUserInfo)
+                        .then(extraUserInfo => resolve({accessToken, extraUserInfo}))
+
                 })
             }
         }).then(userDetail => {
@@ -106,6 +104,14 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
             }
             window.addEventListener('message', onMessage, false)
         }
+    }
+    const getUserInfo = (extraUserInfo) => {
+        let promise = extraUserInfo.hasOwnProperty('then')? extraUserInfo : Promise.resolve(extraUserInfo)
+        return promise.then(userInfo => {
+            let customerPageUrl = window.location.href.substring(0, 255);
+            userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
+            return userInfo
+        })
     }
     document.head.appendChild(chatWidgetCss)
 
