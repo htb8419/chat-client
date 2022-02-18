@@ -3,6 +3,7 @@ import EventDispatcher from "./EventDispatcher";
 import MimeTypes from "../model/MimeTypes";
 import ApplicationConfig from "./ApplicationConfig";
 import notify from "./notify";
+import UserDetailsHolder from "./UserDetailsHolder";
 
 class XhrRequest {
     static GET(path, headers, dispatchError) {
@@ -16,12 +17,13 @@ class XhrRequest {
 
 function sendRequest(path, method, data, headers = {}, dispatchError = true) {
     let url = path.startsWith("/") ?  `${ApplicationConfig.serverUrl}${path}` : path
+
     let fetchOptions = {
-        credentials: "include",
+        credentials: "same-origin",
         method: method,
         headers
     }
-
+    addAuthorizationHeader(headers)
     if (method === 'POST' && data) {
         let contentType = headers[MessageHeaders.CONTENT_TYPE] || '';
         fetchOptions.body = (contentType === MimeTypes.APPLICATION_JSON) ?
@@ -50,6 +52,12 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
             {blocking:false, errorMessage:'network error'});
     })
+}
+function addAuthorizationHeader(header) {
+    if(!header.hasOwnProperty('Authorization')){
+        let accessToken = UserDetailsHolder.getAccessToken();
+        header["Authorization"]= `bearer ${accessToken}`;
+    }
 }
 
 function dispatchErrors(errors) {

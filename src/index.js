@@ -16,9 +16,16 @@ window.addEventListener('unload', () => {
 window.addEventListener('load', () => {
     const origSend = XMLHttpRequest.prototype.send
     XMLHttpRequest.prototype.send = function () {
-        let accessToken = UserDetailsHolder.getAccessToken()
-        this.setRequestHeader('Authorization', `bearer ${accessToken}`)
-        origSend.apply(this, arguments)
+        try {
+            console.log(' XMLHttpRequest.send >> ', this)
+            if (!this.getResponseHeader('Authorization')) {
+                let accessToken = UserDetailsHolder.getAccessToken()
+                this.setRequestHeader('Authorization', `bearer ${accessToken}`)
+            }
+            origSend.apply(this, arguments)
+        } catch (ignored) {
+
+        }
     }
 })
 ReactDOM.render(

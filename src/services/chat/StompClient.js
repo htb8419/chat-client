@@ -1,13 +1,13 @@
 import {ConnectionStates, EventTypes} from "../../model";
 import ApplicationConfig from "../../utils/ApplicationConfig";
 
-const MAX_RETRY_CONNECT = 2;
+const MAX_RETRY_CONNECT = 5;
 const CONNECTION_TIMEOUT = 3000;
 const WAITING_RETRY_CONNECT = 3000;
 
 const createSocket = (endpoint, sessionId) => {
     return new window.SockJS(`${endpoint}`, [], {
-        transports: ["websocket", "xhr-streaming", "xhr-polling"],
+        transports: ["websocket"],
         timeout: CONNECTION_TIMEOUT,
         sessionId: () => sessionId
     });
