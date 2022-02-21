@@ -10,6 +10,7 @@ function Chat() {
     let [visibleVoiceCall, setVisibleVoiceCall] = useState(false)
 
     useEffect(() => {
+        console.log('['+new Date()+'] load Chat UI')
         window.chatService =  new ChatService()
         EventDispatcher.registerEventListener(EventTypes.START_VOICE_CALL, () => {
             setVisibleVoiceCall(true)

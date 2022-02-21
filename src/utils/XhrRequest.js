@@ -30,11 +30,16 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
     console.log("fetch from url [", url, "] , method [", method, "] , options >> ", fetchOptions)
     return fetch(url, fetchOptions).then(response => {
         console.debug("url [", url, "] ,response >> ", response)
-        if (response.ok) {
+        if(!response || !response.status){
+            return response
+        }
+        if (response.ok &&  response.status===200) {
             const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
             return (contentType && contentType.toLowerCase().indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
                 response.json()
                 : response
+        }else if(response.status===401){
+            return response.json()
         }
         // throw new Error('Something went wrong.');
     }).then((response) => {
@@ -47,8 +52,10 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         }
         return payload ? payload : response;
     }).catch(e=>{
+        console.error("server error >> ",e)
         EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
             {blocking:false, errorMessage:'network error'});
+        throw  e
     })
 }
 

@@ -4,6 +4,7 @@ import {useEffect} from "react";
 import XhrRequest from "../utils/XhrRequest";
 import postMessageToParent from "../utils/postMessageToParent";
 import {WindowEvents} from "../model";
+import translateErrors, {ERROR_MESSAGES} from "../utils/translateErrors";
 
 function Home() {
     let history = useHistory();
@@ -25,13 +26,22 @@ function handleWindowMessages(history, event) {
                 "Authorization": `bearer ${userDetail.accessToken}`
             }
             XhrRequest.GET("/me", headers, false).then(response => {
-                console.log('me ?? ',response)
-                if(response) {
+                if(response.ok &&  response.status===200) {
                     postMessageToParent(WindowEvents.SHOW_WINDOW)
                     let {accessToken, extraUserInfo} = userDetail
                     let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
                     UserDetailsHolder.setUserDetails(userDetails)
                     history.push("/chat")
+                }else {
+                    postMessageToParent(WindowEvents.ERROR,{message:'invalid accessToken'})
+                }
+            }).catch(err=>{
+                let errorMessage=translateErrors(ERROR_MESSAGES.internalServiceError)
+                try {
+                    errorMessage= err.message;
+
+                }finally {
+                    postMessageToParent(WindowEvents.ERROR,{message:errorMessage})
                 }
             })
         } else {

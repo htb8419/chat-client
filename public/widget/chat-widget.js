@@ -77,6 +77,9 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
             case 'chatWidget_hideChatClient':
                 changeChatClientVisibility(false)
                 break
+            case 'chatWidget_error':
+                alert(data.detail.message)
+                break
             default:
                 console.error('unknown event type')
         }
