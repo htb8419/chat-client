@@ -7,7 +7,7 @@
 
     <script defer="defer" src="http://127.0.0.1:3000/widget/chat-widget.js?140011241250"
             type="application/javascript"></script>
-<!--    <script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140011241250"
+   <!-- <script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140011241250"
             type="application/javascript"></script>-->
     <style>
         body {
@@ -90,24 +90,13 @@
             return username
         }
         username = prompt("Please enter username", "");
-        if (username === 'a1') {
-            username = 'dms-agent-1'
-        } else if (username === 'a2') {
-            username = 'dms-agent-2'
-        } else if (username === 'a3') {
-            username = 'dms-agent-3'
-        } else if (username === "c1") {
-            username = 'customer-1'
-        } else if (username === "c2") {
-            username = 'customer-2'
-        } else {
-            username = 'h'
-        }
+
         if (username) {
             sessionStorage.setItem("username", username);
             document.title = 'user : ' + username;
+            return username;
         }
-        return username;
+
     }
 
     function getExtraUserInfo() {

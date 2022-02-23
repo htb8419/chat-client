@@ -26,7 +26,7 @@ function handleWindowMessages(history, event) {
                 "Authorization": `bearer ${userDetail.accessToken}`
             }
             XhrRequest.GET("/me", headers, false).then(response => {
-                if(response.ok &&  response.status===200) {
+                if(response) {
                     postMessageToParent(WindowEvents.SHOW_WINDOW)
                     let {accessToken, extraUserInfo} = userDetail
                     let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
