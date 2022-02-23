@@ -4,9 +4,9 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
     const CHAT_CLIENT_SERVER_INFO = [
-        {name:'local',origin: 'http://127.0.0.1:3000', url: '/'},
-        {name:'test',origin: 'https://hdtest.demisco.com', url: '/client'},
-        {name:'prod',origin: 'https://hd.demisco.com', url: '/client'},
+        {name: 'local', origin: 'http://127.0.0.1:3000', url: '/'},
+        {name: 'test', origin: 'https://hdtest.demisco.com', url: '/client'},
+        {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
     ]
     const getChatClientServerInfo = () => {
         let scripts = document.querySelectorAll("script[defer='defer']")
@@ -22,12 +22,13 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         }
         return serverInfo
     }
-    const serverInfo=getChatClientServerInfo()
+    const serverInfo = getChatClientServerInfo()
+    console.info('connect to server >> ', serverInfo)
     let userDetail;
     let iframeElement;
 
     if (!chatClientUrl) {
-        chatClientUrl = serverInfo.origin+serverInfo.url
+        chatClientUrl = serverInfo.origin + serverInfo.url
     }
 
     const createIframeElement = () => {

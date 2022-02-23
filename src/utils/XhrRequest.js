@@ -27,7 +27,7 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         fetchOptions.body = (contentType === MimeTypes.APPLICATION_JSON) ?
             JSON.stringify(data) : data
     }
-    console.log("fetch from url [", url, "] , method [", method, "] , options >> ", fetchOptions)
+    console.debug("send request to url [", url, "] , method [", method, "] , options >> ", fetchOptions)
     return fetch(url, fetchOptions).then(response => {
         console.debug("url [", url, "] ,response >> ", response)
         if(!response || !response.status){
