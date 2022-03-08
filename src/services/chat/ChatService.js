@@ -15,9 +15,10 @@ import EventDispatcher from "../../utils/EventDispatcher"
 import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
 import sleep from "../../utils/sleep";
+import I18nMessages from "../../utils/I18nMessages";
 
 const notifyServiceIsNotReady = () => {
-    notify('سرویس قادر به پاسخگویی نیست')
+    notify(I18nMessages.Error.outOfService)
 }
 
 class ChatService {

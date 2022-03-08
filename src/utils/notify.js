@@ -1,19 +1,27 @@
 import {toast} from "react-toastify";
-
-function notify(message, type = 'error') {
+const NotificationTypes={
+    error:'error' ,
+    success:'success' ,
+    warn:'warn' ,
+    info:'info' ,
+}
+function notify(message, type = NotificationTypes.info) {
     switch (type) {
-        case "error":
+        case NotificationTypes.error:
             toast.error(message)
             break
-        case "success":
+        case NotificationTypes.success:
             toast.success(message)
             break
-        case "warn":
+        case NotificationTypes.warn:
             toast.warn(message)
             break
         default:
-            toast(message)
+            toast.info(message)
     }
 }
 
 export default notify
+export {
+    NotificationTypes
+}

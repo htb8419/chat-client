@@ -2,6 +2,11 @@ import React, {useEffect, useState} from "react";
 import {EventTypes} from "../../../model";
 import EventDispatcher from "../../../utils/EventDispatcher";
 
+const UserState =  {
+    ONLINE:'آنلاین',
+    BUSY:'در حال گفتگو',
+    TYPING:'در حال تایپ...',
+}
 function CurrentAgentInfo({agent}) {
     let {agentNickname, agentImage} = agent
     let [typingState, setTypingState] = useState('online');
@@ -23,7 +28,7 @@ function CurrentAgentInfo({agent}) {
                 <div className="col-12">
                         <span className="useragent-state">
                             {
-                                typingState === 'TYPING' ? 'typing...' : '-*Online'
+                                typingState === 'TYPING' ? UserState.TYPING : UserState.ONLINE
                             }
                         </span>
                 </div>

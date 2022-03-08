@@ -2,9 +2,10 @@ import {memo, useEffect, useRef} from "react";
 import useCustomEvent from "../../../states/useCustomEvent";
 import {ConnectionStates, EventTypes, SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
+import I18nMessages from "../../../utils/I18nMessages";
 
-var typingTimer,
-    timeoutVal = 3000, isTyping = false;
+let typingTimer,
+    timeoutVal = 2000, isTyping = false;
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
@@ -33,7 +34,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         }
     }
 
-    const keyUpHandler = (event) => {
+    const keyUpHandler = () => {
         if(typingTimer){
             window.clearTimeout(typingTimer)
         }
@@ -74,7 +75,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     return <textarea id="input-message"
                      autoFocus={true}
                      className="chat-input-message" name="chat_message"
-                     placeholder="برای شروع گفتگو پیامی ارسال کنید"
+                     placeholder={I18nMessages.Info.startConversationNote}
                      ref={textareaRef}
                      value={value}
                      onChange={e => setValue(e.target.value)}

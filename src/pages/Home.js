@@ -4,7 +4,7 @@ import {useEffect} from "react";
 import XhrRequest from "../utils/XhrRequest";
 import postMessageToParent from "../utils/postMessageToParent";
 import {WindowEvents} from "../model";
-import translateErrors, {ERROR_MESSAGES} from "../utils/translateErrors";
+import I18nMessages from "../utils/I18nMessages";
 
 function Home() {
     let history = useHistory();
@@ -26,23 +26,17 @@ function handleWindowMessages(history, event) {
                 "Authorization": `bearer ${userDetail.accessToken}`
             }
             XhrRequest.GET("/me", headers, false).then(response => {
-                if(response) {
+                if (response) {
                     postMessageToParent(WindowEvents.SHOW_WINDOW)
                     let {accessToken, extraUserInfo} = userDetail
                     let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
                     UserDetailsHolder.setUserDetails(userDetails)
                     history.push("/chat")
-                }else {
-                    postMessageToParent(WindowEvents.ERROR,{message:'invalid accessToken'})
+                } else {
+                    postMessageToParent(WindowEvents.ERROR, {message: 'invalid accessToken'})
                 }
-            }).catch(err=>{
-                let errorMessage=translateErrors(ERROR_MESSAGES.internalServiceError)
-                try {
-                    errorMessage= err.message;
-
-                }finally {
-                    postMessageToParent(WindowEvents.ERROR,{message:errorMessage})
-                }
+            }).catch(err => {
+                postMessageToParent(WindowEvents.ERROR, {message: err['message'] || I18nMessages.Error.internalServiceError})
             })
         } else {
             history.push("/signup")
