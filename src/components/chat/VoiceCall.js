@@ -1,8 +1,36 @@
 import React, {useCallback, useEffect, useState} from "react"
 import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
+import EventDispatcher from "../../utils/EventDispatcher";
+import {EventTypes} from "../../model";
 
-function VoiceCall({visibleVoiceCall,changeVisibleState}) {
+let audio;
+
+function playAndPauseWaitingCallAudio(playAudio) {
+    if (!audio) {
+        audio = document.getElementById('waiting-ringtone');
+    }
+    if (playAudio) {
+        audio.currentTime = 0;
+        audio.play()
+    } else {
+        audio.pause();
+        audio.currentTime = 0;
+    }
+}
+
+function VoiceCall({visibleVoiceCall, changeVisibleState}) {
+    useEffect(() => {
+        playAndPauseWaitingCallAudio(visibleVoiceCall);
+    }, [visibleVoiceCall])
+    useEffect(() => {
+        EventDispatcher.registerEventListener(EventTypes.ACCEPTED_VOICE_CALL, () => {
+            playAndPauseWaitingCallAudio(false);
+        })
+        return () => {
+            playAndPauseWaitingCallAudio(false);
+        }
+    }, [])
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
 
     const handleEndCall = useCallback(() => {
@@ -26,7 +54,8 @@ function VoiceCall({visibleVoiceCall,changeVisibleState}) {
                 <div className="modal-footer justify-content-center">
                     <div className="row">
                         <div className="col-auto">
-                            <button onClick={() => handleEndCall(false)} type="button" className="btn btn-danger btn-lg ">قطع
+                            <button onClick={() => handleEndCall(false)} type="button"
+                                    className="btn btn-danger btn-lg ">قطع
                             </button>
                         </div>
                     </div>
@@ -47,9 +76,9 @@ function IncomingCall({agentImage, agentNickname}) {
     const handleIncomingCall = useCallback((accept) => {
         if (accept) {
             setVoiceCalling(true)
-           /* window.chatService.answerToCall(true).then(() => {
-                setVoiceCalling(true)
-            })*/
+            /* window.chatService.answerToCall(true).then(() => {
+                 setVoiceCalling(true)
+             })*/
         } else {
             //changeVisibleState()
         }

@@ -1,4 +1,4 @@
-import {getSharedState, getSharedStateValue} from '../../states/sharedState'
+import {getSharedState} from '../../states/sharedState'
 import MessageTypes from "../../model/MessageTypes"
 import StateNames from "../../model/SubjectTypes"
 import SubjectTypes from "../../model/SubjectTypes"
@@ -14,7 +14,7 @@ import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
 import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
-import browserNotify from '../../utils/BrowserNotify'
+import sleep from "../../utils/sleep";
 
 const notifyServiceIsNotReady = () => {
     notify('سرویس قادر به پاسخگویی نیست')
@@ -34,9 +34,6 @@ class ChatService {
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
                 this.stopServiceFlag = false
             }).catch(() => this.stopServiceFlag = true)
-        if (!UserDetailsHolder.isCustomerUser()) {
-            initRtcPeerConnection()
-        }
     }
 
     handleServerErrors = (message) => {
@@ -91,6 +88,9 @@ class ChatService {
     }
 
     buildAndSendEvent = (eventType, payload) => {
+        if(EventTypes.TYPING_STATE===eventType && !this.conversationService.isOpenConversation()){
+            return;
+        }
         if (!this.isReady()) {
             notifyServiceIsNotReady()
             return
@@ -148,32 +148,37 @@ class ChatService {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
-    sendWebRtcOffer = () => {
 
+    startVoiceCall = () => {
+        let that = this
+        initRtcPeerConnection().then(rtcConnection => {
+            EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
+            that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+        }).catch(error => {
+            notify(error)
+        })
     }
-    call = () => {
-        sendWebRtcOffer()
+    answerToCall =async (payload) => {
+        const sendWebRtcResponse = (accepted) => {
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
+        }
+        await sleep(3000)
+
+        initRtcPeerConnection().then((rtcConnection) => {
+            console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
+            sendWebRtcResponse(rtcConnection && rtcConnection.getLocalStreams())
+        }).catch((err) => {
+            sendWebRtcResponse(false)
+        })
     }
     endCall = () => {
         return closeRtcPeerConnection()
     }
-    answerToCall = (payload) => {
-        const sendWebRtcResponse = (accepted) => {
-            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
-        }
-       /* if (!payload.accepted) {
-            return 0
-        }*/
-        return initRtcPeerConnection().then((rtcConnection) => {
-            console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
-            sendWebRtcResponse(rtcConnection && rtcConnection.getLocalStreams())
-        }).catch((err) => {
-            sendWebRtcResponse(true)
-        })
-    }
     dispatchEvent = (eventType, detail) => {
         console.log('dispatchEvent >> ', eventType, detail)
-        if (eventType === EventTypes.MESSAGE_DELIVERY) {
+        if (eventType === EventTypes.TYPING_STATE) {
+            EventDispatcher.dispatchEvent(EventTypes.TYPING_STATE,detail)
+        }else if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
             this.onMessageReceived(detail)
@@ -264,8 +269,9 @@ class ChatService {
             })
     }
     onWebRtcConnectionResponse = ({payload}) => {
-        console.log('message.payload.accepted >> ',payload)
+        console.log('message.payload.accepted >> ', payload)
         if (payload.accepted) {
+            EventDispatcher.dispatchEvent(EventTypes.ACCEPTED_VOICE_CALL, {})
             sendWebRtcOffer()
         } else {
             EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {desc: 'unknown'})

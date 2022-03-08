@@ -73,8 +73,11 @@ const handleRtcErrors = error => {
     //throw error
 }
 
-const initRtcPeerConnection = () => {
-    closeRtcPeerConnection(true)
+const initRtcPeerConnection =async () => {
+   // closeRtcPeerConnection(true)
+    if(rtcConnection){
+        return rtcConnection
+    }
     console.log('create new RtcPeerConnection')
     const setUserMedia = (stream) => {
         rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
@@ -121,7 +124,6 @@ const initRtcPeerConnection = () => {
 function sendWebRtcOffer() {
     initRtcPeerConnection().then(rtcConnection => {
         console.log('sendWebRtcOffer >> ', rtcConnection)
-
         rtcConnection.createOffer({iceRestart: true}).then(offer => {
             sendEvent(EventTypes.WEBRTC_OFFER, offer)
             rtcConnection.setLocalDescription(offer)

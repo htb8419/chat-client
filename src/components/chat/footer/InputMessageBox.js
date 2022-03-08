@@ -3,6 +3,9 @@ import useCustomEvent from "../../../states/useCustomEvent";
 import {ConnectionStates, EventTypes, SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 
+var typingTimer,
+    timeoutVal = 3000, isTyping = false;
+
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
     let emojiSymbol = useCustomEvent(EventTypes.ADD_EMOJI);
@@ -17,12 +20,29 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
             textareaRef.current.focus()
         }
     }, [connectionState])
+
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
             sendTextMessage()
         }
+        if (!isTyping) {
+            isTyping = true;
+            window.clearTimeout(typingTimer);
+            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE,{state:'TYPING'})
+        }
     }
+
+    const keyUpHandler = (event) => {
+        if(typingTimer){
+            window.clearTimeout(typingTimer)
+        }
+        typingTimer = window.setTimeout(() => {
+            isTyping = false;
+            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE,{state:'STOPPED_TYPING'})
+        }, timeoutVal);
+    }
+
     const clipboardPasteHandler = (event) => {
         let items = event.clipboardData.items;
         if (items && items.length > 0) {
@@ -59,6 +79,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
                      value={value}
                      onChange={e => setValue(e.target.value)}
                      onKeyPress={keyPressHandler}
+                     onKeyUp={keyUpHandler}
                      onPaste={clipboardPasteHandler}>
     </textarea>
 }

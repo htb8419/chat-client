@@ -51,10 +51,10 @@ i {
 
 .voice-call {
     display: block;
-    width: 80%;
+    width: 90%;
     height: auto;
-    top: 40%;
-    left: 10%;
+    top: 30%;
+    left: 5%;
 }
 .modal-dialog{
     box-shadow: 1px 1px 10px 1px rgba(0, 0, 0, 0.20);
