@@ -77,7 +77,7 @@ class ChatService {
             notifyServiceIsNotReady()
             return
         }
-        buildMessage(this.user.username, null, messageType, payload).then(message => {
+        buildMessage(this.user.sessionId, null, messageType, payload).then(message => {
             this.addMessage(message)
             this.getCurrentConversation().then(conversationId => {
                 message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
@@ -98,7 +98,7 @@ class ChatService {
         }
         this.getCurrentConversation().then(conversationId => {
             let headers = {[MessageHeaders.EVENT_TYPE]: eventType}
-            buildMessage(this.user.username, conversationId, MessageTypes.EVENT, payload, headers)
+            buildMessage(this.user.sessionId, conversationId, MessageTypes.EVENT, payload, headers)
                 .then(this.messageSender.send)
         })
     }

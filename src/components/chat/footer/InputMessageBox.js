@@ -17,7 +17,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         let disabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
         textareaRef.current.disabled = disabled
         textareaRef.current.readonly = disabled
-        if(!disabled){
+        if (!disabled) {
             textareaRef.current.focus()
         }
     }, [connectionState])
@@ -26,21 +26,22 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
             sendTextMessage()
-        }
-        if (!isTyping) {
+        } else if (!isTyping) {
             isTyping = true;
             window.clearTimeout(typingTimer);
-            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE,{state:'TYPING'})
+            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'TYPING'})
         }
     }
 
     const keyUpHandler = () => {
-        if(typingTimer){
+        if (typingTimer) {
             window.clearTimeout(typingTimer)
         }
         typingTimer = window.setTimeout(() => {
-            isTyping = false;
-            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE,{state:'STOPPED_TYPING'})
+            if (isTyping) {
+                isTyping = false;
+                window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'STOPPED_TYPING'})
+            }
         }, timeoutVal);
     }
 
