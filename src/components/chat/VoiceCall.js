@@ -3,6 +3,7 @@ import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
 import EventDispatcher from "../../utils/EventDispatcher";
 import {EventTypes} from "../../model";
+import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 
 let audio;
 
@@ -19,14 +20,20 @@ function playAndPauseWaitingCallAudio(playAudio) {
     }
 }
 
-function VoiceCall({visibleVoiceCall, changeVisibleState}) {
+function VoiceCall() {
+
+    let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
+
     useEffect(() => {
-        playAndPauseWaitingCallAudio(visibleVoiceCall);
-    }, [visibleVoiceCall])
+        if (CallStateCodes.START_CALL === voiceCallState.state) {
+            playAndPauseWaitingCallAudio(true);
+        } else if (CallStateCodes.END_CALL === voiceCallState.state ||
+            CallStateCodes.REJECTED_CALL === voiceCallState.state) {
+            playAndPauseWaitingCallAudio(false)
+        }
+    }, [voiceCallState])
+
     useEffect(() => {
-        EventDispatcher.registerEventListener(EventTypes.ACCEPTED_VOICE_CALL, () => {
-            playAndPauseWaitingCallAudio(false);
-        })
         return () => {
             playAndPauseWaitingCallAudio(false);
         }
@@ -34,15 +41,14 @@ function VoiceCall({visibleVoiceCall, changeVisibleState}) {
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
 
     const handleEndCall = useCallback(() => {
-        console.log("end voice call ")
-        changeVisibleState(false)
+        setVoiceCallState({state: CallStateCodes.END_CALL})
+        playAndPauseWaitingCallAudio(true);
         window.chatService.endCall()
     }, []);
-    if (!currentAgent || !visibleVoiceCall) {
+    if (!currentAgent || voiceCallState.allowMakeCall) {
         return null
     }
     let {agentImage, agentNickname} = currentAgent
-
 
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
@@ -83,7 +89,6 @@ function IncomingCall({agentImage, agentNickname}) {
             //changeVisibleState()
         }
     }, []);
-
 
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">

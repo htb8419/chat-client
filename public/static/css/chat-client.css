@@ -99,7 +99,7 @@ i {
 /*header--start*/
 .chat-header {
     background: var(--chat-primary-color);
-    height: var(--header-container-height);
+    min-height: var(--header-container-height);
     padding: 0.3rem;
 }
 
