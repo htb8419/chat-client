@@ -1,7 +1,7 @@
 import React, {useEffect} from "react"
 import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, ConversionContainer} from "../components";
 import {ChatService} from "../services";
-import VoiceCallContainer from "../components/chat/VoiceCall";
+import VoiceCallContainer from "../components/chat/VoiceCallContainer";
 
 function Chat() {
 

@@ -51,9 +51,11 @@ const getSharedStateValue = (subjectName) => {
 }
 
 const useSharedState = (subjectName, initialVal, isBehavior) => {
-    const [state, setInternalState] = useState(initialVal);
     const subject = getSharedState(subjectName, initialVal, isBehavior);
-
+    const [state, setInternalState] = useState(subject.value);
+    if (subjectName === 'PEER_PRESENCE_STATUS') {
+        console.info('subjectName [', subjectName, '], state [', state, '], initialVal [', initialVal, '] ')
+    }
     useEffect(() => {
         const subscription = subject.subscribe(newState => {
             setInternalState(newState);

@@ -29,7 +29,7 @@ async function createStompClient(sessionId, eventCallback) {
         stomp.connect({}, () => {
             changeState(ConnectionStates.CONNECTED)
             stomp.debug = (msg) => {
-                console.debug('stompClient : ', msg);
+                //console.debug('stompClient : ', msg);
             }
             resolve(stomp)
         }, () => {

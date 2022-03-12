@@ -1,9 +1,9 @@
-import React, {useCallback, useEffect, useState} from "react"
+import React, {memo, useCallback, useEffect, useState} from "react"
 import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
-import EventDispatcher from "../../utils/EventDispatcher";
-import {EventTypes} from "../../model";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
+import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
+import I18nMessages from "../../utils/I18nMessages";
 
 let audio;
 
@@ -20,15 +20,17 @@ function playAndPauseWaitingCallAudio(playAudio) {
     }
 }
 
-function VoiceCall() {
+function VoiceCallContainer() {
 
     let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
 
     useEffect(() => {
-        if (CallStateCodes.START_CALL === voiceCallState.state) {
+        if (CallStateCodes.REQUEST === voiceCallState.state) {
             playAndPauseWaitingCallAudio(true);
-        } else if (CallStateCodes.END_CALL === voiceCallState.state ||
-            CallStateCodes.REJECTED_CALL === voiceCallState.state) {
+            setVoiceCallState({state: CallStateCodes.WAITING})
+        } else if (CallStateCodes.FREE === voiceCallState.state ||
+            CallStateCodes.CALLING === voiceCallState.state ||
+            CallStateCodes.REJECTED === voiceCallState.state) {
             playAndPauseWaitingCallAudio(false)
         }
     }, [voiceCallState])
@@ -40,16 +42,15 @@ function VoiceCall() {
     }, [])
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
 
-    const handleEndCall = useCallback(() => {
-        setVoiceCallState({state: CallStateCodes.END_CALL})
-        playAndPauseWaitingCallAudio(true);
-        window.chatService.endCall()
-    }, []);
-    if (!currentAgent || voiceCallState.allowMakeCall) {
+
+    let allowMakeCall = WebRtcAudioService.allowMakeCall();
+    console.log("allowMakeCall >>> ", allowMakeCall, ' VcState >> ', voiceCallState)
+    if (!currentAgent || allowMakeCall) {
         return null
     }
-    let {agentImage, agentNickname} = currentAgent
 
+    let {agentImage, agentNickname} = currentAgent
+    console.log("render VoiceCallContainer >>> ", new Date())
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
             <div className="modal-content">
@@ -60,8 +61,11 @@ function VoiceCall() {
                 <div className="modal-footer justify-content-center">
                     <div className="row">
                         <div className="col-auto">
-                            <button onClick={() => handleEndCall(false)} type="button"
-                                    className="btn btn-danger btn-lg ">قطع
+                            <button onClick={() =>  window.chatService.endCall()} type="button"
+                                    className="btn btn-danger btn-lg ">
+                                {
+                                    I18nMessages.Titles.disconnect_call
+                                }
                             </button>
                         </div>
                     </div>
@@ -71,9 +75,6 @@ function VoiceCall() {
     </div>
 }
 
-function Calling({agentImage, agentNickname}) {
-
-}
 
 function IncomingCall({agentImage, agentNickname}) {
     let {voiceCalling, setVoiceCalling} = useState()
@@ -120,4 +121,4 @@ function IncomingCall({agentImage, agentNickname}) {
 }
 
 
-export default VoiceCall
+export default memo(VoiceCallContainer)

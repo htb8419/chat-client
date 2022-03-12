@@ -1,25 +1,16 @@
 class VoiceCallState {
-
     constructor() {
-        this.state = null
+        this.state = CallStateCodes.FREE
         this.startTime = null
-    }
-
-    get allowMakeCall() {
-        return this.state == null ||
-            this.state === CallStateCodes.START_CALL ||
-            this.state === CallStateCodes.WAITING_CALL ||
-            this.state === CallStateCodes.ACCEPTED_CALL ||
-            this.state === CallStateCodes.CALLING
     }
 }
 
 const CallStateCodes = {
-    START_CALL: 'REQUEST',
-    REJECTED_CALL: 'REJECTED',
-    WAITING_CALL: 'WAITING',
-    ACCEPTED_CALL: 'ACCEPTED',
+    FREE: 'FREE',
+    REQUEST: 'REQUEST',
+    WAITING: 'WAITING',
     CALLING: 'CALLING',
+    REJECTED: 'REJECTED',
     END_CALL: 'END_CALL',
 }
 export default VoiceCallState

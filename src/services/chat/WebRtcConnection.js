@@ -30,7 +30,7 @@ const closeRtcPeerConnection = (force = false) => {
         rtcConnection = null;
     }
     if (!force) {
-        EventDispatcher.dispatchEvent(EventTypes.END_VOICE_CALL, {})
+
     }
 }
 
@@ -104,13 +104,13 @@ const initRtcPeerConnection = async () => {
                     console.log('connected')
                     break;
                 case "disconnected":
-                    closeRtcPeerConnection()
+                    window.chatService.endCall()
                     break;
                 case "failed":
-                    closeRtcPeerConnection()
+                    window.chatService.endCall()
                     break;
                 case "closed":
-                    console.log('closed')
+                    window.chatService.endCall()
                     break;
             }
         }

@@ -1,8 +1,7 @@
 import {getSharedState, updateSharedState} from '../../states/sharedState'
-import {MessageTypes, UserPresenceState, SubjectTypes} from "../../model"
+import {ConnectionStates, EventTypes, MessageHeaders, MessageTypes, SubjectTypes, UserPresenceState} from "../../model"
 import StateNames from "../../model/SubjectTypes"
 import UserDetailsHolder from "../../utils/UserDetailsHolder"
-import {ConnectionStates, EventTypes, MessageHeaders} from "../../model"
 import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
 import buildMessage from "./buildMessage"
@@ -15,10 +14,11 @@ import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, send
 import {notify} from "../../utils";
 import sleep from "../../utils/sleep";
 import I18nMessages from "../../utils/I18nMessages";
-import {CallStateCodes} from "../../model/VoiceCallState";
+import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
+import {NotificationTypes} from "../../utils/notify";
 
-const notifyServiceIsNotReady = () => {
-    notify(I18nMessages.Error.outOfService)
+const notifyOutOfService = () => {
+    notify(I18nMessages.Error.outOfService,NotificationTypes.error)
 }
 
 class ChatService {
@@ -74,7 +74,7 @@ class ChatService {
 
     buildAndSendMessage = (messageType, payload) => {
         if (!this.isReady()) {
-            notifyServiceIsNotReady()
+            notifyOutOfService()
             return
         }
         buildMessage(this.user.sessionId, null, messageType, payload).then(message => {
@@ -93,7 +93,7 @@ class ChatService {
             return;
         }
         if (!this.isReady()) {
-            notifyServiceIsNotReady()
+            notifyOutOfService()
             return
         }
         this.getCurrentConversation().then(conversationId => {
@@ -141,7 +141,7 @@ class ChatService {
         }
 
         return this.conversationService.getConversation().then(conversationInfo => {
-            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE)
+            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE,true)
             this.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
             return this.conversationService.getCurrentConversationId()
         })
@@ -154,16 +154,13 @@ class ChatService {
     startVoiceCall = () => {
         let that = this
         initRtcPeerConnection().then(rtcConnection => {
-            let voiceCallState = getSharedState(SubjectTypes.VOICE_CALL)
-            voiceCallState.next({
-                state: CallStateCodes.START_CALL
-            })
-            //EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
+            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REQUEST})
             that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
         }).catch(error => {
             notify(error)
         })
     }
+
     answerToCall = async (payload) => {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
@@ -178,6 +175,7 @@ class ChatService {
         })
     }
     endCall = () => {
+        updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.FREE})
         return closeRtcPeerConnection()
     }
     dispatchEvent = (eventType, detail) => {
@@ -245,6 +243,7 @@ class ChatService {
             }
         } else {
             console.log('setCurrentConversation > ', message.payload)
+            getSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
             getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true)
             this.conversationService.setCurrentConversation(message.payload)
         }
@@ -264,7 +263,7 @@ class ChatService {
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
         if (connectionState === ConnectionStates.DISCONNECTED) {
-            notify(I18nMessages.Error.outOfService)
+            notifyOutOfService()
         }
         getSharedState(SubjectTypes.CONNECTION_STATE)
             .next({
@@ -276,10 +275,11 @@ class ChatService {
         console.log('message.payload.accepted >> ', payload)
         let voiceCallState;
         if (payload.accepted) {
-            voiceCallState = {startTime: new Date(), state: CallStateCodes.ACCEPTED_CALL}
+            voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
             sendWebRtcOffer()
         } else {
-            voiceCallState = {startTime: new Date(), state: CallStateCodes.REJECTED_CALL}
+            notify(I18nMessages.Warn.agentIsBusy,NotificationTypes.warn)
+            voiceCallState = {state: CallStateCodes.FREE}
         }
         updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
     }
