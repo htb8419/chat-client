@@ -19,19 +19,23 @@ function playAndPauseWaitingCallAudio(playAudio) {
         audio.currentTime = 0;
     }
 }
-
+window.callWaitingTimeoutRef=null;
 function VoiceCallContainer() {
 
     let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
 
     useEffect(() => {
-        if (CallStateCodes.REQUEST === voiceCallState.state) {
+        if (CallStateCodes.WAITING === voiceCallState.state) {
             playAndPauseWaitingCallAudio(true);
-            setVoiceCallState({state: CallStateCodes.WAITING})
-        } else if (CallStateCodes.FREE === voiceCallState.state ||
+            window.callWaitingTimeoutRef=setTimeout(()=>{
+                setVoiceCallState({state: CallStateCodes.IDLE})
+            },5000)
+        } else if (CallStateCodes.IDLE === voiceCallState.state ||
             CallStateCodes.CALLING === voiceCallState.state ||
             CallStateCodes.REJECTED === voiceCallState.state) {
             playAndPauseWaitingCallAudio(false)
+        }else if(CallStateCodes.CALLING=== voiceCallState.state){
+
         }
     }, [voiceCallState])
 
@@ -57,6 +61,7 @@ function VoiceCallContainer() {
                 <div className="modal-body" style={{margin: "auto"}}>
                     <img src={agentImage} alt="profile" className="agent-profile-image"/>
                     <p>{agentNickname}</p>
+                    <CallingTimer/>
                 </div>
                 <div className="modal-footer justify-content-center">
                     <div className="row">
@@ -75,7 +80,13 @@ function VoiceCallContainer() {
     </div>
 }
 
-
+function CallingTimer() {
+    let [callTime,setCallTime]=useState('00:00');
+    setInterval(()=>{
+        setCallTime(new Date().toString())
+    },1000)
+    return <div>{callTime}</div>
+}
 function IncomingCall({agentImage, agentNickname}) {
     let {voiceCalling, setVoiceCalling} = useState()
     console.log("voiceCalling >> ", voiceCalling, setVoiceCalling)

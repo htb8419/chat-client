@@ -6,12 +6,10 @@ class VoiceCallState {
 }
 
 const CallStateCodes = {
-    FREE: 'FREE',
-    REQUEST: 'REQUEST',
+    IDLE: 'IDLE',
     WAITING: 'WAITING',
     CALLING: 'CALLING',
-    REJECTED: 'REJECTED',
-    END_CALL: 'END_CALL',
+    REJECTED: 'REJECTED'
 }
 export default VoiceCallState
 export {

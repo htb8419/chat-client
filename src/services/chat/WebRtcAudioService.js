@@ -8,7 +8,7 @@ class WebRtcAudioService {
         let voiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
         let state = voiceCallState.state;
         console.debug('current voiceCallState > ', state)
-        return CallStateCodes.FREE === state ||
+        return CallStateCodes.IDLE === state ||
             CallStateCodes.REJECTED === state
     }
 }

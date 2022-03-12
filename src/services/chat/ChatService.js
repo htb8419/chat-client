@@ -154,7 +154,7 @@ class ChatService {
     startVoiceCall = () => {
         let that = this
         initRtcPeerConnection().then(rtcConnection => {
-            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REQUEST})
+            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.WAITING})
             that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
         }).catch(error => {
             notify(error)
@@ -175,7 +175,7 @@ class ChatService {
         })
     }
     endCall = () => {
-        updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.FREE})
+        updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
         return closeRtcPeerConnection()
     }
     dispatchEvent = (eventType, detail) => {
@@ -279,7 +279,7 @@ class ChatService {
             sendWebRtcOffer()
         } else {
             notify(I18nMessages.Warn.agentIsBusy,NotificationTypes.warn)
-            voiceCallState = {state: CallStateCodes.FREE}
+            voiceCallState = {state: CallStateCodes.IDLE}
         }
         updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
     }
