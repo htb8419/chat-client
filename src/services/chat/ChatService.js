@@ -1,4 +1,4 @@
-import {getSharedState, updateSharedState} from '../../states/sharedState'
+import {getSharedState, getSharedStateValue, updateSharedState} from '../../states/sharedState'
 import {ConnectionStates, EventTypes, MessageHeaders, MessageTypes, SubjectTypes, UserPresenceState} from "../../model"
 import StateNames from "../../model/SubjectTypes"
 import UserDetailsHolder from "../../utils/UserDetailsHolder"
@@ -18,7 +18,7 @@ import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import {NotificationTypes} from "../../utils/notify";
 
 const notifyOutOfService = () => {
-    notify(I18nMessages.Error.outOfService,NotificationTypes.error)
+    notify(I18nMessages.Error.outOfService, NotificationTypes.error)
 }
 
 class ChatService {
@@ -141,7 +141,7 @@ class ChatService {
         }
 
         return this.conversationService.getConversation().then(conversationInfo => {
-            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE,true)
+            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true)
             this.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
             return this.conversationService.getCurrentConversationId()
         })
@@ -165,7 +165,7 @@ class ChatService {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
-        await sleep(3000)
+        await sleep(2000)
 
         initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
@@ -273,15 +273,15 @@ class ChatService {
     }
     onWebRtcConnectionResponse = ({payload}) => {
         console.log('message.payload.accepted >> ', payload)
-        let voiceCallState;
         if (payload.accepted) {
-            voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
-            sendWebRtcOffer()
+            let currentState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+            if (CallStateCodes.WAITING === currentState) {
+                sendWebRtcOffer()
+            }
         } else {
-            notify(I18nMessages.Warn.agentIsBusy,NotificationTypes.warn)
-            voiceCallState = {state: CallStateCodes.IDLE}
+            notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
+            updateSharedState(SubjectTypes.VOICE_CALL,  {state: CallStateCodes.IDLE})
         }
-        updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
     }
 
 }

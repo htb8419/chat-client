@@ -1,6 +1,6 @@
 class VoiceCallState {
     constructor() {
-        this.state = CallStateCodes.FREE
+        this.state = CallStateCodes.IDLE
         this.startTime = null
     }
 }

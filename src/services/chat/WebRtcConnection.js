@@ -1,7 +1,9 @@
-import {EventTypes} from "../../model"
+import {EventTypes, SubjectTypes} from "../../model"
 import I18nMessages from "../../utils/I18nMessages"
 import notify from "../../utils/notify";
 import EventDispatcher from "../../utils/EventDispatcher";
+import {CallStateCodes} from "../../model/VoiceCallState";
+import {updateSharedState} from "../../states/sharedState";
 
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
@@ -101,7 +103,9 @@ const initRtcPeerConnection = async () => {
         rtcConnection.onconnectionstatechange = (event) => {
             switch (rtcConnection.connectionState) {
                 case "connected":
-                    console.log('connected')
+                    let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
+                    updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
+                    console.log('WebRTC connected')
                     break;
                 case "disconnected":
                     window.chatService.endCall()

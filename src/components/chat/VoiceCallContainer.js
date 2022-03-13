@@ -1,5 +1,5 @@
-import React, {memo, useCallback, useEffect, useState} from "react"
-import {useSharedState} from "../../states/sharedState";
+import React, {memo, useEffect, useState} from "react"
+import {updateSharedState, useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
@@ -19,7 +19,9 @@ function playAndPauseWaitingCallAudio(playAudio) {
         audio.currentTime = 0;
     }
 }
-window.callWaitingTimeoutRef=null;
+
+window.callWaitingTimeoutRef = null;
+
 function VoiceCallContainer() {
 
     let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
@@ -27,15 +29,18 @@ function VoiceCallContainer() {
     useEffect(() => {
         if (CallStateCodes.WAITING === voiceCallState.state) {
             playAndPauseWaitingCallAudio(true);
-            window.callWaitingTimeoutRef=setTimeout(()=>{
-                setVoiceCallState({state: CallStateCodes.IDLE})
-            },5000)
+            window.callWaitingTimeoutRef = setTimeout(() => {
+                console.log('Waiting timeout ::::::::::::::::::::::::::')
+                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
+                window.chatService.endCall()
+            }, 3000)
         } else if (CallStateCodes.IDLE === voiceCallState.state ||
             CallStateCodes.CALLING === voiceCallState.state ||
             CallStateCodes.REJECTED === voiceCallState.state) {
             playAndPauseWaitingCallAudio(false)
-        }else if(CallStateCodes.CALLING=== voiceCallState.state){
-
+        } else if (CallStateCodes.CALLING === voiceCallState.state) {
+                window.clearTimeout(window.callWaitingTimeoutRef)
+                window.callWaitingTimeoutRef = null;
         }
     }, [voiceCallState])
 
@@ -48,7 +53,7 @@ function VoiceCallContainer() {
 
 
     let allowMakeCall = WebRtcAudioService.allowMakeCall();
-    console.log("allowMakeCall >>> ", allowMakeCall, ' VcState >> ', voiceCallState)
+
     if (!currentAgent || allowMakeCall) {
         return null
     }
@@ -66,7 +71,7 @@ function VoiceCallContainer() {
                 <div className="modal-footer justify-content-center">
                     <div className="row">
                         <div className="col-auto">
-                            <button onClick={() =>  window.chatService.endCall()} type="button"
+                            <button onClick={() => window.chatService.endCall()} type="button"
                                     className="btn btn-danger btn-lg ">
                                 {
                                     I18nMessages.Titles.disconnect_call
@@ -81,55 +86,24 @@ function VoiceCallContainer() {
 }
 
 function CallingTimer() {
-    let [callTime,setCallTime]=useState('00:00');
-    setInterval(()=>{
-        setCallTime(new Date().toString())
-    },1000)
-    return <div>{callTime}</div>
-}
-function IncomingCall({agentImage, agentNickname}) {
-    let {voiceCalling, setVoiceCalling} = useState()
-    console.log("voiceCalling >> ", voiceCalling, setVoiceCalling)
-    useEffect(() => setVoiceCalling("true"), [])
-    const handleIncomingCall = useCallback((accept) => {
-        if (accept) {
-            setVoiceCalling(true)
-            /* window.chatService.answerToCall(true).then(() => {
-                 setVoiceCalling(true)
-             })*/
-        } else {
-            //changeVisibleState()
-        }
-    }, []);
+    let [callTime, setCallTime] = useState(0);
 
-    return <div className={"modal voice-call"}>
-        <div className="modal-dialog">
-            <div className="modal-content">
-                <div className="modal-header">
-                    <h5 className="modal-title">شما تماس دریافتی دارید</h5>
-                </div>
-                <div className="modal-body" style={{margin: "auto"}}>
-                    <img src={agentImage} alt="profile" className="agent-profile-image"/>
-                    <p>{agentNickname}</p>
-                </div>
-                <div className="modal-footer justify-content-center">
-                    <div className="row">
-                        <div className="col-auto">
-                            <button onClick={() => handleIncomingCall(false)} type="button" className="btn btn-danger ">
-                                رد تماس
-                            </button>
-                        </div>
-                        <div className="col-auto">
-                            <button onClick={() => handleIncomingCall(true)} type="button"
-                                    className="btn btn-success">پاسخ
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    useEffect(() => {
+        let interval = setInterval(() => {
+            if (interval) {
+                setCallTime((t)=>t + 1)
+            }
+        }, 1000)
+        return () => {
+            interval=null
+            window.clearInterval(interval)
+        }
+    }, [])
+
+    return <div>
+        <bdi>{callTime % 60} </bdi> :
+        <bdi>{Math.floor(callTime / 60)} </bdi>
     </div>
 }
-
 
 export default memo(VoiceCallContainer)
