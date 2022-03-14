@@ -35,12 +35,12 @@ function VoiceCallContainer() {
                 window.chatService.endCall()
             }, 3000)
         } else if (CallStateCodes.IDLE === voiceCallState.state ||
-            CallStateCodes.CALLING === voiceCallState.state ||
             CallStateCodes.REJECTED === voiceCallState.state) {
             playAndPauseWaitingCallAudio(false)
         } else if (CallStateCodes.CALLING === voiceCallState.state) {
-                window.clearTimeout(window.callWaitingTimeoutRef)
-                window.callWaitingTimeoutRef = null;
+            window.clearTimeout(window.callWaitingTimeoutRef)
+            window.callWaitingTimeoutRef = null;
+            playAndPauseWaitingCallAudio(false)
         }
     }, [voiceCallState])
 

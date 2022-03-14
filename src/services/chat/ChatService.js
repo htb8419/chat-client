@@ -274,13 +274,15 @@ class ChatService {
     onWebRtcConnectionResponse = ({payload}) => {
         console.log('message.payload.accepted >> ', payload)
         if (payload.accepted) {
-            let currentState = getSharedStateValue(SubjectTypes.VOICE_CALL)
-            if (CallStateCodes.WAITING === currentState) {
+            let currentVoiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+            if (CallStateCodes.WAITING === currentVoiceCallState.state) {
+                let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
+                updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
                 sendWebRtcOffer()
             }
         } else {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
-            updateSharedState(SubjectTypes.VOICE_CALL,  {state: CallStateCodes.IDLE})
+            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
         }
     }
 

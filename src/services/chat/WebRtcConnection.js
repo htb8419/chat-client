@@ -103,8 +103,6 @@ const initRtcPeerConnection = async () => {
         rtcConnection.onconnectionstatechange = (event) => {
             switch (rtcConnection.connectionState) {
                 case "connected":
-                    let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
-                    updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
                     console.log('WebRTC connected')
                     break;
                 case "disconnected":
