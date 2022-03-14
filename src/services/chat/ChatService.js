@@ -165,7 +165,7 @@ class ChatService {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
-        await sleep(2000)
+        await sleep(3000)
 
         initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
@@ -275,6 +275,7 @@ class ChatService {
         console.log('message.payload.accepted >> ', payload)
         if (payload.accepted) {
             let currentVoiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+            console.log('currentVoiceCallState >> ',currentVoiceCallState)
             if (CallStateCodes.WAITING === currentVoiceCallState.state) {
                 let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
                 updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
