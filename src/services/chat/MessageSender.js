@@ -1,7 +1,6 @@
 import {MessageHeaders, MessageQueue} from "../../model";
 import MessageValidator from './MessageValidator'
 import MimeTypes from "../../model/MimeTypes";
-import {encryptMessage} from "../../utils/Crypto";
 import MessageTypes from "../../model/MessageTypes";
 
 const SYNC_MESSAGE_QUEUE_INTERVAL = parseInt(process.env.SYNC_MESSAGE_QUEUE_INTERVAL)

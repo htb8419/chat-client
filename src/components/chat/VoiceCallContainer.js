@@ -7,7 +7,7 @@ import I18nMessages from "../../utils/I18nMessages";
 
 let audio;
 
-function playAndPauseWaitingCallAudio(playAudio) {
+function playWaitingCallAudio(playAudio) {
     if (!audio) {
         audio = document.getElementById('waiting-ringtone');
     }
@@ -27,26 +27,8 @@ function VoiceCallContainer() {
     let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
 
     useEffect(() => {
-        if (CallStateCodes.WAITING === voiceCallState.state) {
-            playAndPauseWaitingCallAudio(true);
-            window.callWaitingTimeoutRef = setTimeout(() => {
-                console.log('Waiting timeout ::::::::::::::::::::::::::')
-                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
-                window.chatService.endCall()
-            }, 3000)
-        } else if (CallStateCodes.IDLE === voiceCallState.state ||
-            CallStateCodes.REJECTED === voiceCallState.state) {
-            playAndPauseWaitingCallAudio(false)
-        } else if (CallStateCodes.CALLING === voiceCallState.state) {
-            window.clearTimeout(window.callWaitingTimeoutRef)
-            window.callWaitingTimeoutRef = null;
-            playAndPauseWaitingCallAudio(false)
-        }
-    }, [voiceCallState])
-
-    useEffect(() => {
         return () => {
-            playAndPauseWaitingCallAudio(false);
+            playWaitingCallAudio(false);
         }
     }, [])
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
@@ -59,23 +41,21 @@ function VoiceCallContainer() {
     }
 
     let {agentImage, agentNickname} = currentAgent
-    console.log("render VoiceCallContainer >>> ", new Date())
+
     return <div className={"modal voice-call"}>
         <div className="modal-dialog">
             <div className="modal-content">
                 <div className="modal-body" style={{margin: "auto"}}>
                     <img src={agentImage} alt="profile" className="agent-profile-image"/>
                     <p>{agentNickname}</p>
-                    <CallingTimer/>
+                    <CallingState voiceCallState={voiceCallState}/>
                 </div>
                 <div className="modal-footer justify-content-center">
                     <div className="row">
                         <div className="col-auto">
                             <button onClick={() => window.chatService.endCall()} type="button"
                                     className="btn btn-danger btn-lg ">
-                                {
-                                    I18nMessages.Titles.disconnect_call
-                                }
+                                {I18nMessages.Titles.disconnect_call}
                             </button>
                         </div>
                     </div>
@@ -85,23 +65,51 @@ function VoiceCallContainer() {
     </div>
 }
 
+function CallingState({voiceCallState}) {
+    console.log('voiceCallState >> ', voiceCallState.state)
+
+    if (CallStateCodes.WAITING === voiceCallState.state) {
+        playWaitingCallAudio(true);
+        window.callWaitingTimeoutRef = setTimeout(() => {
+            console.log('Waiting timeout ::::::::::::::::::::::::::')
+            if (CallStateCodes.WAITING === voiceCallState.state) {
+                playWaitingCallAudio(false)
+                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
+                window.chatService.endCall()
+            }
+        }, 3000)
+    } else if (CallStateCodes.IDLE === voiceCallState.state ||
+        CallStateCodes.REJECTED === voiceCallState.state) {
+        playWaitingCallAudio(false)
+    } else if (CallStateCodes.CALLING === voiceCallState.state) {
+        window.clearTimeout(window.callWaitingTimeoutRef)
+        window.callWaitingTimeoutRef = null;
+        playWaitingCallAudio(false)
+    }
+    return <div>
+        {CallStateCodes.WAITING === voiceCallState.state ? 'waiting' : ' - '}
+        {voiceCallState.state === CallStateCodes.CALLING && <CallingTimer/>}
+    </div>
+}
+
 function CallingTimer() {
     let [callTime, setCallTime] = useState(0);
 
     useEffect(() => {
         let interval = setInterval(() => {
             if (interval) {
-                setCallTime((t)=>t + 1)
+                setCallTime((t) => t + 1)
             }
         }, 1000)
         return () => {
-            interval=null
+            interval = null
             window.clearInterval(interval)
         }
     }, [])
 
     return <div>
-        <bdi>{callTime % 60} </bdi> :
+        <bdi>{callTime % 60} </bdi>
+        :
         <bdi>{Math.floor(callTime / 60)} </bdi>
     </div>
 }

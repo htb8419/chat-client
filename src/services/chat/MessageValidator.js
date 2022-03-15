@@ -1,12 +1,16 @@
 import MessageTypes from "../../model/MessageTypes";
 import EventTypes from "../../model/EventTypes";
+import {notify} from "../../utils";
+import I18nMessages from "../../utils/I18nMessages";
+import {NotificationTypes} from "../../utils/notify";
+import ApplicationConfig from "../../utils/ApplicationConfig";
 
 
 class MessageValidator {
 
     static validate(message) {
         if (!MessageValidator.isValid(message)) {
-            console.error("the message is invalid >> ",message)
+            console.error("the message is invalid >> ", message)
             throw new Error('invalid message schema')
         }
     }
@@ -36,7 +40,18 @@ class MessageValidator {
             }
             if (MessageTypes.FILE === messageType) {
                 const {fileName, fileSize, fileMimeType} = headers
+
+                if (fileSize > ApplicationConfig.MAX_FILE_SIZE) {
+                    notify(I18nMessages.Error.maximumFileSizeViolation, NotificationTypes.warn)
+                    console.error('large file size >> ', fileSize)
+                    return;
+                }
                 if (!(fileName && fileSize && fileMimeType)) {
+                    return false
+                }
+            } else {
+                if (payload.length > ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH) {
+                    notify(I18nMessages.Error.maximumMessageLenghtViolation, NotificationTypes.warn)
                     return false
                 }
             }

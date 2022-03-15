@@ -1,11 +1,13 @@
 const Warn = {
     freeAgentNoFound: 'کار پشتیبان آنلاین برای پاسخ گویی به شما نیست.',
-    agentIsBusy: 'کاربر در حال مکالمه با فرد دیگری است.'
+    agentIsBusy: 'درخواست تماس از طرف کاربر پشتیبان رد شده است.'
 }
 const Error = {
     outOfService: 'سرویس در دسترس نیست',
     NotAllowedError: 'برای تماس صوتی نیاز به دسترسی به میکروفون است.',
-    internalServiceError: 'خطای سیستمی رخ داده است.'
+    internalServiceError: 'خطای سیستمی رخ داده است.',
+    maximumFileSizeViolation: 'اندازه فایل انتخابی نباید از 10Mb بیشتر باشد.',
+    maximumMessageLenghtViolation: 'طول پیام شما نباید بیشتر از 255 کاراکتر باشد.'
 }
 const Info = {
     startConversationNote: 'برای شروع گفتگو پیامی بفرستید'

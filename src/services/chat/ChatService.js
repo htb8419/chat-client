@@ -16,11 +16,11 @@ import sleep from "../../utils/sleep";
 import I18nMessages from "../../utils/I18nMessages";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import {NotificationTypes} from "../../utils/notify";
+import ApplicationConfig from "../../utils/ApplicationConfig";
 
 const notifyOutOfService = () => {
     notify(I18nMessages.Error.outOfService, NotificationTypes.error)
 }
-
 class ChatService {
 
     constructor() {
@@ -41,15 +41,20 @@ class ChatService {
         console.log('handleServerErrors >> ', message)
         let {blocking, errorMessage} = message
         if (blocking) {
-            buildMessage(this.user.sessionId, null, MessageTypes.TEXT, errorMessage)
+            notify(errorMessage,NotificationTypes.error)
+            /*buildMessage(this.user.sessionId, null, MessageTypes.TEXT, errorMessage)
                 .then(m => {
                     m.isMessageOut = false
                     this.addMessage(m)
-                })
+                })*/
         }
     }
 
     sendTextMessage(payload) {
+        if(payload.length>ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH){
+            notify(I18nMessages.Error.maximumMessageLenghtViolation,NotificationTypes.warn)
+            return false
+        }
         this.buildAndSendMessage(MessageTypes.TEXT, payload)
     }
 
@@ -165,8 +170,8 @@ class ChatService {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
-        await sleep(3000)
-
+        await sleep(2000)
+        //sendWebRtcResponse(false)
         initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
             sendWebRtcResponse(rtcConnection && rtcConnection.getLocalStreams())
@@ -226,7 +231,6 @@ class ChatService {
         messageState.next([...messageList])
     }
     onMessageReceived = (message) => {
-        //browserNotify(message.payload)
         this.addMessage(message)
         this.sendDelivery(message)
     }
