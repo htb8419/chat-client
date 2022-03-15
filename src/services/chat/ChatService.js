@@ -165,7 +165,7 @@ class ChatService {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
-        await sleep(3000)
+        //await sleep(2000)
 
         initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())

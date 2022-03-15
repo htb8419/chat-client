@@ -4,6 +4,7 @@ import SubjectTypes from "../../model/SubjectTypes";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
 import I18nMessages from "../../utils/I18nMessages";
+import Notify from "../../utils/BrowserNotify";
 
 let audio;
 
@@ -30,10 +31,10 @@ function VoiceCallContainer() {
         if (CallStateCodes.WAITING === voiceCallState.state) {
             playAndPauseWaitingCallAudio(true);
             window.callWaitingTimeoutRef = setTimeout(() => {
-                console.log('Waiting timeout ::::::::::::::::::::::::::')
                 updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
+                Notify(I18nMessages.Warn.callRejected)
                 window.chatService.endCall()
-            }, 3000)
+            }, 10000)
         } else if (CallStateCodes.IDLE === voiceCallState.state ||
             CallStateCodes.REJECTED === voiceCallState.state) {
             playAndPauseWaitingCallAudio(false)
@@ -91,17 +92,18 @@ function CallingTimer() {
     useEffect(() => {
         let interval = setInterval(() => {
             if (interval) {
-                setCallTime((t)=>t + 1)
+                setCallTime((t) => t + 1)
             }
         }, 1000)
         return () => {
-            interval=null
+            interval = null
             window.clearInterval(interval)
         }
     }, [])
 
     return <div>
-        <bdi>{callTime % 60} </bdi> :
+        <bdi>{callTime % 60} </bdi>
+        :
         <bdi>{Math.floor(callTime / 60)} </bdi>
     </div>
 }

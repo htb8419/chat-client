@@ -1,6 +1,8 @@
 const Warn = {
     freeAgentNoFound: 'کار پشتیبان آنلاین برای پاسخ گویی به شما نیست.',
-    agentIsBusy: 'کاربر در حال مکالمه با فرد دیگری است.'
+    agentIsBusy: 'کاربر در حال مکالمه با فرد دیگری است.',
+    noCallResponse:"عدم برقراری تماس صوتی",
+    callRejected:"برقراری تماس موفقیت آمیز نبود"
 }
 const Error = {
     outOfService: 'سرویس در دسترس نیست',
@@ -8,7 +10,8 @@ const Error = {
     internalServiceError: 'خطای سیستمی رخ داده است.'
 }
 const Info = {
-    startConversationNote: 'برای شروع گفتگو پیامی بفرستید'
+    startConversationNote: 'برای شروع گفتگو پیامی بفرستید',
+    agentCanNotAnswer:"کاربر پشتیبان در حال "
 }
 const Titles = {
     online_state: 'آنلاین',
