@@ -4,6 +4,7 @@ import SubjectTypes from "../../model/SubjectTypes";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
 import I18nMessages from "../../utils/I18nMessages";
+import ApplicationConfig from "../../utils/ApplicationConfig";
 
 let audio;
 
@@ -70,20 +71,19 @@ function CallingState({voiceCallState}) {
 
     if (CallStateCodes.WAITING === voiceCallState.state) {
         playWaitingCallAudio(true);
-        window.callWaitingTimeoutRef = setTimeout(() => {
+        createWaitingTimeout(() => {
             console.log('Waiting timeout ::::::::::::::::::::::::::')
             if (CallStateCodes.WAITING === voiceCallState.state) {
                 playWaitingCallAudio(false)
                 updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
                 window.chatService.endCall()
             }
-        }, 3000)
+        })
     } else if (CallStateCodes.IDLE === voiceCallState.state ||
         CallStateCodes.REJECTED === voiceCallState.state) {
         playWaitingCallAudio(false)
     } else if (CallStateCodes.CALLING === voiceCallState.state) {
-        window.clearTimeout(window.callWaitingTimeoutRef)
-        window.callWaitingTimeoutRef = null;
+        clearWaitingTimeout()
         playWaitingCallAudio(false)
     }
     return <div>
@@ -112,6 +112,18 @@ function CallingTimer() {
         :
         <bdi>{Math.floor(callTime / 60)} </bdi>
     </div>
+}
+
+function createWaitingTimeout(callback) {
+    clearWaitingTimeout()
+    window.callWaitingTimeoutRef = window.callWaitingTimeoutRef = setTimeout(callback, ApplicationConfig.VOICE_CALL_WAITING);
+}
+
+function clearWaitingTimeout() {
+    if (window.callWaitingTimeoutRef) {
+        window.clearTimeout(window.callWaitingTimeoutRef)
+        window.callWaitingTimeoutRef = null;
+    }
 }
 
 export default memo(VoiceCallContainer)

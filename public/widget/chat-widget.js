@@ -117,7 +117,5 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         let innerHeight = window.innerHeight
         let innerWidth = window.innerWidth;
         console.debug('window size >> ', (innerWidth + ' * ' + innerHeight))
-        //let textarea=document.getElementById("#input-message")
-        //textarea.value=innerWidth+' * '+innerHeight
     }
 }
