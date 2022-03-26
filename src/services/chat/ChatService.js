@@ -180,6 +180,10 @@ class ChatService {
         })
     }
     endCall = () => {
+        let voiceCallState=getSharedStateValue(SubjectTypes.VOICE_CALL)
+        if (voiceCallState.state===CallStateCodes.WAITING){
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_CANCEL,{})
+        }
         updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
         return closeRtcPeerConnection()
     }
@@ -205,6 +209,8 @@ class ChatService {
             this.answerToCall()
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_RESPONSE) {
             this.onWebRtcConnectionResponse(detail)
+        } else if (eventType === EventTypes.WEBRTC_END_CALL) {
+            this.endCall()
         } else if (eventType.startsWith("WEBRTC_")) {
             dispatchWebRtcEvent(eventType, detail)
         }
@@ -287,7 +293,7 @@ class ChatService {
             }
         } else {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
-            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
+            this.endCall()
         }
     }
 

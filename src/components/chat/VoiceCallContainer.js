@@ -9,6 +9,7 @@ import ApplicationConfig from "../../utils/ApplicationConfig";
 let audio;
 
 function playWaitingCallAudio(playAudio) {
+    console.log('waiting Audio >> ',playAudio)
     if (!audio) {
         audio = document.getElementById('waiting-ringtone');
     }
@@ -26,10 +27,10 @@ window.callWaitingTimeoutRef = null;
 function VoiceCallContainer() {
 
     let [voiceCallState, setVoiceCallState] = useSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
-
+    console.log('voiceCallState >> ', voiceCallState.state)
     useEffect(() => {
         return () => {
-            playWaitingCallAudio(false);
+            playWaitingCallAudio(false)
         }
     }, [])
     let [currentAgent] = useSharedState(SubjectTypes.CURRENT_AGENT, null, true)
@@ -38,6 +39,7 @@ function VoiceCallContainer() {
     let allowMakeCall = WebRtcAudioService.allowMakeCall();
 
     if (!currentAgent || allowMakeCall) {
+        playWaitingCallAudio(false)
         return null
     }
 
@@ -67,15 +69,14 @@ function VoiceCallContainer() {
 }
 
 function CallingState({voiceCallState}) {
-    console.log('voiceCallState >> ', voiceCallState.state)
+
 
     if (CallStateCodes.WAITING === voiceCallState.state) {
         playWaitingCallAudio(true);
         createWaitingTimeout(() => {
-            console.log('Waiting timeout ::::::::::::::::::::::::::')
             if (CallStateCodes.WAITING === voiceCallState.state) {
-                playWaitingCallAudio(false)
-                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
+                //playWaitingCallAudio(false)
+                //updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.REJECTED})
                 window.chatService.endCall()
             }
         })
