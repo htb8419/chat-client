@@ -183,6 +183,8 @@ class ChatService {
         let voiceCallState=getSharedStateValue(SubjectTypes.VOICE_CALL)
         if (voiceCallState.state===CallStateCodes.WAITING){
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_CANCEL,{})
+        }else if (voiceCallState.state===CallStateCodes.CALLING){
+            this.buildAndSendEvent(EventTypes.WEBRTC_END_CALL,{})
         }
         updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
         return closeRtcPeerConnection()
@@ -202,7 +204,7 @@ class ChatService {
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
         } else if (eventType === EventTypes.CHANGE_PRESENCE_STATUS) {
-            //this.onChangePeerPresenceStatus(detail)
+            this.onChangePeerPresenceStatus(detail)
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
