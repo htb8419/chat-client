@@ -21,6 +21,7 @@ import ApplicationConfig from "../../utils/ApplicationConfig";
 const notifyOutOfService = () => {
     notify(I18nMessages.Error.outOfService, NotificationTypes.error)
 }
+
 class ChatService {
 
     constructor() {
@@ -41,7 +42,7 @@ class ChatService {
         console.log('handleServerErrors >> ', message)
         let {blocking, errorMessage} = message
         if (blocking) {
-            notify(errorMessage,NotificationTypes.error)
+            notify(errorMessage, NotificationTypes.error)
             /*buildMessage(this.user.sessionId, null, MessageTypes.TEXT, errorMessage)
                 .then(m => {
                     m.isMessageOut = false
@@ -51,8 +52,8 @@ class ChatService {
     }
 
     sendTextMessage(payload) {
-        if(payload.length>ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH){
-            notify(I18nMessages.Error.maximumMessageLenghtViolation,NotificationTypes.warn)
+        if (payload.length > ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH) {
+            notify(I18nMessages.Error.maximumMessageLenghtViolation, NotificationTypes.warn)
             return false
         }
         this.buildAndSendMessage(MessageTypes.TEXT, payload)
@@ -158,11 +159,13 @@ class ChatService {
 
     startVoiceCall = () => {
         let that = this
-        initRtcPeerConnection().then(rtcConnection => {
-            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.WAITING})
-            that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
-        }).catch(error => {
-            notify(error)
+        this.getCurrentConversation().then(conversationId => {
+            initRtcPeerConnection().then(rtcConnection => {
+                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.WAITING})
+                that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+            }).catch(error => {
+                notify(error)
+            })
         })
     }
 
@@ -180,11 +183,11 @@ class ChatService {
         })
     }
     endCall = () => {
-        let voiceCallState=getSharedStateValue(SubjectTypes.VOICE_CALL)
-        if (voiceCallState.state===CallStateCodes.WAITING){
-            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_CANCEL,{})
-        }else if (voiceCallState.state===CallStateCodes.CALLING){
-            this.buildAndSendEvent(EventTypes.WEBRTC_END_CALL,{})
+        let voiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+        if (voiceCallState.state === CallStateCodes.WAITING) {
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_CANCEL, {})
+        } else if (voiceCallState.state === CallStateCodes.CALLING) {
+            this.buildAndSendEvent(EventTypes.WEBRTC_END_CALL, {})
         }
         updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
         return closeRtcPeerConnection()
@@ -287,7 +290,7 @@ class ChatService {
         console.log('message.payload.accepted >> ', payload)
         if (payload.accepted) {
             let currentVoiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
-            console.log('currentVoiceCallState >> ',currentVoiceCallState)
+            console.log('currentVoiceCallState >> ', currentVoiceCallState)
             if (CallStateCodes.WAITING === currentVoiceCallState.state) {
                 let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
                 updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)

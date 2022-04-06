@@ -15,6 +15,7 @@ const Info = {
 const Titles = {
     online_state: 'آنلاین',
     busy_state: 'در حال مکالمه',
+    call_waiting_state: 'لطفا منتظر بمانید',
     typing_state: 'در حال نوشتن...',
     disconnect_call:'قطع'
 

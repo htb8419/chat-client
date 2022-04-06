@@ -1,5 +1,5 @@
 import React, {memo, useEffect, useState} from "react"
-import {updateSharedState, useSharedState} from "../../states/sharedState";
+import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
 import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
@@ -9,7 +9,7 @@ import ApplicationConfig from "../../utils/ApplicationConfig";
 let audio;
 
 function playWaitingCallAudio(playAudio) {
-    console.log('waiting Audio >> ',playAudio)
+    console.log('waiting Audio >> ', playAudio)
     if (!audio) {
         audio = document.getElementById('waiting-ringtone');
     }
@@ -88,7 +88,7 @@ function CallingState({voiceCallState}) {
         playWaitingCallAudio(false)
     }
     return <div>
-        {CallStateCodes.WAITING === voiceCallState.state ? 'waiting' : ' - '}
+        {voiceCallState.state === CallStateCodes.WAITING && I18nMessages.Titles.call_waiting_state}
         {voiceCallState.state === CallStateCodes.CALLING && <CallingTimer/>}
     </div>
 }

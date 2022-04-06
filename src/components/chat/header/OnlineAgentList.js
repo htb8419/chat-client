@@ -1,13 +1,18 @@
 import React, {useEffect, useState} from "react";
 import ApplicationConfig from "../../../utils/ApplicationConfig";
 import XhrRequest from "../../../utils/XhrRequest";
+import UserDetailsHolder from "../../../utils/UserDetailsHolder";
 
 function OnlineAgentList() {
     let [agentList, setAgentList] = useState([])
     useEffect(() => {
         console.log('send request >> /onlineAgents')
         const ONLINE_AGENT_URL = `${ApplicationConfig.serverUrl}/onlineAgents`;
-        XhrRequest.GET(ONLINE_AGENT_URL).then(onlineAgents => {
+        let userDetail = UserDetailsHolder.getUserDetails();
+        let headers = {
+            "Authorization": `bearer ${userDetail.accessToken}`
+        }
+        XhrRequest.GET(ONLINE_AGENT_URL, headers).then(onlineAgents => {
             if (onlineAgents && onlineAgents.length > 0) {
                 setAgentList(onlineAgents)
             }

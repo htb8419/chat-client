@@ -9,7 +9,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
     ]
     const getChatClientServerInfo = () => {
-        let scripts = document.querySelectorAll("script[defer='defer']")
+        let scripts = document.querySelectorAll("script")
         let clientUrl = null
         scripts.forEach(s => {
             if (s.src.indexOf('chat-widget.js') > -1) {

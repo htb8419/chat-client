@@ -22,26 +22,30 @@ function handleWindowMessages(history, event) {
     if (eventType === 'CONNECT') {
         let {userDetail} = event.data
         if (userDetail && userDetail.accessToken) {
-            let headers = {
-                "Authorization": `bearer ${userDetail.accessToken}`
-            }
-            XhrRequest.GET("/me", headers, false).then(response => {
-                if (response) {
-                    postMessageToParent(WindowEvents.SHOW_WINDOW)
-                    let {accessToken, extraUserInfo} = userDetail
-                    let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
-                    UserDetailsHolder.setUserDetails(userDetails)
-                    history.push("/chat")
-                } else {
-                    postMessageToParent(WindowEvents.ERROR, {message: 'invalid accessToken'})
-                }
-            }).catch(err => {
-                postMessageToParent(WindowEvents.ERROR, {message: err['message'] || I18nMessages.Error.internalServiceError})
-            })
+            handleConnectMessage(userDetail, history);
         } else {
             history.push("/signup")
         }
     }
+}
+
+function handleConnectMessage(userDetail, history) {
+    let headers = {
+        "Authorization": `bearer ${userDetail.accessToken}`
+    }
+    XhrRequest.GET("/me", headers, false).then(response => {
+        if (response) {
+            postMessageToParent(WindowEvents.SHOW_WINDOW)
+            let {accessToken, extraUserInfo} = userDetail
+            let userDetails = UserDetailsHolder.buildUserDetails(accessToken, extraUserInfo)
+            UserDetailsHolder.setUserDetails(userDetails)
+            history.push("/chat")
+        } else {
+            postMessageToParent(WindowEvents.ERROR, {message: 'invalid accessToken'})
+        }
+    }).catch(err => {
+        postMessageToParent(WindowEvents.ERROR, {message: err['message'] || I18nMessages.Error.internalServiceError})
+    })
 }
 
 export default Home
