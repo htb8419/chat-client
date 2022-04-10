@@ -4,7 +4,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
     const CHAT_CLIENT_SERVER_INFO = [
-        {name: 'local', origin: 'http://127.0.0.1:3000', url: '/'},
+        {name: 'local', origin: 'http://localhost:3000', url: '/'},
         {name: 'test', origin: 'https://hdtest.demisco.com', url: '/client'},
         {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
     ]
@@ -32,10 +32,11 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
     }
 
     const createIframeElement = () => {
+        let iframeLoadingType = 'eager' //'(eager|lazy)'
         let iframe = document.createElement('iframe')
         iframe.title = 'chat client'
         iframe.id = 'chatWidget_chat-app-iframe'
-        iframe.loading = 'lazy'
+        iframe.loading = iframeLoadingType
         iframe.allow = "microphone 'src';display-capture 'src'"
         iframe.src = `${chatClientUrl}`
         return iframe;

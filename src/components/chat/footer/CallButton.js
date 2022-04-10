@@ -21,7 +21,7 @@ function CallButton() {
             window.chatService.startVoiceCall()
         }
     }
-    return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call" hidden={false}/>
+    return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call" hidden={true}/>
 }
 
 export default memo(CallButton)
