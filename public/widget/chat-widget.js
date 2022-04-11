@@ -62,7 +62,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
 
     const onMessage = (event) => {
         let {data, origin} = event;
-        console.log('onMessage from origin [', origin, '] event.data >> ', data.eventType)
+        console.log('onMessage from origin [', origin, '] event.data >> ', data)
         if (origin !== serverInfo.origin || !(data && data.eventType)) {
             return null
         }

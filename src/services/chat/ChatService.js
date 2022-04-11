@@ -78,13 +78,15 @@ class ChatService {
         this.buildAndSendMessage(MessageTypes.FILE, payload)
     }
 
-    buildAndSendMessage = (messageType, payload) => {
+    buildAndSendMessage = (messageType, payload,addToMessageList=true) => {
         if (!this.isReady()) {
             notifyOutOfService()
             return
         }
         buildMessage(this.user.sessionId, null, messageType, payload).then(message => {
-            this.addMessage(message)
+            if(addToMessageList) {
+                this.addMessage(message)
+            }
             this.getCurrentConversation().then(conversationId => {
                 message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
                 this.messageSender.send(message)
@@ -296,6 +298,7 @@ class ChatService {
                 updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
                 sendWebRtcOffer()
             }
+            this.buildAndSendMessage(MessageTypes.TEXT,"voice call",false)
         } else {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
             this.endCall()
