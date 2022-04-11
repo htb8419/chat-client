@@ -1,20 +1,26 @@
 import {memo} from "react";
-import {EventTypes, SubjectTypes} from "../../../model";
-import EventDispatcher from "../../../utils/EventDispatcher";
-import {getSharedStateValue} from "../../../states/sharedState";
+import {SubjectTypes, UserPresenceState} from "../../../model";
+import {useSharedState} from "../../../states/sharedState";
 import {notify} from "../../../utils";
+import I18nMessages from "../../../utils/I18nMessages";
+import {NotificationTypes} from "../../../utils/notify";
+import WebRtcAudioService from "../../../services/chat/WebRtcAudioService";
 
-function ScreenRecorderButton() {
+function CallButton() {
+
     const callEnabled = true
+    let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{});
     const handleClick = () => {
-        let presenceStatus = getSharedStateValue(SubjectTypes.PEER_PRESENCE_STATUS)
-        if (presenceStatus && presenceStatus === 'BUSY') {
-            notify('agent is calling', 'warn')
+        if (!WebRtcAudioService.allowMakeCall()) {
+            return;
+        }
+        if (agentPresenceState && agentPresenceState === UserPresenceState.BUSY) {
+            notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
         } else if (callEnabled) {
-            EventDispatcher.dispatchEvent(EventTypes.START_VOICE_CALL)
+            window.chatService.startVoiceCall()
         }
     }
-    return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call"/>
+    return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call" hidden={false}/>
 }
 
-export default memo(ScreenRecorderButton)
+export default memo(CallButton)

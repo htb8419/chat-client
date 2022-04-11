@@ -1,9 +1,7 @@
-import {getSharedState, getSharedStateValue} from '../../states/sharedState'
-import MessageTypes from "../../model/MessageTypes"
+import {getSharedState, getSharedStateValue, updateSharedState} from '../../states/sharedState'
+import {ConnectionStates, EventTypes, MessageHeaders, MessageTypes, SubjectTypes, UserPresenceState} from "../../model"
 import StateNames from "../../model/SubjectTypes"
-import SubjectTypes from "../../model/SubjectTypes"
 import UserDetailsHolder from "../../utils/UserDetailsHolder"
-import {ConnectionStates, EventTypes, MessageHeaders} from "../../model"
 import createStompClient from "./StompClient"
 import MessageSender from "./MessageSender"
 import buildMessage from "./buildMessage"
@@ -14,10 +12,14 @@ import XhrRequest from "../../utils/XhrRequest";
 import EventDispatcher from "../../utils/EventDispatcher"
 import {closeRtcPeerConnection, dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer} from "./WebRtcConnection"
 import {notify} from "../../utils";
-import browserNotify from '../../utils/BrowserNotify'
+import sleep from "../../utils/sleep";
+import I18nMessages from "../../utils/I18nMessages";
+import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
+import {NotificationTypes} from "../../utils/notify";
+import ApplicationConfig from "../../utils/ApplicationConfig";
 
-const notifyServiceIsNotReady = () => {
-    notify('سرویس قادر به پاسخگویی نیست')
+const notifyOutOfService = () => {
+    notify(I18nMessages.Error.outOfService, NotificationTypes.error)
 }
 
 class ChatService {
@@ -34,24 +36,26 @@ class ChatService {
                 EventDispatcher.registerEventListener(EventTypes.SERVER_EXCEPTION, this.handleServerErrors)
                 this.stopServiceFlag = false
             }).catch(() => this.stopServiceFlag = true)
-        if (!UserDetailsHolder.isCustomerUser()) {
-            initRtcPeerConnection()
-        }
     }
 
     handleServerErrors = (message) => {
         console.log('handleServerErrors >> ', message)
         let {blocking, errorMessage} = message
         if (blocking) {
-            buildMessage(this.user.username, null, MessageTypes.TEXT, errorMessage)
+            notify(errorMessage, NotificationTypes.error)
+            /*buildMessage(this.user.sessionId, null, MessageTypes.TEXT, errorMessage)
                 .then(m => {
                     m.isMessageOut = false
                     this.addMessage(m)
-                })
+                })*/
         }
     }
 
     sendTextMessage(payload) {
+        if (payload.length > ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH) {
+            notify(I18nMessages.Error.maximumMessageLenghtViolation, NotificationTypes.warn)
+            return false
+        }
         this.buildAndSendMessage(MessageTypes.TEXT, payload)
     }
 
@@ -74,13 +78,15 @@ class ChatService {
         this.buildAndSendMessage(MessageTypes.FILE, payload)
     }
 
-    buildAndSendMessage = (messageType, payload) => {
+    buildAndSendMessage = (messageType, payload,addToMessageList=true) => {
         if (!this.isReady()) {
-            notifyServiceIsNotReady()
+            notifyOutOfService()
             return
         }
-        buildMessage(this.user.username, null, messageType, payload).then(message => {
-            this.addMessage(message)
+        buildMessage(this.user.sessionId, null, messageType, payload).then(message => {
+            if(addToMessageList) {
+                this.addMessage(message)
+            }
             this.getCurrentConversation().then(conversationId => {
                 message.headers[MessageHeaders.CONVERSATION_ID] = conversationId
                 this.messageSender.send(message)
@@ -91,13 +97,16 @@ class ChatService {
     }
 
     buildAndSendEvent = (eventType, payload) => {
+        if (EventTypes.TYPING_STATE === eventType && !this.conversationService.isOpenConversation()) {
+            return;
+        }
         if (!this.isReady()) {
-            notifyServiceIsNotReady()
+            notifyOutOfService()
             return
         }
         this.getCurrentConversation().then(conversationId => {
             let headers = {[MessageHeaders.EVENT_TYPE]: eventType}
-            buildMessage(this.user.username, conversationId, MessageTypes.EVENT, payload, headers)
+            buildMessage(this.user.sessionId, conversationId, MessageTypes.EVENT, payload, headers)
                 .then(this.messageSender.send)
         })
     }
@@ -140,6 +149,7 @@ class ChatService {
         }
 
         return this.conversationService.getConversation().then(conversationInfo => {
+            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true)
             this.dispatchEvent(EventTypes.OPEN_CONVERSATION, conversationInfo)
             return this.conversationService.getCurrentConversationId()
         })
@@ -148,32 +158,47 @@ class ChatService {
         return !this.stopServiceFlag && this.stompClient &&
             this.stompClient.connected
     }
-    sendWebRtcOffer = () => {
 
+    startVoiceCall = () => {
+        let that = this
+        this.getCurrentConversation().then(conversationId => {
+            initRtcPeerConnection().then(rtcConnection => {
+                updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.WAITING})
+                that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
+            }).catch(error => {
+                notify(error)
+            })
+        })
     }
-    call = () => {
-        sendWebRtcOffer()
-    }
-    endCall = () => {
-        return closeRtcPeerConnection()
-    }
-    answerToCall = (payload) => {
+
+    answerToCall = async (payload) => {
         const sendWebRtcResponse = (accepted) => {
             this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_RESPONSE, {accepted})
         }
-       /* if (!payload.accepted) {
-            return 0
-        }*/
-        return initRtcPeerConnection().then((rtcConnection) => {
+        await sleep(2000)
+        //sendWebRtcResponse(false)
+        initRtcPeerConnection().then((rtcConnection) => {
             console.log('initRtcPeerConnection     >>>>>>>>>>>>>>', rtcConnection, rtcConnection.getLocalStreams())
             sendWebRtcResponse(rtcConnection && rtcConnection.getLocalStreams())
         }).catch((err) => {
-            sendWebRtcResponse(true)
+            sendWebRtcResponse(false)
         })
+    }
+    endCall = () => {
+        let voiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+        if (voiceCallState.state === CallStateCodes.WAITING) {
+            this.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_CANCEL, {})
+        } else if (voiceCallState.state === CallStateCodes.CALLING) {
+            this.buildAndSendEvent(EventTypes.WEBRTC_END_CALL, {})
+        }
+        updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.IDLE})
+        return closeRtcPeerConnection()
     }
     dispatchEvent = (eventType, detail) => {
         console.log('dispatchEvent >> ', eventType, detail)
-        if (eventType === EventTypes.MESSAGE_DELIVERY) {
+        if (eventType === EventTypes.TYPING_STATE) {
+            EventDispatcher.dispatchEvent(EventTypes.TYPING_STATE, detail)
+        } else if (eventType === EventTypes.MESSAGE_DELIVERY) {
             this.onMessageDelivery(detail)
         } else if (eventType === EventTypes.MESSAGE_RECEIVED) {
             this.onMessageReceived(detail)
@@ -184,13 +209,15 @@ class ChatService {
         } else if (eventType === EventTypes.SESSION_CONNECTED) {
             this.subscribeTopic()
         } else if (eventType === EventTypes.CHANGE_PRESENCE_STATUS) {
-            //this.onChangePeerPresenceStatus(detail)
+            this.onChangePeerPresenceStatus(detail)
         } else if (eventType === EventTypes.CHANGE_CONNECTION_STATE) {
             this.onChangeConnectionState(detail)
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_REQUEST) {
             this.answerToCall()
         } else if (eventType === EventTypes.WEBRTC_CONNECTION_RESPONSE) {
             this.onWebRtcConnectionResponse(detail)
+        } else if (eventType === EventTypes.WEBRTC_END_CALL) {
+            this.endCall()
         } else if (eventType.startsWith("WEBRTC_")) {
             dispatchWebRtcEvent(eventType, detail)
         }
@@ -217,7 +244,6 @@ class ChatService {
         messageState.next([...messageList])
     }
     onMessageReceived = (message) => {
-        //browserNotify(message.payload)
         this.addMessage(message)
         this.sendDelivery(message)
     }
@@ -234,6 +260,8 @@ class ChatService {
             }
         } else {
             console.log('setCurrentConversation > ', message.payload)
+            getSharedState(SubjectTypes.VOICE_CALL, new VoiceCallState(), true)
+            getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true)
             this.conversationService.setCurrentConversation(message.payload)
         }
     }
@@ -248,14 +276,11 @@ class ChatService {
     }
     onChangePeerPresenceStatus = ({presenceStatus}) => {
         console.log('change agent presenceStatus ', presenceStatus)
-        let sharedState = getSharedState(SubjectTypes.PEER_PRESENCE_STATUS, {presenceStatus}, true)
-        if (sharedState.value !== presenceStatus) {
-            sharedState.next(presenceStatus)
-        }
+        updateSharedState(SubjectTypes.PEER_PRESENCE_STATUS, presenceStatus)
     }
     onChangeConnectionState = ({connectionState, tryCount}) => {
         if (connectionState === ConnectionStates.DISCONNECTED) {
-            notify('ارتباط با سرور قطع شد!', 'warn')
+            notifyOutOfService()
         }
         getSharedState(SubjectTypes.CONNECTION_STATE)
             .next({
@@ -264,11 +289,19 @@ class ChatService {
             })
     }
     onWebRtcConnectionResponse = ({payload}) => {
-        console.log('message.payload.accepted >> ',payload)
+        console.log('message.payload.accepted >> ', payload)
         if (payload.accepted) {
-            sendWebRtcOffer()
+            let currentVoiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+            console.log('currentVoiceCallState >> ', currentVoiceCallState)
+            if (CallStateCodes.WAITING === currentVoiceCallState.state) {
+                let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
+                updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
+                sendWebRtcOffer()
+            }
+            this.buildAndSendMessage(MessageTypes.TEXT,"voice call",false)
         } else {
-            EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {desc: 'unknown'})
+            notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
+            this.endCall()
         }
     }
 

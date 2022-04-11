@@ -4,9 +4,9 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width"/>
     <link href="%PUBLIC_URL%/static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet"/>
-    <link href="%PUBLIC_URL%/static/css/animation.css?v=140007201100" rel="stylesheet"/>
-    <link href="%PUBLIC_URL%/static/css/fa-light.css?v=140007201100" rel="stylesheet"/>
-    <link href="%PUBLIC_URL%/static/css/chat-client.css?v=140007201100" rel="stylesheet"/>
+    <link href="%PUBLIC_URL%/static/css/animation.css?v=140101141015" rel="stylesheet"/>
+    <link href="%PUBLIC_URL%/static/css/fa-light.css?v=140101141015" rel="stylesheet"/>
+    <link href="%PUBLIC_URL%/static/css/chat-client.css?v=140101141015" rel="stylesheet"/>
 
     <meta name="theme-color" content="#000000"/>
     <meta name="description" content="help desk client"/>
@@ -30,9 +30,13 @@
 <body>
 <noscript>You need to enable JavaScript to run this app.</noscript>
 
-<script src="%PUBLIC_URL%/static/js/sockjs-1.5.2.min.js" type="application/javascript"></script>
-<script src="%PUBLIC_URL%/static/js/stomp-1.7.1.min.js" type="application/javascript"></script>
+<script src="%PUBLIC_URL%/static/js/sockjs-1.5.2.min.js?v=140101141015" type="application/javascript"></script>
+<script src="%PUBLIC_URL%/static/js/stomp-1.7.1.min.js?v=140101141015" type="application/javascript"></script>
 <audio autoplay controls hidden id="audioElement"></audio>
+
+<audio id="waiting-ringtone" loop controls  hidden preload="none" >
+    <source src="%PUBLIC_URL%/static/waiting-ringtone.mp3?v=140101141015" type="audio/mp3" >
+</audio>
 <div id="root"></div>
 <!--
   This HTML file is a template.

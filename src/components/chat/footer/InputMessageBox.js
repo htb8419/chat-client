@@ -2,6 +2,10 @@ import {memo, useEffect, useRef} from "react";
 import useCustomEvent from "../../../states/useCustomEvent";
 import {ConnectionStates, EventTypes, SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
+import I18nMessages from "../../../utils/I18nMessages";
+
+let typingTimer,
+    timeoutVal = 2000, isTyping = false;
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
@@ -13,16 +17,34 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         let disabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
         textareaRef.current.disabled = disabled
         textareaRef.current.readonly = disabled
-        if(!disabled){
+        if (!disabled) {
             textareaRef.current.focus()
         }
     }, [connectionState])
+
     const keyPressHandler = (event) => {
         if ((event.code === 'Enter' || event.code === 'NumpadEnter') && !event.shiftKey) {
             event.preventDefault()
             sendTextMessage()
+        } else if (!isTyping) {
+            isTyping = true;
+            window.clearTimeout(typingTimer);
+            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'TYPING'})
         }
     }
+
+    const keyUpHandler = () => {
+        if (typingTimer) {
+            window.clearTimeout(typingTimer)
+        }
+        typingTimer = window.setTimeout(() => {
+            if (isTyping) {
+                isTyping = false;
+                window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'STOPPED_TYPING'})
+            }
+        }, timeoutVal);
+    }
+
     const clipboardPasteHandler = (event) => {
         let items = event.clipboardData.items;
         if (items && items.length > 0) {
@@ -54,11 +76,12 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     return <textarea id="input-message"
                      autoFocus={true}
                      className="chat-input-message" name="chat_message"
-                     placeholder="برای شروع گفتگو پیامی ارسال کنید"
+                     placeholder={I18nMessages.Info.startConversationNote}
                      ref={textareaRef}
                      value={value}
                      onChange={e => setValue(e.target.value)}
                      onKeyPress={keyPressHandler}
+                     onKeyUp={keyUpHandler}
                      onPaste={clipboardPasteHandler}>
     </textarea>
 }

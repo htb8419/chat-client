@@ -1,7 +1,9 @@
-import {EventTypes} from "../../model"
-import translateErrors,{ERROR_MESSAGES} from "../../utils/translateErrors"
+import {EventTypes, SubjectTypes} from "../../model"
+import I18nMessages from "../../utils/I18nMessages"
 import notify from "../../utils/notify";
 import EventDispatcher from "../../utils/EventDispatcher";
+import {CallStateCodes} from "../../model/VoiceCallState";
+import {updateSharedState} from "../../states/sharedState";
 
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
@@ -21,7 +23,7 @@ const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
 const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
 let rtcConnection = null, rtcRtpSender = null
 
-const closeRtcPeerConnection = (force=false) => {
+const closeRtcPeerConnection = (force = false) => {
     console.log('closeRtcPeerConnection  >> ', new Date())
     if (rtcConnection) {
         removeAudioElement()
@@ -29,8 +31,8 @@ const closeRtcPeerConnection = (force=false) => {
         rtcConnection.close()
         rtcConnection = null;
     }
-    if(!force){
-        EventDispatcher.dispatchEvent(EventTypes.END_VOICE_CALL,{})
+    if (!force) {
+
     }
 }
 
@@ -61,20 +63,23 @@ const createAudioElement = () => {
 const handleRtcErrors = error => {
     let errorMessage;
     if (error.name) {
-        errorMessage = translateErrors(error.name);
+        errorMessage = error.name
         if (!errorMessage) {
             errorMessage = error.name + ": " + error.message
         }
-    }else {
-        translateErrors(ERROR_MESSAGES.unknownError)
+    } else {
+        errorMessage = I18nMessages.Error.internalServiceError
     }
 
-    notify(errorMessage,'error');
+    notify(errorMessage, 'error');
     //throw error
 }
 
-const initRtcPeerConnection = () => {
-    closeRtcPeerConnection(true)
+const initRtcPeerConnection = async () => {
+    // closeRtcPeerConnection(true)
+    if (rtcConnection) {
+        return rtcConnection
+    }
     console.log('create new RtcPeerConnection')
     const setUserMedia = (stream) => {
         rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
@@ -98,16 +103,16 @@ const initRtcPeerConnection = () => {
         rtcConnection.onconnectionstatechange = (event) => {
             switch (rtcConnection.connectionState) {
                 case "connected":
-                    console.log('connected')
+                    console.log('WebRTC connected')
                     break;
                 case "disconnected":
-                    closeRtcPeerConnection()
+                    window.chatService.endCall()
                     break;
                 case "failed":
-                    closeRtcPeerConnection()
+                    window.chatService.endCall()
                     break;
                 case "closed":
-                    console.log('closed')
+                    window.chatService.endCall()
                     break;
             }
         }
@@ -121,7 +126,6 @@ const initRtcPeerConnection = () => {
 function sendWebRtcOffer() {
     initRtcPeerConnection().then(rtcConnection => {
         console.log('sendWebRtcOffer >> ', rtcConnection)
-
         rtcConnection.createOffer({iceRestart: true}).then(offer => {
             sendEvent(EventTypes.WEBRTC_OFFER, offer)
             rtcConnection.setLocalDescription(offer)
@@ -130,7 +134,7 @@ function sendWebRtcOffer() {
         })
     }).catch(error => {
         //handleRtcErrors(error)
-        EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL,{})
+        EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {})
     })
 }
 
@@ -150,7 +154,7 @@ function onOffer(offer) {
 }
 
 function onRTCIceCandidate(iceCandidate) {
-    if (iceCandidate && rtcConnection.currentRemoteDescription) {
+    if (iceCandidate && rtcConnection && rtcConnection.currentRemoteDescription) {
         rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate)).catch((err) => {
             console.error("error onRTCIceCandidate >>  ", err, " variables [ ", rtcConnection, " ]")
         })

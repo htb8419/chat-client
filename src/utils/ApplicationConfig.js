@@ -18,4 +18,8 @@ export default class ApplicationConfig {
         return `${CHAT_SERVER_URL}/file`
     }
 
+    static VOICE_CALL_WAITING = 10000
+    static MAX_FILE_SIZE = 10 * 1024 * 1024
+    static MAX_TEXT_MESSAGE_LENGTH = 255
+
 }

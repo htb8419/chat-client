@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<div id="status"></div>
+<label for="typer">Type : </label>
+<input  id="typer" type="text"/>
+<script>
+    window.onload = () => {
+        let timer,
+            timeoutVal = 3000, typing = false; // time it takes to wait for user to stop typing in ms
+
+        const status = document.getElementById('status');
+        const typer = document.getElementById('typer');
+
+        typer.addEventListener('keypress', handleKeyPress);
+        typer.addEventListener('keyup', handleKeyUp);
+
+        // when user is pressing down on keys, clear the timeout
+        function handleKeyPress(e) {
+            if (!typing) {
+                typing = true;
+                window.clearTimeout(timer);
+                status.innerHTML = 'Typing...';
+            }
+        }
+
+        // when the user has stopped pressing on keys, set the timeout
+        // if the user presses on keys before the timeout is reached, then this timeout is canceled
+        function handleKeyUp(e) {
+            typing = false;
+            window.clearTimeout(timer); // prevent errant multiple timeouts from being generated
+            timer = window.setTimeout(() => {
+                status.innerHTML = 'Online';
+            }, timeoutVal);
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,29 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head dir="ltr">
+    <title>chat client demo</title>
     <meta charset="UTF-8">
-    <title>Title</title>
-    <script src="./static/js/sockjs-1.5.2.js" type="application/javascript"></script>
+    <link href="https://hdtest.demisco.com/client/static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet"
+          type="text/css">
+
+    <script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140012171250"
+            type="application/javascript"></script>
+    <style>
+        body {
+            background-color: #15AABe !important;
+            overflow: auto;
+        }
+    </style>
 </head>
-<body>
+<body dir="ltr">
 
-<script>
+<main>
+    <div class="container-fluid">
+        <form class="row g-3" style="margin: 5rem 10rem">
+            <div class="col-md-6">
+                <label class="form-label" for="inputEmail4">Email</label>
+                <input class="form-control" id="inputEmail4" type="email">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="inputPassword4">Password</label>
+                <input class="form-control" id="inputPassword4" type="password">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="inputAddress">Address</label>
+                <input class="form-control" id="inputAddress" placeholder="1234 Main St" type="text">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="inputAddress2">Address 2</label>
+                <input class="form-control" id="inputAddress2" placeholder="Apartment, studio, or floor" type="text">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="inputCity">City</label>
+                <input class="form-control" id="inputCity" type="text">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="inputState">State</label>
+                <select class="form-select" id="inputState">
+                    <option selected>Choose...</option>
+                    <option>...</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="inputZip">Zip</label>
+                <input class="form-control" id="inputZip" type="text">
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" id="gridCheck" type="checkbox">
+                    <label class="form-check-label" for="gridCheck">
+                        Check me out
+                    </label>
+                </div>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="button">Sign in</button>
+            </div>
+        </form>
+    </div>
+</main>
 
-    let accessToken='eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiUFJPRFVDVFMiOlsiUkFTQV9IQ1AiXSwiT1dORVJfSUQiOjEsIlNJRCI6InpxcjR6MWQ4biJ9LCJ1c2VyX25hbWUiOiJoLnRheWViaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiNDA4MTMxOTEtNTU1Ny00Y2NjLWJkODUtZTk2YThjOTE1MDQ5IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.C_ugBfGkEnWsEZww8gkCSMph6YKka5BPIhpNIpXUIeArr-xB-077lkKoGSSaSKoXnLbIgRhBPzpp655XF0JH5VfxiKOHm3GxGGxqvmjutTun8vr9aUi-fNH8jqzgTZ7mpyHbrzrqh7aBuH19OB1tJl1mwqL55O-nK5riZ9jU4qOABAi7yfLPYfyGBNxxHk7UAtxeO2eRrGQeQhSEFhwnxmiIrJKG_6mTZp0ybkyVEw8snGNfgIv2_b0yPS9GPWYoRIYmlj5s6rznGrGxOkLhuGV8GnMzox3FFLwYsdvWurCK2iYLPwm4cDzRkaYqp_OdsmbPq-tG8UPgQUb01OkCLw'
-    let headers = {
-        "Authorization": `bearer ${accessToken}`,
-        'content-type': 'application/json',
-        credentials: "same-origin"
+<script type="application/javascript">
+
+    window.onload = async () => {
+        let currentUsername = getUserName();
+        let extraUserInfo = getExtraUserInfo()
+        if (currentUsername) {
+            initializeChatWidget({
+                accessTokenResolver: accessTokenResolver.bind(null, currentUsername),
+                extraUserInfo
+            })
+            const sleep = m => new Promise(r => setTimeout(r, m))
+            await sleep(500)
+            document.getElementById('chatWidget_primary-btn').click()
+        }
     }
-    let server='https://127.0.0.1:9000'
-      fetch(`${server}/me`,{headers}).then(response=>response.json()).then(payload=>{
-          console.log('me >>> ',{...payload})
-          fetch(`${server}/onlineAgents`,{credentials: "include",headers:{
-                  credentials: "same-origin"
-              }}).then(response=>response.json()).then(onlineagents=>{
-              console.log('onlineagents >>> ',onlineagents)
-          })
-      })
+
+    /*-------------Third-Party App---------*/
+    function getUserName() {
+        let username = sessionStorage.getItem("username");
+        if (username) {
+            return username
+        }
+        username = prompt("Please enter username", "");
+
+        if (username) {
+            sessionStorage.setItem("username", username);
+            document.title = 'user : ' + username;
+            return username;
+        }
+
+    }
+
+    function getExtraUserInfo() {
+        return [
+            {
+                key: 'MainInsured-NationalCode', value: 12245686
+            },
+            {
+                key: 'NationalCode', value: 1224586999
+            },
+            {
+                key: 'Age', value: 12
+            },
+            {
+                key: 'Weight', value: 30
+            },
+            {
+                key: 'Height', value: 140
+            },
+            {
+                key: 'path', value: document.location.href
+            }
+        ]
+    }
+
+    async function accessTokenResolver(username) {
+        const userAccessTokens = {
+            "ota": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlNJRCI6ImdleXdsM21weCIsIlBST0RVQ1RTIjpbIk9UQSJdfSwidXNlcl9uYW1lIjoiY3VzdG9tZXItMiIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiMmUxODU4MmItMDE4OC00MmQ2LTkxYzQtZDgyNGE0Y2JhYWI5IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnQiLCJzY29wZSI6WyJ1c2VySW5mbyJdfQ.DjqJeMpgzRWngOvwwrAsdOfalutGRkA7wvd9qRng1vBlTZAolmjbIdesELCdH7QcHVnC5Ukk3CTJ02Py-jjyvHjfVT-vcU5vIqheuUIdYNSDsXdKVMd5OUCzpeE8U32UV4NzKMuM7uJjFtDthlpAi_ZQGxGcjIrCmAOlP8OUus7NrAnIC_S0IeZRxZXN5W02_o_KIAoLuVNrX8aifhfA9h3RJ5UzAw2LIajnghBa_59T4WHPjrMFHcdHDBDrWPCOMiealS7EEesI9xsAH7xvcqhHgo5KA_Zl21DqZEvw6pKggC_XIV-y6DzJOPwSyP1IRcKQAhOQLKfJkC8UjrZu7g",
+            "h": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiUFJPRFVDVFMiOlsiUkFTQV9IQ1AiXSwiT1dORVJfSUQiOjEsIlNJRCI6InpxcjR6MWQ4biJ9LCJ1c2VyX25hbWUiOiJoLnRheWViaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiNDA4MTMxOTEtNTU1Ny00Y2NjLWJkODUtZTk2YThjOTE1MDQ5IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.C_ugBfGkEnWsEZww8gkCSMph6YKka5BPIhpNIpXUIeArr-xB-077lkKoGSSaSKoXnLbIgRhBPzpp655XF0JH5VfxiKOHm3GxGGxqvmjutTun8vr9aUi-fNH8jqzgTZ7mpyHbrzrqh7aBuH19OB1tJl1mwqL55O-nK5riZ9jU4qOABAi7yfLPYfyGBNxxHk7UAtxeO2eRrGQeQhSEFhwnxmiIrJKG_6mTZp0ybkyVEw8snGNfgIv2_b0yPS9GPWYoRIYmlj5s6rznGrGxOkLhuGV8GnMzox3FFLwYsdvWurCK2iYLPwm4cDzRkaYqp_OdsmbPq-tG8UPgQUb01OkCLw",
+            "s": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlBST0RVQ1RTIjpbIlJBU0FfSENQIl0sIlNJRCI6ImtyYXlta3pqeCJ9LCJ1c2VyX25hbWUiOiJzLmJpamFuaSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQ1VTVE9NRVIiXSwianRpIjoiYWJjMzFmNWItNWIwOS00NGY5LTk0YjEtMzkxZmJmZjE5NTI3IiwiY2xpZW50X2lkIjoiZGVtaXNDbGllbnRJZCIsInNjb3BlIjpbImN1c3RvbWVyVXNlckluZm8iXX0.KaZa8XlBtGegB6XWClc7tcqLlVcEZ1TQnmFabUzVtBZ8eVKFcPghpof9fk0JMP5jDZ1MtNk7_ijt5QT5V_lU8FgJpWYcnMW6_mO-6f_eoe4T0WFKgoVcO7fJzrk2udNGyzhwsgu5eJ9-w1OXlJ4u0XzgaZQzWe5KTN4_b0yKGSmm7gv3iaV7atmPfZNMgAVbI0Pk2qXo3gTuGMuQRRoFj4kcbi4zxUXyFJoDhuWqYcFlRkILpLtJ44z_bLAPwMUxIflKLfDoe9Vi79WHVBjFufgFzrlEbS8A_88CwefL5H49by5s8wGmHqM3rKpPK2UBI53DUM7Jiujml3SLZ5LQSA",
+            "m": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlNJRCI6Im1lZXZiamU5diIsIlBST0RVQ1RTIjpbIlJBU0FfSU5SIl19LCJ1c2VyX25hbWUiOiJtX2doYWRlcmkiLCJhdXRob3JpdGllcyI6WyJST0xFX0NVU1RPTUVSIl0sImp0aSI6IjJiMWYyOGEzLWFjYmYtNDZmNS1iMzIxLThjYjgwOWE5OTg4MSIsImNsaWVudF9pZCI6ImRlbWlzQ2xpZW50SWQiLCJzY29wZSI6WyJjdXN0b21lclVzZXJJbmZvIl19.lRNHWEpt-wWom3pPh5gAUy6wow7mec-ATpFzxt_R15tjZ6iUSIIcJ80agSbNT9zmKppKIsCuw7oA-UWkYXC5PLdAF7PWjMddBJphvp_QMPP8XxsFzw6tFHmK4Kuq-o6-1UEMjbcmGAfFPoaaKqTrjEPNVGyoZQWnobTdo1zyS9_hGtI9YydC5yncVd0MEoOTVmQwvoRttUQ1FfNd0L3di94XBGCH2ZjvNPN5AQnEKL7thVegLzEAtVP8xVnE0mWKp415D2KJEV7DourdWzSiSqTVY0l46HRu1locgJOIXffOj3iD2vMaFETXdLNOmpnQ9Q1LzDV9Xz9xLlYmqphyKw",
+
+            "a1": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoieTZrZGV2bmF2IiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2KjYsdmI2YXZhtivIiwiUFJPRFVDVFMiOlsiUkFTQV9IQ1AiLCJSQVNBX0lOUiIsIlJBU0FfU1NPIl0sIlVTRVJfSUQiOjJ9LCJ1c2VyX25hbWUiOiJkbXMtYWdlbnQtMSIsImF1dGhvcml0aWVzIjpbIlJPTEVfQUdFTlQiXSwianRpIjoiYjM1NWQ3NTctMmFkZi00Yjk3LThmNjItNThjNzFmYTI5ZGU3IiwiY2xpZW50X2lkIjoid2ViLXVpIiwic2NvcGUiOlsidXNlcl9pbmZvIl19.G0jgPqdK7XT_PWfjCuqPday0FGMrF5iHeQ1sWDg4JpyHYuBeJ7BTti4tB0PHqWRvHvJ7VrXP3mQ6NPhvUHzpRTTonyDQaOqJzEqhk6EwzJ3SeX6HNAB_oIYYp0C3CT5uu7HS4VLTUaN82FG1MoK8Ws-ApyOPhfvNmd6mf1ivJWd-hCwW4Ta50UW4wY6SyAeTqdsZtEpg27ozSA8Q5U2k9LhTNuIJtMgc-3yQVb_CWwIeb_xRMOF1Pu7NRTjuy2bQQ0WOxVovI9dm8DEUjePpGzNQFEkfa102fUC965cq98i8jBrCbW9MiODzImnONm1PtWsQmGiawhp1M7XkrN5urA",
+            "a2": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoibnJqbDQ5ZW9kIiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2LfbjNio24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6M30sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0yIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiJjYWZiOTE3Mi0zNTA4LTQxOWQtODk4NS02OTZhMjU1ZTBlMzUiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.gboks7Z3LDDVusSio7KHp6VRFadZMJrJ8qVSvb9eqCyVdGsPOgWPOXCYHZ5QIdLtmB3KLy_OPntJZOxBjyJYOHBSQ3v9bGEC75L3lMaQG104igfe8wJbi_b5_rRpNMBan8T5OHu_oTop8i6SDOy9SMrE8Wiz08tEiNvaplOxCesCQ2AisOVDdt_lCtMbauw-VCcVirGWVU5kz_BAbE0YKfVCbyWt0J5x88VxWyt19djKrPoV0v36Urn76AvJDaP-lxRRKpjfsOPvzj2Ao4bV0Ihyr1M-bE2-GtMPtVMPQxAXZgHGliUwDD-zvUCtWa5f5hy7l5P_UbfpjFJu6hqUIw",
+            "a3": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoib3B3ajNub2d4IiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2KLZgtin2KzYp9mG24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6NH0sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0zIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiI0ODYzYmEyZi04MWExLTQ4NDQtODFlOC04MDMxMDEzMzhmYjEiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.cqhvyYnG5xbycLWeEiwumZJuZqivc-Tg3gKy-2Ir5qy1oWA3RzFoepb2XWjlGFa8I_jHZO5T9cGgAfZlKJRZgbwXVwLZuv5enz8uXb1f2Dz6Dc_VyXUu1byuMdiFjvb-QiGqsfmayOUPmJy4Rp9VbIyt6Gy1PjM19oTnZJkhYaitNKxRFKwqtPXKh7MsOhexxhw5SqAiKk0DJtQgEbBeWkiT0Dtlz1yWt3gaG-RRfkMXxbNJ4j4vPj2UfYnVe8HLP_Jn9AHT2z0UHi0-J1CMRe0w3VDCEPMjjpGtHeSQfCNYuG1H4O7LCG9RFEhPKxvNljqxC4mRTExgkPhapCLUKw"
+        };
+        return new Promise(resolve => {
+            setTimeout(() => {
+                resolve(userAccessTokens[username]);
+            }, 200)
+        })
+
+    }
+
 </script>
+
+
 </body>
 </html>
