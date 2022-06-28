@@ -1,4 +1,15 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl}) {
+function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl, options}) {
+    const DEFAULT_HORIZONTAL_ALIGN_VALUE = '2rem'
+    const DEFAULT_CHAT_WIDGET_CONFIGS = {
+        horizontalAlign: 'right',
+        containerId: null,
+        showWidget: true,
+        position:{
+            alignTo:'left',
+            leftSpacing:'1rem',
+            bottomSpacing:'1rem'
+        }
+    }
     const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
         <span class="fal fa-comment-alt-dots fa-mid"
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
@@ -22,6 +33,13 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         }
         return serverInfo
     }
+
+    options = {
+        ...DEFAULT_CHAT_WIDGET_CONFIGS,
+        ...options
+    }
+
+
     const serverInfo = getChatClientServerInfo()
     console.info('connect to server >> ', serverInfo)
     let userDetail;
@@ -39,6 +57,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         iframe.loading = iframeLoadingType
         iframe.allow = "microphone 'src';display-capture 'src'"
         iframe.src = `${chatClientUrl}`
+        iframe.style[options.horizontalAlign] = DEFAULT_HORIZONTAL_ALIGN_VALUE
         return iframe;
     }
     const loadChatClient = () => {
@@ -100,18 +119,28 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
     let chatWidgetCss = document.createElement('link');
     chatWidgetCss.href = `${chatClientUrl}/static/css/chat-widget.css?v=140008251100`
     chatWidgetCss.rel = "stylesheet"
-    chatWidgetCss.onload = () => {
-        document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
-        let primaryBtn = document.querySelector('#chatWidget_primary-btn');
-        if (primaryBtn) {
+    if (options.showWidget) {
+        chatWidgetCss.onload = () => {
+            document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)
+            let primaryBtn = document.querySelector('#chatWidget_primary-btn');
+            if (!primaryBtn) {
+                console.error("chatWidget >>> widgetButton not found!")
+                return 0;
+            }
+            primaryBtn.style[options.horizontalAlign] = DEFAULT_HORIZONTAL_ALIGN_VALUE
             primaryBtn.onclick = () => {
+                let targetElement = options.containerId ?
+                    document.getElementById(options.containerId) : document.body
+
                 iframeElement = createIframeElement()
                 iframeElement.onload = loadChatClient
-                document.body.appendChild(iframeElement)
+                targetElement.appendChild(iframeElement)
             }
             window.addEventListener('message', onMessage, false)
+
         }
     }
+
     document.head.appendChild(chatWidgetCss)
 
     window.onresize = () => {

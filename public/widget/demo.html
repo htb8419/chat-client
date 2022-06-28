@@ -7,7 +7,7 @@
           type="text/css">
 
     <!--Local Environment-->
-<script defer="defer" src="http://127.0.0.1:3000/widget/chat-widget.js?140101141015"
+    <script defer="defer" src="http://127.0.0.1:3000/widget/chat-widget.js?140101141015"
             type="application/javascript"></script>
 
 
@@ -23,12 +23,20 @@
             background-color: #15AABe !important;
             overflow: auto;
         }
+        .iframe-container {
+            width: 400px;
+            height: 700px;
+            border: #6a1a21 solid 1px;
+        }
     </style>
 </head>
 <body dir="ltr">
 
 <main>
     <div class="container-fluid">
+        <div id="iframe-container" class="iframe-container" hidden>
+
+        </div>
         <form class="row g-3" style="margin: 5rem 10rem">
             <div class="col-md-6">
                 <label class="form-label" for="inputEmail4">Email</label>
@@ -84,11 +92,12 @@
         if (currentUsername) {
             initializeChatWidget({
                 accessTokenResolver: accessTokenResolver.bind(null, currentUsername),
-                extraUserInfo
+                extraUserInfo,
+                options: {containerId: 'iframe-container', showWidget: true,position:'left'}
             })
             const sleep = m => new Promise(r => setTimeout(r, m))
             await sleep(500)
-            document.getElementById('chatWidget_primary-btn').click()
+            //document.getElementById('chatWidget_primary-btn').click()
         }
     }
 
@@ -142,15 +151,15 @@
             "a2": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoibnJqbDQ5ZW9kIiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2LfbjNio24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6M30sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0yIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiJjYWZiOTE3Mi0zNTA4LTQxOWQtODk4NS02OTZhMjU1ZTBlMzUiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.gboks7Z3LDDVusSio7KHp6VRFadZMJrJ8qVSvb9eqCyVdGsPOgWPOXCYHZ5QIdLtmB3KLy_OPntJZOxBjyJYOHBSQ3v9bGEC75L3lMaQG104igfe8wJbi_b5_rRpNMBan8T5OHu_oTop8i6SDOy9SMrE8Wiz08tEiNvaplOxCesCQ2AisOVDdt_lCtMbauw-VCcVirGWVU5kz_BAbE0YKfVCbyWt0J5x88VxWyt19djKrPoV0v36Urn76AvJDaP-lxRRKpjfsOPvzj2Ao4bV0Ihyr1M-bE2-GtMPtVMPQxAXZgHGliUwDD-zvUCtWa5f5hy7l5P_UbfpjFJu6hqUIw",
             "a3": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiU0lEIjoib3B3ajNub2d4IiwiT1dORVJfSUQiOjEsIk5JQ0tOQU1FIjoi2KLZgtin2KzYp9mG24wiLCJQUk9EVUNUUyI6WyJSQVNBX0hDUCIsIlJBU0FfSU5SIiwiUkFTQV9TU08iXSwiVVNFUl9JRCI6NH0sInVzZXJfbmFtZSI6ImRtcy1hZ2VudC0zIiwiYXV0aG9yaXRpZXMiOlsiUk9MRV9BR0VOVCJdLCJqdGkiOiI0ODYzYmEyZi04MWExLTQ4NDQtODFlOC04MDMxMDEzMzhmYjEiLCJjbGllbnRfaWQiOiJ3ZWItdWkiLCJzY29wZSI6WyJ1c2VyX2luZm8iXX0.cqhvyYnG5xbycLWeEiwumZJuZqivc-Tg3gKy-2Ir5qy1oWA3RzFoepb2XWjlGFa8I_jHZO5T9cGgAfZlKJRZgbwXVwLZuv5enz8uXb1f2Dz6Dc_VyXUu1byuMdiFjvb-QiGqsfmayOUPmJy4Rp9VbIyt6Gy1PjM19oTnZJkhYaitNKxRFKwqtPXKh7MsOhexxhw5SqAiKk0DJtQgEbBeWkiT0Dtlz1yWt3gaG-RRfkMXxbNJ4j4vPj2UfYnVe8HLP_Jn9AHT2z0UHi0-J1CMRe0w3VDCEPMjjpGtHeSQfCNYuG1H4O7LCG9RFEhPKxvNljqxC4mRTExgkPhapCLUKw"
         };
-        return new Promise((resolve,reject) => {
+        return new Promise((resolve, reject) => {
             setTimeout(() => {
                 let accessToken = userAccessTokens[username];
-                if(accessToken) {
+                if (accessToken) {
                     resolve(accessToken);
-                }else {
+                } else {
                     sessionStorage.removeItem("username")
                     alert('dont find accessToken')
-                    reject('dont find accessToken for username['+username+']')
+                    reject('dont find accessToken for username[' + username + ']')
                 }
             }, 200)
         })

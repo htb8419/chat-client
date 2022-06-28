@@ -15,7 +15,6 @@
     height: 100%;
     padding: 0;
     bottom: 2rem;
-    left: 1rem;
     background-image: none;
     background-position: 0 0;
     background-size: initial;
@@ -38,7 +37,6 @@
     position: fixed;
     z-index: 999999;
     bottom: 3rem;
-    left: 2rem;
     width: calc(var(--chatwidget-base-size) * 2);
     height: calc(var(--chatwidget-base-size) * 2);
     border-radius: 50%;

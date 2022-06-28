@@ -1,9 +1,9 @@
-import {useSharedState} from "../../../states/sharedState";
 import {memo} from "react";
+import {useSharedState} from "../../../states/sharedState";
 
 import {ConversationService} from "../../../services";
-import EventDispatcher from "../../../utils/EventDispatcher";
-import {EventTypes,SubjectTypes} from "../../../model";
+import {postMessageToParent} from "../../../utils";
+import {SubjectTypes, WindowEvents} from "../../../model";
 
 const ConversationScoreContainer = () => {
     let [conversationState] = useSharedState(SubjectTypes.CONVERSATION_STATE, {}, true)
@@ -19,7 +19,7 @@ const ConversationScoreContainer = () => {
         }
         ConversationService.sendScore({conversationId: conversationState.conversationId, score})
             .finally(() => {
-                EventDispatcher.dispatchEvent(EventTypes.CLOSE_APP)
+                postMessageToParent(WindowEvents.CLOSE_WINDOW)
             })
     }
     return <div id="conversation-score-container">
