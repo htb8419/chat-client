@@ -3,13 +3,12 @@
 <head dir="ltr">
     <title>chat client demo</title>
     <meta charset="UTF-8">
-    <link href="https://hd.demisco.com/client/static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet"
+    <link href="../static/css/bootstrap/bootstrap-v5.1.1.min.css" rel="stylesheet"
           type="text/css">
 
     <!--Local Environment-->
-    <script defer="defer" src="http://127.0.0.1:3000/widget/chat-widget.js?140101141015"
+    <script defer="defer" src="http://192.168.103.34:3000/widget/chat-widget.js?140101141015"
             type="application/javascript"></script>
-
 
     <!--Test Environment-->
     <!--<script defer="defer" src="https://hdtest.demisco.com/client/widget/chat-widget.js?140101141015"
@@ -34,58 +33,10 @@
 
 <main>
     <div class="container-fluid">
-        <div id="iframe-container" class="iframe-container" hidden>
-
-        </div>
-        <form class="row g-3" style="margin: 5rem 10rem">
-            <div class="col-md-6">
-                <label class="form-label" for="inputEmail4">Email</label>
-                <input class="form-control" id="inputEmail4" type="email">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="inputPassword4">Password</label>
-                <input class="form-control" id="inputPassword4" type="password">
-            </div>
-            <div class="col-12">
-                <label class="form-label" for="inputAddress">Address</label>
-                <input class="form-control" id="inputAddress" placeholder="1234 Main St" type="text">
-            </div>
-            <div class="col-12">
-                <label class="form-label" for="inputAddress2">Address 2</label>
-                <input class="form-control" id="inputAddress2" placeholder="Apartment, studio, or floor" type="text">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="inputCity">City</label>
-                <input class="form-control" id="inputCity" type="text">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="inputState">State</label>
-                <select class="form-select" id="inputState">
-                    <option selected>Choose...</option>
-                    <option>...</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label" for="inputZip">Zip</label>
-                <input class="form-control" id="inputZip" type="text">
-            </div>
-            <div class="col-12">
-                <div class="form-check">
-                    <input class="form-check-input" id="gridCheck" type="checkbox">
-                    <label class="form-check-label" for="gridCheck">
-                        Check me out
-                    </label>
-                </div>
-            </div>
-            <div class="col-12">
-                <button class="btn btn-primary" type="button">Sign in</button>
-            </div>
-        </form>
     </div>
 </main>
 
 <script type="application/javascript">
-
     window.onload = async () => {
         let currentUsername = getUserName();
         let extraUserInfo = getExtraUserInfo()
@@ -93,7 +44,10 @@
             initializeChatWidget({
                 accessTokenResolver: accessTokenResolver.bind(null, currentUsername),
                 extraUserInfo,
-                options: {containerId: 'iframe-container', showWidget: true,position:'left'}
+                options: {
+                    visibility: true,
+                    position: {alignTo: 'right', sideSpacing: '2rem',bottomSpacing: '2rem'}
+                }
             })
             const sleep = m => new Promise(r => setTimeout(r, m))
             await sleep(500)
@@ -108,13 +62,11 @@
             return username
         }
         username = prompt("Please enter username", "");
-
         if (username) {
             sessionStorage.setItem("username", username);
             document.title = 'user : ' + username;
             return username;
         }
-
     }
 
     function getExtraUserInfo() {
@@ -163,7 +115,6 @@
                 }
             }, 200)
         })
-
     }
 </script>
 </body>

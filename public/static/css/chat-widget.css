@@ -14,7 +14,6 @@
     width: 100%;
     height: 100%;
     padding: 0;
-    bottom: 2rem;
     background-image: none;
     background-position: 0 0;
     background-size: initial;
@@ -36,7 +35,6 @@
     justify-content: center;
     position: fixed;
     z-index: 999999;
-    bottom: 3rem;
     width: calc(var(--chatwidget-base-size) * 2);
     height: calc(var(--chatwidget-base-size) * 2);
     border-radius: 50%;
@@ -51,16 +49,26 @@
     animation: action-swing 700ms;
 }
 
-@media all
-and (max-device-width: 767px) {
+@media all and (max-device-width: 767px) {
     #chatWidget_chat-app-iframe {
         width: 100vw;
         height: 100vh;
-        left: 0;
-        bottom: 0;
+        top: 0;
+        left: 0 !important;
+        bottom: 0 !important;
         border-radius: 0;
     }
 }
+
+/* Chrome 29+ */
+/*
+@media screen and (-webkit-min-device-pixel-ratio: 0)
+and (min-resolution: .001dpcm) {
+    #chatWidget_chat-app-iframe {
+        top: 0;
+    }
+}
+*/
 
 @media all
 and (min-device-width: 768px)

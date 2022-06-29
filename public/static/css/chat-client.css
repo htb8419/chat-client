@@ -15,8 +15,8 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --header-container-height: clamp(15vh, 90px, 7rem);
-    --footer-container-height: clamp(13vh, 80px, 5rem);
+    --header-container-height: clamp(12vh, 80px, 6rem);
+    --footer-container-height: clamp(15vh, 90px, 7rem);
     --root-font-size: clamp(0.6rem + 1.2vmax, 16px, 1rem);
     --text-font-size: calc(var(--root-font-size) * 0.8);
     --agent-profile-image-size: clamp(8vh, 48px, 3.3rem);
@@ -138,9 +138,10 @@ i {
     align-items: baseline;
 }
 
-.chat-header-toolbars > i {
+.chat-header-toolbars > i.fal {
     opacity: 0.8;
     color: white;
+    margin: 0 0.1em;
 }
 
 .chat-header-toolbars > i:hover {
@@ -358,7 +359,7 @@ textarea::placeholder {
 @media all
 and (max-device-width: 575px) {
     html {
-        font-size: 3rem;
+        font-size: 2rem;
     }
 }
 
@@ -366,7 +367,7 @@ and (max-device-width: 575px) {
 and (min-device-width: 576px)
 and (max-device-width: 767px) {
     html {
-        font-size: 2rem;
+        font-size: 1.6rem;
     }
 }
 
