@@ -1,4 +1,4 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl, options}) {
+function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl, options={}}) {
     const CHAT_WIDGET_DEFAULT_CONFIGS = {
         containerId: null,
         visibility: true,
@@ -13,7 +13,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
          style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
         </span></a>`;
     const CHAT_WIDGET_SERVER_INFO = [
-        {name: 'local', origin: 'http://127.0.0.1:3000', url: '/client'},
+        {name: 'local', origin: 'http://192.168.103.34:3000', url: '/client'},
         {name: 'test', origin: 'https://hdtest.demisco.com', url: '/client'},
         {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
     ]

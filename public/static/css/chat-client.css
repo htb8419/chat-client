@@ -15,8 +15,7 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --header-container-height: clamp(12vh, 80px, 6rem);
-    --footer-container-height: clamp(15vh, 90px, 7rem);
+    --footer-container-height: clamp(12vh, 96px, 6rem);
     --root-font-size: clamp(0.6rem + 1.2vmax, 16px, 1rem);
     --text-font-size: calc(var(--root-font-size) * 0.8);
     --agent-profile-image-size: clamp(8vh, 48px, 3.3rem);
@@ -56,9 +55,11 @@ i {
     top: 30%;
     left: 5%;
 }
-.modal-dialog{
+
+.modal-dialog {
     box-shadow: 1px 1px 10px 1px rgba(0, 0, 0, 0.20);
 }
+
 .signup {
     position: absolute;
     top: 0;
@@ -86,21 +87,26 @@ i {
     padding: 0 !important;
     margin: 0 !important;
     display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
+    flex-flow: column nowrap;
 }
 
 .chat-conversion {
-    flex-grow: 1;
+    flex: 2 2 72%;
     overflow-y: auto;
     background-image: url("../images/background.png");
 }
 
 /*header--start*/
 .chat-header {
-    background: var(--chat-primary-color);
-    min-height: var(--header-container-height);
+    flex: 1 1 13%;
+    background-color: var(--chat-primary-color);
     padding: 0.3rem;
+}
+
+.chat-box-footer {
+    flex: 1 1 15%;
+    min-height: clamp(12vh, 96px, 6rem);
+    border-top: 0.1rem solid #eeeeee;
 }
 
 .chat-header div.row:first-child {
@@ -166,21 +172,17 @@ i {
     align-items: center;
     color: #eeeeee;
     opacity: 0.9;
-    font-size: calc( var(--root-font-size) * 0.7);
+    font-size: calc(var(--root-font-size) * 0.7);
 }
 
 /*header--end*/
 
 
 /*footer--start*/
-.chat-box-footer {
-    border-top: 0.1rem solid #eeeeee;
-    min-height: var(--footer-container-height);
-}
 
 .footer__toolbar {
     display: flex;
-    flex-flow: wrap;
+    flex-flow: row wrap;
     justify-content: space-around;
     align-content: flex-start;
 }
@@ -215,7 +217,7 @@ textarea.chat-input-message {
     border: none;
     outline: 0;
     width: 100%;
-    height: 90%;
+    height: 100%;
     font-family: var(--chat-font-family);
 }
 

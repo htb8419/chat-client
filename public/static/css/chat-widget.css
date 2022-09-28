@@ -3,7 +3,7 @@
     --chatwidget-border-radios: 0.5rem;
     --chatwidget-font-family: "iransans", 'Roboto', 'sans-serif';
     --chatwidget-direction: right;
-    --chatwidget-base-size: calc(0.8rem + 1.5vmin);
+    --chatwidget-base-size: clamp(0.5rem + 1.1vmax, 16px, 1rem);
     --conversation-panel-background: #fff;
 }
 
@@ -53,6 +53,8 @@
     #chatWidget_chat-app-iframe {
         width: 100vw;
         height: 100vh;
+        min-width: min(300px, 18rem);
+        min-height: min(600px, 33rem);
         top: 0;
         left: 0 !important;
         bottom: 0 !important;
@@ -74,8 +76,8 @@ and (min-resolution: .001dpcm) {
 and (min-device-width: 768px)
 and (max-device-width: 991px) {
     #chatWidget_chat-app-iframe {
-        width: clamp(300px, 35vw, 20rem);
-        height: clamp(550px, 90vh, 33rem);
+        width: clamp(300px, 35vw, 19rem);
+        height: clamp(600px, 90vh, 33rem);
         left: 1rem;
         bottom: 1rem;
     }
