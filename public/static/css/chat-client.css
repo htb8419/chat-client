@@ -15,10 +15,10 @@ color2: #4EEEEE;
     --msg-out-color: #FFFFFF;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
-    --footer-container-height: clamp(12vh, 96px, 6rem);
+    --footer-container-height: clamp(15%, 100px, 6rem);
     --root-font-size: clamp(0.6rem + 1.2vmax, 16px, 1rem);
     --text-font-size: calc(var(--root-font-size) * 0.8);
-    --agent-profile-image-size: clamp(8vh, 48px, 3.3rem);
+    --agent-profile-image-size: clamp(15%, 48px, 3rem);
 }
 
 @font-face {
@@ -105,7 +105,6 @@ i {
 
 .chat-box-footer {
     flex: 1 1 15%;
-    min-height: clamp(12vh, 96px, 6rem);
     border-top: 0.1rem solid #eeeeee;
 }
 
