@@ -1,28 +1,17 @@
-import ChatMessage from "./ChatMessage"
-import MessageQueue from "./MessageQueue"
 
-//Enums
-import MessageTypes from "./MessageTypes"
-import MessageHeaders from "./MessageHeaders"
-import MimeTypes from "./MimeTypes"
+import MessageQueue from "../messaging-module/model/MessageQueue"
+
 import EventTypes from "./EventTypes"
 import SubjectTypes from "./SubjectTypes"
-import ConnectionStates from "./ConnectionStates"
-import DeliveryStatus from "./MessageDeliveryStatus"
 import WindowEvents from "./WindowEvents";
-import UserPresenceState from "./UserPresenceState"
+import UserPresenceState from "../messaging-module/model/UserPresenceState"
 
 export {
-    ChatMessage, MessageQueue
+    MessageQueue
 }
 export {
-    MessageTypes,
-    MessageHeaders,
-    MimeTypes,
     EventTypes,
     SubjectTypes,
-    ConnectionStates,
-    DeliveryStatus,
     WindowEvents,
     UserPresenceState
 }

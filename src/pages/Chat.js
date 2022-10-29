@@ -1,24 +1,20 @@
 import React, {useEffect} from "react"
 import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, ConversionContainer} from "../components";
-import {ChatService} from "../services";
-import VoiceCallContainer from "../components/chat/VoiceCallContainer";
+import ChatApplication  from '../components/chat/ChatApplication'
 
 function Chat() {
-
-
     useEffect(() => {
-        console.log('[' + new Date() + '] load Chat UI')
-        window.chatService = new ChatService()
+        window.chatApplication = new ChatApplication();
+        window.chatApplication.initial()
         return () => {
-            if (window.chatService) {
-                window.chatService.disconnect()
-                window.chatService = null
-            }
+            //chatApplication.
+           /* if (window.messageService) {
+                window.messageService.disconnect()
+                window.messageService = null
+            }*/
         }
     }, [])
-
     return <div className="container-fluid chat-container">
-        <VoiceCallContainer/>
         <ConversationScoreContainer/>
         <ChatHeaderContainer/>
         <ConversionContainer/>

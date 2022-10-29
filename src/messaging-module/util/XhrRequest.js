@@ -1,9 +1,9 @@
-import {EventTypes, MessageHeaders} from "../model";
-import EventDispatcher from "./EventDispatcher";
-import MimeTypes from "../model/MimeTypes";
-import ApplicationConfig from "./ApplicationConfig";
+//import ApplicationConfig from "./ApplicationConfig";
 
 class XhrRequest {
+    static CONTENT_TYPE_HEADER_KEY = 'content-type'
+    static APPLICATION_JSON = 'application/json'
+
     static GET(path, headers, dispatchError) {
         return sendRequest(path, 'GET', {}, headers, dispatchError);
     }
@@ -14,7 +14,7 @@ class XhrRequest {
 }
 
 function sendRequest(path, method, data, headers = {}, dispatchError = true) {
-    let url = path.startsWith("/") ? `${ApplicationConfig.serverUrl}${path}` : path
+    let url = path.startsWith("/") ? `${window.applicationConfig.serverUrl}${path}` : path
 
     let fetchOptions = {
         credentials: "include",
@@ -23,8 +23,8 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
     }
 
     if (method === 'POST' && data) {
-        let contentType = headers[MessageHeaders.CONTENT_TYPE] || '';
-        fetchOptions.body = (contentType === MimeTypes.APPLICATION_JSON) ?
+        let contentType = headers[XhrRequest.CONTENT_TYPE_HEADER_KEY] || '';
+        fetchOptions.body = (contentType === XhrRequest.APPLICATION_JSON) ?
             JSON.stringify(data) : data
     }
 
@@ -33,8 +33,8 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
             return response
         }
         if (response.ok && response.status === 200) {
-            const contentType = response.headers.get(MessageHeaders.CONTENT_TYPE);
-            return (contentType && contentType.toLowerCase().indexOf(MimeTypes.APPLICATION_JSON) !== -1) ?
+            const contentType = response.headers.get(XhrRequest.CONTENT_TYPE_HEADER_KEY);
+            return (contentType && contentType.toLowerCase().indexOf(XhrRequest.APPLICATION_JSON) !== -1) ?
                 response.json()
                 : response
         } else if (response.status === 401) {
@@ -52,15 +52,15 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         return payload ? payload : response;
     }).catch(e => {
         console.error("server error >> ", e)
-        EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
-            {blocking: false, errorMessage: 'network error'});
+        /*EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
+            {blocking: false, errorMessage: 'network error'});*/
         throw  e
     })
 }
 
 function dispatchErrors(errors) {
     let {blocking, message: errorMessage} = errors[0];
-    EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION, {blocking, errorMessage});
+    //EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION, {blocking, errorMessage});
 }
 
 export default XhrRequest

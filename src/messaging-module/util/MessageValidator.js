@@ -1,8 +1,5 @@
-import MessageTypes from "../../model/MessageTypes";
-import EventTypes from "../../model/EventTypes";
-import {notify} from "../../utils";
-import I18nMessages from "../../utils/I18nMessages";
-import {NotificationTypes} from "../../utils/notify";
+import {EventTypes,MessageTypes,ErrorCodes} from "../model";
+
 import ApplicationConfig from "../../utils/ApplicationConfig";
 
 
@@ -42,16 +39,15 @@ class MessageValidator {
                 const {fileName, fileSize, fileMimeType} = headers
 
                 if (fileSize > ApplicationConfig.MAX_FILE_SIZE) {
-                    notify(I18nMessages.Error.maximumFileSizeViolation, NotificationTypes.warn)
                     console.error('large file size >> ', fileSize)
-                    return;
+                    return ErrorCodes.MAX_FILE_SIZE_VIOLATION;
                 }
                 if (!(fileName && fileSize && fileMimeType)) {
                     return false
                 }
             } else {
                 if (payload.length > ApplicationConfig.MAX_TEXT_MESSAGE_LENGTH) {
-                    notify(I18nMessages.Error.maximumMessageLenghtViolation, NotificationTypes.warn)
+                    //notify(I18nMessages.Error.maximumMessageLenghtViolation, NotificationTypes.warn)
                     return false
                 }
             }

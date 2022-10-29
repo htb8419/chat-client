@@ -1,0 +1,7 @@
+const ApplicationEvents = {
+    CHANGE_CONNECTION_STATE:'CHANGE_CONNECTION_STATE',
+    RECEIVED_MESSAGE: 'RECEIVED_MESSAGE',
+    MESSAGE_DELIVERY: 'MESSAGE_DELIVERY',
+}
+
+export default ApplicationEvents

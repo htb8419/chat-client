@@ -1,7 +1,5 @@
-import {MessageHeaders, MessageQueue} from "../../model";
-import MessageValidator from './MessageValidator'
-import MimeTypes from "../../model/MimeTypes";
-import MessageTypes from "../../model/MessageTypes";
+import {MessageHeaders, MessageQueue} from "./model";
+import MessageValidator from './util/MessageValidator'
 
 const SYNC_MESSAGE_QUEUE_INTERVAL = parseInt(process.env.SYNC_MESSAGE_QUEUE_INTERVAL)
 
@@ -19,10 +17,9 @@ class MessageSender {
 
     send = ( message) => {
         MessageValidator.validate(message);
-        if(message.headers[MessageHeaders.MESSAGE_TYPE]===MessageTypes.EVENT){
+        if(message.isEventMessage()){
             this._sendMessage(message, EVENT_MESSAGE_DESTINATION)
         }else {
-            message.payload = this._encryptPayload(message)
             this.messageQueue.enqueue(message);
             this.enable()
         }
@@ -70,11 +67,6 @@ class MessageSender {
     _sendMessage(message, destination) {
         message.headers[MessageHeaders.MESSAGE_SENT_TIME] = Date.now();
         this.stompClient.send(destination, message.headers,message.payload);
-    }
-
-    _encryptPayload({headers, payload}) {
-        let contentType = headers[MessageHeaders.CONTENT_TYPE]
-        return (contentType === MimeTypes.APPLICATION_JSON) ? JSON.stringify(payload) : payload
     }
 }
 

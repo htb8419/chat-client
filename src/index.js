@@ -7,8 +7,8 @@ const log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => co
 window.log = log
 window.addEventListener('error', ErrorLogger)
 window.addEventListener('unload', () => {
-    if (window.chatService) {
-        window.chatService.disconnect()
+    if (window.messageService) {
+       window.messageService.disconnect()
     }
 })
 
@@ -16,7 +16,7 @@ window.addEventListener('load', () => {
     const origSend = XMLHttpRequest.prototype.send
     XMLHttpRequest.prototype.send = function () {
         try {
-            console.trace(' XMLHttpRequest.send >> ', this)
+            console.debug(' XMLHttpRequest.send >> ')
             origSend.apply(this, arguments)
         } catch (ignored) {
         }

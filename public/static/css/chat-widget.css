@@ -97,32 +97,11 @@ and (min-device-width: 992px) {
  * License - https://fontawesome.com/license (Commercial License)
  */
 @font-face {
-    font-family: 'Font Awesome 5 Pro';
+    font-family: 'CHAT_WIDGET__Font_Awesome_5_Pro';
     font-style: normal;
-    font-weight: 500;
+    font-weight: normal;
     font-display: block;
     src: url("../fonts/fa-light-300.woff2") format("woff2");
-}
-
-.fa-xs {
-    font-size: calc(0.5rem + 1vmin);
-}
-
-.fa-sm {
-    font-size: calc(0.75rem + 1vmin);
-}
-
-.fa-mid {
-    font-size: var(--chatwidget-base-size);
-}
-
-.fa-lx {
-    font-size: calc(var(--chatwidget-base-size) * 1.2);
-}
-
-.fal {
-    font-family: 'Font Awesome 5 Pro';
-    font-weight: 500;
 }
 
 .fa-comment-alt-dots:before {

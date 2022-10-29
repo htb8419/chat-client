@@ -1,7 +1,7 @@
 import {memo} from "react";
 import {useSharedState} from "../../../states/sharedState";
 
-import {ConversationService} from "../../../services";
+/*import {ConversationService} from "../../../services";*/
 import {postMessageToParent} from "../../../utils";
 import {SubjectTypes, WindowEvents} from "../../../model";
 
@@ -17,10 +17,10 @@ const ConversationScoreContainer = () => {
             console.log('score [', score, ']')
             throw new Error('invalid score ')
         }
-        ConversationService.sendScore({conversationId: conversationState.conversationId, score})
+       /* ConversationService.sendScore({conversationId: conversationState.conversationId, score})
             .finally(() => {
                 postMessageToParent(WindowEvents.CLOSE_WINDOW)
-            })
+            })*/
     }
     return <div id="conversation-score-container">
         <div style={{opacity: 1}}>

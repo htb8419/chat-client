@@ -2,7 +2,7 @@ import React, {memo, useEffect, useState} from "react"
 import {useSharedState} from "../../states/sharedState";
 import SubjectTypes from "../../model/SubjectTypes";
 import VoiceCallState, {CallStateCodes} from "../../model/VoiceCallState";
-import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
+//import WebRtcAudioService from "../../services/chat/WebRtcAudioService";
 import I18nMessages from "../../utils/I18nMessages";
 import ApplicationConfig from "../../utils/ApplicationConfig";
 

@@ -4,21 +4,23 @@ import {BehaviorSubject, Subject} from "rxjs";
 const subjects = {};
 
 /*class State {
-
     constructor(initialValue) {
         this.subject = new BehaviorSubject(initialValue);
     }
-
     add = (message) => this.subject.next(message)
     subscribe = () => this.subject.subscribe
     value = () => this.subject.value
 }*/
 
-function updateSharedState(subjectName, newState) {
-    let subject = subjects[subjectName];
-    if (!subject) {
-        throw new Error('sharedState not founded!');
+function newSharedState(subjectName, initialVal={}, isBehaviorSubject = true) {
+    if (!subjects[subjectName]) {
+        subjects[subjectName] = isBehaviorSubject ? new BehaviorSubject(initialVal) : new Subject();
     }
+    return subjects[subjectName]
+}
+
+function updateSharedState(subjectName, newState) {
+    let subject = getSharedState(subjectName)
     if (typeof newState === 'function') {
         newState(subject)
     } else {
@@ -28,42 +30,24 @@ function updateSharedState(subjectName, newState) {
     }
 }
 
-function getSharedState(subjectName, initialVal, isBehavior) {
-    if (!subjects[subjectName]) {
-        subjects[subjectName] = isBehavior ? new BehaviorSubject(initialVal) : new Subject();
+function getSharedState(subjectName) {
+    let subject = subjects[subjectName];
+    if (!subject) {
+        throw new Error('sharedState is undefined!');
     }
-    return subjects[subjectName];
+    return subject;
 }
 
-function newSharedState(subjectName, initialVal, isBehavior) {
-    if (!subjects[subjectName]) {
-        subjects[subjectName] = isBehavior ? new BehaviorSubject(initialVal) : new Subject();
-    }
-    return subjects[subjectName];
-}
-
-const getSharedStateValue = (subjectName) => {
-    if (!subjects[subjectName]) {
-        throw new Error('sharedState not founded!');
-    }
-    const subject = subjects[subjectName];
-    return subject.value;
-}
-
-const useSharedState = (subjectName, initialVal, isBehavior) => {
-    const subject = getSharedState(subjectName, initialVal, isBehavior);
+const useSharedState = (subjectName, initialVal, isBehaviorSubject) => {
+    const subject = newSharedState(subjectName, initialVal, isBehaviorSubject)
     const [state, setInternalState] = useState(subject.value);
-    if (subjectName === 'PEER_PRESENCE_STATUS') {
-        console.info('subjectName [', subjectName, '], state [', state, '], initialVal [', initialVal, '] ')
-    }
     useEffect(() => {
         const subscription = subject.subscribe(newState => {
             setInternalState(newState);
         });
-
         return () => {
             if (subscription) {
-                subscription.unsubscribe();
+                subscription.unsubscribe()
             }
         };
     }, [subject]);
@@ -75,4 +59,4 @@ const useSharedState = (subjectName, initialVal, isBehavior) => {
     return [state, setState];
 }
 
-export {useSharedState, newSharedState, getSharedState, getSharedStateValue, updateSharedState}
+export {useSharedState,newSharedState, getSharedState, updateSharedState}

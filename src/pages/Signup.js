@@ -1,8 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import XhrRequest from "../utils/XhrRequest";
-import {MessageHeaders} from "../model";
-import MimeTypes from "../model/MimeTypes";
-import UserDetailsHolder from "../utils/UserDetailsHolder";
+
 
 const CAPTCHA_CHAR_REGEX = new RegExp("^[a-zA-Z0-9]+$");
 const DATA_URL_PNG_PREFIX='data:image/png;base64,';
@@ -30,27 +27,10 @@ const SignupForm = ({history}) => {
         return false;
     }
     const onClick = () => {
-        XhrRequest.POST(`/token`,
-            {"captchaId": captcha.id, "captchaText": captchaText},
-            {[MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON})
-            .then(response => {
-                console.log("verify response >> ", response)
-                let {access_token}=response
-                let userDetails = UserDetailsHolder.buildUserDetails(access_token,{})
-                console.log("current userDetails >> ",userDetails)
-                UserDetailsHolder.setUserDetails(userDetails)
-                history.push( "/chat")
-            }).catch(e => {
-            setCaptchaText("")
-            fetchCaptcha()
-            console.log('verify error > ')
-        })
+
     }
     const fetchCaptcha = () => {
-        XhrRequest.GET(`http://127.0.0.1:8008/captcha`).then(response => {
-            setCaptcha(response)
-            captchaImageEl.current.src =  `${DATA_URL_PNG_PREFIX}${response.image}`
-        })
+
     }
     useEffect(() => {
         fetchCaptcha()

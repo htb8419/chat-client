@@ -1,6 +1,6 @@
 import {memo, useEffect, useRef} from "react";
 import useCustomEvent from "../../../states/useCustomEvent";
-import {ConnectionStates, EventTypes, SubjectTypes} from "../../../model";
+import {EventTypes, SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import I18nMessages from "../../../utils/I18nMessages";
 
@@ -8,13 +8,13 @@ let typingTimer,
     timeoutVal = 2000, isTyping = false;
 
 const InputMessageBox = ({sendTextMessage, value, setValue}) => {
-    let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE, null, true)
+    let [connectionState] = useSharedState(SubjectTypes.CONNECTION_STATE)
     let emojiSymbol = useCustomEvent(EventTypes.ADD_EMOJI);
     let textareaRef = useRef(null)
 
     useEffect(() => {
         console.log('useEffect onChangeConnectState')
-        let disabled = (connectionState && connectionState.state !== ConnectionStates.CONNECTED)
+        let disabled = (connectionState==null || connectionState.connected === false)
         textareaRef.current.disabled = disabled
         textareaRef.current.readonly = disabled
         if (!disabled) {
@@ -29,7 +29,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         } else if (!isTyping) {
             isTyping = true;
             window.clearTimeout(typingTimer);
-            window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'TYPING'})
+            //todo window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'TYPING'})
         }
     }
 
@@ -40,7 +40,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         typingTimer = window.setTimeout(() => {
             if (isTyping) {
                 isTyping = false;
-                window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'STOPPED_TYPING'})
+                //todo window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'STOPPED_TYPING'})
             }
         }, timeoutVal);
     }
@@ -50,7 +50,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         if (items && items.length > 0) {
             let item = items[0];
             if (item.kind === 'file' && (item.type === 'image/png' || item.type === 'image/jpeg')) {
-                window.chatService.uploadFile(item.getAsFile())
+                //todo window.chatService.uploadFile(item.getAsFile())
             }
         }
     }

@@ -1,6 +1,7 @@
 import React, {memo, useEffect, useState} from "react";
 import {useSharedState} from "../../../states/sharedState";
-import {ConnectionStates, SubjectTypes} from "../../../model";
+import {ConnectionStates} from "../../../messaging-module/model";
+import {SubjectTypes} from "../../../model";
 
 const STATE_FA = {
     CONNECTING: 'در حال اتصال ',

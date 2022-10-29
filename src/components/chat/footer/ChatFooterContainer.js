@@ -7,6 +7,8 @@ import SendTextButton from './SendTextButton'
 import SendEmojiButton from "./SendEmojiButton";
 import {EmojiContainer} from "../../index";
 import CallButton from "./CallButton";
+import {getSharedState, updateSharedState} from "../../../states/sharedState";
+import {SubjectTypes} from "../../../model";
 
 
 function ChatFooterContainer() {
@@ -20,7 +22,12 @@ function ChatFooterContainer() {
         if (textMessage) {
             setMessage("")
             setVisibleEmojiContainer(false)
-            window.chatService.sendTextMessage(textMessage)
+            window.chatApplication.sendTextMessage(textMessage,(message)=>{
+                let messageState = getSharedState(SubjectTypes.CHAT_MESSAGES)
+                updateSharedState(SubjectTypes.CHAT_MESSAGES, [...messageState.value, message])
+                return message
+            })
+
         }
     }, [message])
     const onClickEmojiButton = useCallback(() => setVisibleEmojiContainer(s => !s), [])
@@ -53,6 +60,5 @@ function ChatFooterContainer() {
         </div>
     </React.Fragment>
 }
-
 
 export default ChatFooterContainer;

@@ -5,20 +5,19 @@ import {useSharedState} from "../../../states/sharedState";
 import I18nMessages from "../../../utils/I18nMessages";
 
 function CurrentAgentInfo({agent}) {
-    let {agentNickname, agentImage} = agent
+    let {agentNickname, agentProfileImage} = agent
     let [typingState, setTypingState] = useState('-');
     let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true);
-    console.log('agentPresenceState >>>>>>>>>>>>> ', agentPresenceState)
+
     useEffect(() => {
         EventDispatcher.registerEventListener(EventTypes.TYPING_STATE, detail => {
-            console.debug('typingState >> ', detail.payload)
             setTypingState(detail.payload.state)
         })
     }, [])
 
     return <div className="row" style={{alignItems: 'center'}}>
         <div className="col-auto">
-            <img src={agentImage} alt="profile" className="agent-profile-image"/>
+            <img src={agentProfileImage} alt="profile" className="agent-profile-image"/>
         </div>
         <div className="col pt-2 px-0">
             <div className="row">

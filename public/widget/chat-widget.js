@@ -1,5 +1,6 @@
-function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl, options={}}) {
-    const CHAT_WIDGET_DEFAULT_CONFIGS = {
+function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}) {
+    const CHAT_WIDGET_DEFAULT_OPTIONS = {
+        chatClientUrl: null,
         containerId: null,
         visibility: true,
         position: {
@@ -8,17 +9,18 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
             bottomSpacing: '2rem'
         }
     }
-    const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn">
-        <span class="fal fa-comment-alt-dots fa-mid"
-         style="color: #f0f0f0!important;transition: all 200ms ease-in-out;">         
+    const CHAT_WIDGET_PRIMARY_BTN_TEMPLATE = `<a id="chatWidget_primary-btn" style="text-align: center;">
+        <span class="fa-comment-alt-dots"
+         style="font-family: CHAT_WIDGET__Font_Awesome_5_Pro;font-min-size: 16px;font-size: 1.5rem; flex-basis: 100%;
+          color: #f0f0f0!important;animation: all 200ms ease-in-out;">         
         </span></a>`;
-    const CHAT_WIDGET_SERVER_INFO = [
-        {name: 'local', origin: 'http://192.168.103.34:3000', url: '/client'},
-        {name: 'test', origin: 'https://hdtest.demisco.com', url: '/client'},
-        {name: 'prod', origin: 'https://hd.demisco.com', url: '/client'},
-    ]
 
     const getChatClientServerInfo = () => {
+        const CHAT_WIDGET_SERVER_INFO = [
+            {name: 'local', origin: 'http://192.168.103.34:3000', contextPath: '/client'},
+            {name: 'test', origin: 'https://hdtest.demisco.com', contextPath: '/client'},
+            {name: 'prod', origin: 'https://hd.demisco.com', contextPath: '/client'},
+        ]
         let scripts = document.querySelectorAll("script")
         let clientUrl = null
         scripts.forEach(s => {
@@ -30,14 +32,15 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
         if (!serverInfo) {
             serverInfo = CHAT_WIDGET_SERVER_INFO[0]
         }
+        console.log('chatClient.serverInfo >> ', serverInfo)
         return serverInfo
     }
 
     options = {
-        ...CHAT_WIDGET_DEFAULT_CONFIGS,
+        ...CHAT_WIDGET_DEFAULT_OPTIONS,
         ...options,
         position: {
-            ...CHAT_WIDGET_DEFAULT_CONFIGS.position,
+            ...CHAT_WIDGET_DEFAULT_OPTIONS.position,
             ...options.position
         }
     }
@@ -45,10 +48,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
     const serverInfo = getChatClientServerInfo()
     let userDetail;
     let iframeElement;
-
-    if (!chatClientUrl) {
-        chatClientUrl = serverInfo.origin + serverInfo.url
-    }
+    let chatClientUrl = (options.chatClientUrl) ? options.chatClientUrl : serverInfo.origin + serverInfo.contextPath
 
     const createIframeElement = () => {
         let iframeLoadingType = 'eager' //'(eager|lazy)'
@@ -76,13 +76,11 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
                 })
             }
         }).then(userDetail => {
-            console.log('userDetails >> ', userDetail)
             chatClientPostMessage('CONNECT', {userDetail})
         });
     }
     const onMessage = (event) => {
         let {data, origin} = event;
-        console.log('onMessage from origin [', origin, '] event.data >> ', data)
         if (origin !== serverInfo.origin || !(data && data.eventType)) {
             return null
         }
@@ -116,7 +114,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, chatClientUrl
     const changeChatClientVisibility = (state) => iframeElement.style.display = state ? "block" : "none"
 
     let chatWidgetCss = document.createElement('link');
-    chatWidgetCss.href = `${chatClientUrl}/static/css/chat-widget.css?v=140008251100`
+    chatWidgetCss.href = `${chatClientUrl}/static/css/chat-widget.css?v1.2.7-b2210111415`
     chatWidgetCss.rel = "stylesheet"
     chatWidgetCss.onload = () => {
         document.body.insertAdjacentHTML('beforeend', CHAT_WIDGET_PRIMARY_BTN_TEMPLATE)

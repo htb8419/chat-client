@@ -1,0 +1,39 @@
+import {JwtUtil} from "./util";
+
+class ApplicationConfig {
+
+    constructor(options) {
+        let {serverUrl, accessToken} = options
+        this.serverUrl = serverUrl
+        this.accessToken = accessToken
+        this.sessionId = JwtUtil.getSessionId(this.accessToken)
+    }
+
+    getServerUrl() {
+        return this.serverUrl
+    }
+
+    getAccessToken() {
+        return this.accessToken
+    }
+
+    getSessionId() {
+        return this.sessionId
+    }
+
+    static getConfig() {
+        return window.applicationConfig
+    }
+
+    static createInstance(options) {
+        //todo validate required options properties
+        if(!options){
+            throw new Error('invalid options')
+        }
+        let applicationConfig = new ApplicationConfig(options);
+        window.applicationConfig = applicationConfig
+        return applicationConfig
+    }
+}
+
+export default ApplicationConfig

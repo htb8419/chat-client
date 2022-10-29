@@ -16,8 +16,8 @@ color2: #4EEEEE;
     --msg-out-background-color: #0088CC;
     --msg-item-delvery-color: #4EEEEE;
     --footer-container-height: clamp(15%, 100px, 6rem);
-    --root-font-size: clamp(0.6rem + 1.2vmax, 16px, 1rem);
-    --text-font-size: calc(var(--root-font-size) * 0.8);
+    --root-font-size: clamp(16px, calc(1vmax * 0.02), 1rem);
+    --text-font-size: 0.8rem;
     --agent-profile-image-size: clamp(15%, 48px, 3rem);
 }
 
@@ -171,7 +171,7 @@ i {
     align-items: center;
     color: #eeeeee;
     opacity: 0.9;
-    font-size: calc(var(--root-font-size) * 0.7);
+    font-size: 0.7rem;
 }
 
 /*header--end*/

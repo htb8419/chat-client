@@ -1,11 +1,11 @@
 import React, {useRef} from "react";
-import {ChatMessage} from "../../../model";
+import {MessageUtil} from "../../../messaging-module/util";
 import TextMessageContent from "./TextMessageContent";
 import FileMessageContent from "./FileMessageContent";
 import FileDownloader from "./FileDownloader";
 
 const MessageItemContent = ({message}) => {
-    let isTextMessage = ChatMessage.isTextMessage(message);
+    let isTextMessage = message.isTextMessage();
     let downloadFormRef = useRef(null)
     if (isTextMessage) {
         return <div className="row">

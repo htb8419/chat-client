@@ -1,4 +1,4 @@
-import MessageDeliveryStatus from "../../../model/MessageDeliveryStatus";
+import MessageDeliveryStatus from "../../../messaging-module/model/MessageDeliveryStatus";
 import {memo} from "react";
 
 const MessageItemFooter = ({deliveryState,messageTime}) => {
