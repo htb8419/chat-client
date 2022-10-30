@@ -17,12 +17,15 @@ class MessageService {
 
     createMeeting = () => {
         return new Promise((resolve, reject) => {
-            XhrRequest.POST("/conversation",
-                [{user: 'test'}],
-                {
-                    [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
-                }).then(conversationInfo => {
-                let {conversationId: meetingId, welcomeMessage,agentNickname, agentImage: agentProfileImage} = conversationInfo
+            XhrRequest.POST("/conversation", [{user: 'test'}], {
+                [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+            }).then(conversationInfo => {
+                let {
+                    conversationId: meetingId,
+                    welcomeMessage,
+                    agentNickname,
+                    agentImage: agentProfileImage
+                } = conversationInfo
                 resolve({
                     meetingId,
                     welcomeMessage,
@@ -33,12 +36,12 @@ class MessageService {
         }).catch(ex => Logger.info('error >> ', ex))
     }
 
-    getOnlineAgents=()=>{
+    getOnlineAgents = () => {
         return new Promise((resolve, reject) => {
-            XhrRequest.GET("/onlineAgents").then(onlineAgents=>{
-                if(onlineAgents){
+            XhrRequest.GET("/onlineAgents").then(onlineAgents => {
+                if (onlineAgents) {
                     resolve(onlineAgents)
-                }else {
+                } else {
                     reject('no exists onlineAgents')
                 }
 
@@ -104,7 +107,7 @@ class MessageService {
 
     static createInstance(options, callback) {
         ApplicationConfig.createInstance(options);
-        return Promise.resolve(login()).then(() => new MessageService(callback))
+        return login().then(() => new MessageService(callback))
     }
 }
 

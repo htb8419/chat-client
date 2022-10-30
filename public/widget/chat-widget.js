@@ -17,7 +17,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
 
     const getChatClientServerInfo = () => {
         const CHAT_WIDGET_SERVER_INFO = [
-            {name: 'local', origin: 'http://192.168.103.34:3000', contextPath: '/client'},
+            {name: 'local', origin: 'http://localhost:3000', contextPath: '/client'},
             {name: 'test', origin: 'https://hdtest.demisco.com', contextPath: '/client'},
             {name: 'prod', origin: 'https://hd.demisco.com', contextPath: '/client'},
         ]

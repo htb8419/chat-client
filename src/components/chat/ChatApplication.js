@@ -3,6 +3,8 @@ import {EventTypes, SubjectTypes} from "../../model";
 import MessageService from "../../messaging-module/MessageService";
 import MessagingApplicationEvents from "../../messaging-module/model/ApplicationEvents";
 import EventDispatcher from "../../utils/EventDispatcher";
+import {notify} from "../../utils";
+import {NotificationTypes} from "../../utils/notify";
 
 
 class ChatApplication {
@@ -24,7 +26,7 @@ class ChatApplication {
     }
     _initialMessageService = () => {
         const instantMessagingOptions = {
-            serverUrl: 'https://192.168.103.34:9000',
+            serverUrl: 'https://127.0.0.1:9000',
             accessToken: window.userDetail.accessToken,
             retryConnect: {
                 tryCount: 10,
@@ -39,7 +41,9 @@ class ChatApplication {
 
             })
         }).catch(ex => {
-            console.log('service errorororrrrrrrrrrrr >> ', ex)
+            if(ex.message){
+                notify(ex.message,NotificationTypes.error)
+            }
             //postMessageToParent(WindowEvents.ERROR, {message: ex['message'] || I18nMessages.Error.internalServiceError})
         })
     }

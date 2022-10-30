@@ -1,8 +1,8 @@
 class Error {
-    constructor(code, message,blocker) {
+    constructor(code, message, blocker = true) {
         this.errorCode = code
         this.message = message
-        this.blocker=blocker
+        this.blocker = blocker
     }
 }
 

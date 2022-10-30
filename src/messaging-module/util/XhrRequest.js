@@ -27,8 +27,10 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         fetchOptions.body = (contentType === XhrRequest.APPLICATION_JSON) ?
             JSON.stringify(data) : data
     }
-
-    return fetch(url, fetchOptions).then(response => {
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 5000);
+    return fetch(url, {...fetchOptions,signal: abortController.signal }).then(response => {
+        clearTimeout(timeoutId)
         if (!response || !response.status) {
             return response
         }
@@ -51,6 +53,7 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         }
         return payload ? payload : response;
     }).catch(e => {
+        clearTimeout(timeoutId)
         console.error("server error >> ", e)
         /*EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
             {blocking: false, errorMessage: 'network error'});*/
