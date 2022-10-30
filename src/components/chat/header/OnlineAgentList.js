@@ -1,7 +1,6 @@
 import React from "react";
 
 function OnlineAgentList({onlineAgents}) {
-    console.log('onlineAgents] >>> ',onlineAgents[0])
     return <div className="online-agent-list">
         {
             onlineAgents.map(({nickname, image}, index) => (

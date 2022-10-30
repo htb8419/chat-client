@@ -1,22 +1,15 @@
-import React, {useEffect, useState} from "react";
-import {EventTypes, SubjectTypes, UserPresenceState} from "../../../model";
-import EventDispatcher from "../../../utils/EventDispatcher";
+import React from "react";
+import {SubjectTypes, UserPresenceState} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import I18nMessages from "../../../utils/I18nMessages";
 
 function CurrentAgentInfo({agent}) {
     let {agentNickname, agentProfileImage} = agent
-    let [typingState, setTypingState] = useState('-');
     let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true);
-
-    useEffect(() => {
-        EventDispatcher.registerEventListener(EventTypes.TYPING_STATE, detail => {
-            setTypingState(detail.payload.state)
-        })
-    }, [])
+    let [typingState,] = useSharedState(SubjectTypes.TYPING_STATE, 'STOPPED', true);
 
     return <div className="row" style={{alignItems: 'center'}}>
-        <div className="col-auto">
+        <div className="col-auto p-0" style={{textAlign:'center'}}>
             <img src={agentProfileImage} alt="profile" className="agent-profile-image"/>
         </div>
         <div className="col pt-2 px-0">

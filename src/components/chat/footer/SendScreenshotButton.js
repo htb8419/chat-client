@@ -6,8 +6,8 @@ function SendScreenshotButton() {
         screenShot(() => {
             postMessageToParent(WindowEvents.HIDE_WINDOW)
         }).then((file) => {
-            window.chatService.uploadFile(file)
             postMessageToParent(WindowEvents.SHOW_WINDOW)
+            window.chatApplication.sendFile(file)
         })
     }
     return <i onClick={clickHandler} className="col-auto fal fa-camera fa-mid" title="take screenshot"/>

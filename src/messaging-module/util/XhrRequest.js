@@ -13,7 +13,7 @@ class XhrRequest {
     }
 }
 
-function sendRequest(path, method, data, headers = {}, dispatchError = true) {
+function sendRequest(path, method, data, headers = {}, dispatchError = false) {
     let url = path.startsWith("/") ? `${window.applicationConfig.serverUrl}${path}` : path
 
     let fetchOptions = {
@@ -54,7 +54,6 @@ function sendRequest(path, method, data, headers = {}, dispatchError = true) {
         return payload ? payload : response;
     }).catch(e => {
         clearTimeout(timeoutId)
-        console.error("server error >> ", e)
         /*EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION,
             {blocking: false, errorMessage: 'network error'});*/
         throw  e

@@ -13,9 +13,12 @@ class MessageBuilder {
             {[MessageHeaders.EVENT_TYPE]: eventType})
     }
 
-    static fileMessage(sid, conversationId, messageType, payload) {
-        let {fileId, ...restFileInfo} = payload;
-        return MessageBuilder.buildMessage(sid, conversationId, MessageTypes.FILE, fileId, restFileInfo)
+    static fileMessage(sid, conversationId, fileId, fileName, fileSize, fileMimeType) {
+        return MessageBuilder.buildMessage(sid, conversationId, MessageTypes.FILE, fileId, {
+            fileName,
+            fileSize,
+            fileMimeType
+        })
     }
 
     static buildMessage(sid, conversationId, messageType, payload, headers = {}) {

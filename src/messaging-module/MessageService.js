@@ -1,4 +1,4 @@
-import {CustomEventDispatcher, Logger, MessageBuilder, MessageUtil, XhrRequest} from "./util"
+import {CustomEventDispatcher, Logger, MessageBuilder, XhrRequest} from "./util"
 import MessageSender from "./MessageSender"
 import ConnectionManager from "./ConnectionManager"
 import {ApplicationEvents, Errors, MessageDeliveryStatus, MessageHeaders, MimeTypes} from "./model"
@@ -16,24 +16,22 @@ class MessageService {
     }
 
     createMeeting = () => {
-        return new Promise((resolve, reject) => {
-            XhrRequest.POST("/conversation", [{user: 'test'}], {
-                [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
-            }).then(conversationInfo => {
-                let {
-                    conversationId: meetingId,
-                    welcomeMessage,
-                    agentNickname,
-                    agentImage: agentProfileImage
-                } = conversationInfo
-                resolve({
-                    meetingId,
-                    welcomeMessage,
-                    agentNickname,
-                    agentProfileImage
-                })
-            })
-        }).catch(ex => Logger.info('error >> ', ex))
+        return XhrRequest.POST("/conversation", [{user: 'test'}], {
+            [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+        }, false).then(meetingInfo => {
+            let {
+                conversationId: meetingId,
+                welcomeMessage,
+                agentNickname,
+                agentImage: agentProfileImage
+            } = meetingInfo
+            return {
+                meetingId,
+                welcomeMessage,
+                agentNickname,
+                agentProfileImage
+            }
+        })
     }
 
     getOnlineAgents = () => {
@@ -47,6 +45,21 @@ class MessageService {
 
             })
         });
+    }
+    uploadFile = (meetingId, file) => {
+        if (!file) {
+            throw new Error("selected file is undefined")
+        }
+        let data = new FormData()
+        data.append('file', file)
+        let {name: fileName, size: fileSize, type: fileMimeType} = file
+        if (!fileMimeType || fileMimeType === '') {
+            fileMimeType = "text/plain"
+        }
+        return XhrRequest.POST("/file", data).then(fileId => {
+            let appConfig = ApplicationConfig.getConfig();
+            return MessageBuilder.fileMessage(appConfig.getSessionId(), meetingId, fileId, fileName, fileSize, fileMimeType)
+        })
     }
     connect = () => {
         new ConnectionManager().creatConnection()
@@ -113,14 +126,10 @@ class MessageService {
 
 function login() {
     let {serverUrl, accessToken} = ApplicationConfig.getConfig()
-    return new Promise((resolve, reject) => {
-        XhrRequest.GET(`${serverUrl}/me`, {"Authorization": `bearer ${accessToken}`}, false)
-            .then(response => {
-                response ? resolve(response) : reject(Errors.INVALID_ACCESS_TOKEN)
-            }).catch(ex => {
-            Logger.error({...Errors.NETWORK_ERROR, detail: ex})
-            reject(Errors.NETWORK_ERROR)
-        })
+    return XhrRequest.GET(`${serverUrl}/me`, {"Authorization": `bearer ${accessToken}`})
+        .catch(ex => {
+        Logger.error({...Errors.NETWORK_ERROR, detail: ex})
+        throw Errors.NETWORK_ERROR
     })
 }
 

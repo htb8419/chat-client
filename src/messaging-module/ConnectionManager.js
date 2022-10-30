@@ -22,7 +22,7 @@ class ConnectionManager {
     tryConnect = () => {
         this.changeConnectionState(ConnectionStates.CONNECTING)
         this.stompClient = this.createStompClient();
-        //this.stompClient.debug = Logger.debug.bind(null, '#stompClient :')
+        this.stompClient.debug = Logger.debug.bind(null, '#stompClient :')
         this.stompClient.connect({}, this.connectSuccess, this.connectFailed)
     }
 
