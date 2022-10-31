@@ -1,5 +1,4 @@
-import MessageHeaders from "./MessageHeaders";
-import {MessageTypes} from "./index";
+import {MessageTypes,MessageHeaders} from "./Enums";
 
 class Message {
 

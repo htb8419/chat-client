@@ -1,25 +1,20 @@
+import Error from './Error'
 import Message from './Message'
-import EventTypes from './EventMessageTypes'
-import MessageTypes from './MessageTypes'
-import MessageHeaders from './MessageHeaders'
-import MimeTypes from './MimeTypes'
 import MessageQueue from './MessageQueue'
-import ApplicationEvents from './ApplicationEvents'
-import ConnectionStates from './ConnectionStates'
-import MessageDeliveryStatus from './MessageDeliveryStatus'
-import ErrorCodes from './ErrorCodes'
-import Errors from "./Errors";
+import {ConnectionStates,ApplicationEvents,DeliveryStatus,MessageHeaders,MessageTypes,MimeTypes,UserPresenceState,EventTypes,Errors,ErrorCodes} from './Enums'
 
 export {
+    Error,
     Message,
-    EventTypes,
+    MessageQueue,
     MessageTypes,
     MessageHeaders,
     MimeTypes,
-    MessageQueue,
+    UserPresenceState,
     ApplicationEvents,
     ConnectionStates,
-    MessageDeliveryStatus,
+    DeliveryStatus,
     Errors,
-    ErrorCodes
+    ErrorCodes,
+    EventTypes
 }

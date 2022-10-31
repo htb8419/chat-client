@@ -1,5 +1,6 @@
 import {memo} from "react";
-import {SubjectTypes, UserPresenceState} from "../../../model";
+import {UserPresenceState} from '../../../messaging-module/model'
+import {SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import {notify} from "../../../utils";
 import I18nMessages from "../../../utils/I18nMessages";
@@ -11,11 +12,10 @@ function CallButton() {
     const callEnabled = true
     let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{});
     const handleClick = () => {
-
         if (agentPresenceState && agentPresenceState === UserPresenceState.BUSY) {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
         } else if (callEnabled) {
-            window.chatService.startVoiceCall()
+            window.chatApplication.startVoiceCall()
         }
     }
     return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call" hidden={false}/>

@@ -1,10 +1,10 @@
-import MessageDeliveryStatus from "../../../messaging-module/model/MessageDeliveryStatus";
 import {memo} from "react";
+import {DeliveryStatus} from "../../../messaging-module/model";
 
 const MessageItemFooter = ({deliveryState,messageTime}) => {
     let deliveryStateIcon = '';
     if (deliveryState) {
-        deliveryStateIcon = deliveryState === MessageDeliveryStatus.SERVER_DELIVERY ?
+        deliveryStateIcon = deliveryState === DeliveryStatus.SERVER_DELIVERY ?
             'fa-check' : 'fa-check-double';
     }
 

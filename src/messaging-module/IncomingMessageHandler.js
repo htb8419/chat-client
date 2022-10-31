@@ -1,13 +1,12 @@
 import CustomEventDispatcher from "./util/CustomEventDispatcher";
-import {Message, MessageHeaders, MimeTypes} from "./model";
-import EventMessageTypes from "./model/EventMessageTypes";
+import {Message,ApplicationEvents, MessageHeaders, MimeTypes} from "./model";
 
 function IncomingMessageHandler(inputMessage) {
     inputMessage.ack()
 
     let payload = getMessagePayload(inputMessage)
     let message = new Message(payload, inputMessage.headers, false)
-    CustomEventDispatcher.dispatchEvent(EventMessageTypes.RECEIVED_MESSAGE, {message})
+    CustomEventDispatcher.dispatchEvent(ApplicationEvents.RECEIVED_MESSAGE, {message})
 }
 
 const getMessagePayload = (message) => {

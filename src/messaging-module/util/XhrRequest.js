@@ -1,4 +1,4 @@
-//import ApplicationConfig from "./ApplicationConfig";
+import {Error} from "../model";
 
 class XhrRequest {
     static CONTENT_TYPE_HEADER_KEY = 'content-type'
@@ -29,7 +29,7 @@ function sendRequest(path, method, data, headers = {}, dispatchError = false) {
     }
     const abortController = new AbortController();
     const timeoutId = setTimeout(() => abortController.abort(), 5000);
-    return fetch(url, {...fetchOptions,signal: abortController.signal }).then(response => {
+    return fetch(url, {...fetchOptions, signal: abortController.signal}).then(response => {
         clearTimeout(timeoutId)
         if (!response || !response.status) {
             return response
@@ -45,11 +45,9 @@ function sendRequest(path, method, data, headers = {}, dispatchError = false) {
         // throw new Error('Something went wrong.');
     }).then((response) => {
         let {payload, errors} = response
-        if (errors) {
-            if (dispatchError) {
-                dispatchErrors(errors)
-            }
-            throw errors
+        if (Array.isArray(errors) && errors.length > 0) {
+            let {code: errorCode, message, blocking} = errors[0]
+            throw new Error(errorCode, message, blocking)
         }
         return payload ? payload : response;
     }).catch(e => {
@@ -58,11 +56,6 @@ function sendRequest(path, method, data, headers = {}, dispatchError = false) {
             {blocking: false, errorMessage: 'network error'});*/
         throw  e
     })
-}
-
-function dispatchErrors(errors) {
-    let {blocking, message: errorMessage} = errors[0];
-    //EventDispatcher.dispatchEvent(EventTypes.SERVER_EXCEPTION, {blocking, errorMessage});
 }
 
 export default XhrRequest

@@ -1,5 +1,6 @@
 import React from "react";
-import {SubjectTypes, UserPresenceState} from "../../../model";
+import {UserPresenceState} from '../../../messaging-module/model'
+import {SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import I18nMessages from "../../../utils/I18nMessages";
 

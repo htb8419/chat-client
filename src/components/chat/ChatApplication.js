@@ -1,7 +1,7 @@
 import {getSharedState, newSharedState, updateSharedState} from "../../states/sharedState";
 import {SubjectTypes} from "../../model";
 import MessageService from "../../messaging-module/MessageService";
-import MessagingApplicationEvents from "../../messaging-module/model/ApplicationEvents";
+import {ApplicationEvents as MessagingApplicationEvents} from "../../messaging-module/model";
 import {notify} from "../../utils";
 import {NotificationTypes} from "../../utils/notify";
 
@@ -14,17 +14,12 @@ class ChatApplication {
     }
 
     initial = () => {
-        this._initSharedState()
-        this._initialMessageService()
-    }
-    _initSharedState = () => {
         newSharedState(SubjectTypes.CURRENT_AGENT)
         newSharedState(SubjectTypes.CONNECTION_STATE)
         newSharedState(SubjectTypes.ONLINE_AGENT_LIST, [])
         newSharedState(SubjectTypes.CHAT_MESSAGES, [])
         newSharedState(SubjectTypes.TYPING_STATE, 'STOP')
-    }
-    _initialMessageService = () => {
+
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
             accessToken: window.userDetail.accessToken,
@@ -33,7 +28,7 @@ class ChatApplication {
                 delayTime: 3
             }
         }
-        MessageService.createInstance(instantMessagingOptions, this.messageEventHandler).then(messageService => {
+        MessageService.createInstance(instantMessagingOptions, this.handleChatEvent).then(messageService => {
             this.messageService = messageService
             messageService.getOnlineAgents().then(onlineAgents => {
                 messageService.connect()
@@ -42,15 +37,52 @@ class ChatApplication {
         }).catch(this.handleException)
     }
 
-    messageEventHandler = (eventType, detail) => {
-        console.log('Handle event > ', eventType, detail)
+    sendFile = (file) => {
+        this.getMeeting().then(({meetingId})=> {
+            meetingId && this.messageService.buildFileMessage(meetingId, file).then(message => {
+                this.addMessage(message)
+                this.messageService.sendMessage(message)
+            }).catch(this.handleException);
+        }).catch(this.handleException)
+    }
+
+    sendTextMessage = (text, beforeSend) => {
+        this.getMeeting().then(({meetingId}) => {
+            (meetingId) && this.messageService.buildTextMessage(meetingId, text).then(message => {
+                if (beforeSend) {
+                    beforeSend.call(null, message)
+                }
+                this.messageService.sendMessage(message)
+            }).catch(this.handleException)
+        }).catch(this.handleException)
+    }
+
+    startVoiceCall = () => {
+    }
+    getMeeting = async () => {
+        if (this.meetingInfo) {
+            return this.meetingInfo
+        }
+        return this.messageService.createMeeting().then(meetingInfo => {
+            this.meetingInfo = meetingInfo
+            let {agentNickname, agentProfileImage} = meetingInfo
+            updateSharedState(SubjectTypes.CURRENT_AGENT, {
+                agentNickname, agentProfileImage
+            })
+            return meetingInfo
+        })
+    }
+
+    //#--------------------- Handle Chat Event ---------------------#//
+    handleChatEvent = (eventType, detail) => {
+        console.log('handleChatEvent > ', eventType, detail)
         if (MessagingApplicationEvents.TYPING_STATE === eventType) {
             updateSharedState(SubjectTypes.TYPING_STATE, detail.message.payload.state)
         } else if (MessagingApplicationEvents.RECEIVED_MESSAGE === eventType) {
             this.addMessage(detail.message)
         } else if (MessagingApplicationEvents.MESSAGE_DELIVERY === eventType) {
             this.updateDeliveryState(detail.message)
-        } else if (MessagingApplicationEvents.CHANGE_CONNECTION_STATE === eventType) {
+        } else if (MessagingApplicationEvents.CONNECTION_STATE_CHANGE === eventType) {
             updateSharedState(SubjectTypes.CONNECTION_STATE, detail)
         }
     }
@@ -66,45 +98,11 @@ class ChatApplication {
         let messageState = getSharedState(SubjectTypes.CHAT_MESSAGES)
         updateSharedState(SubjectTypes.CHAT_MESSAGES, [...messageState.value, message])
     }
-    sendFile = async (file) => {
-        let {meetingId} = await this.getMeeting()
-        this.messageService.uploadFile(meetingId, file)
-            .then(message => {
-                this.addMessage(message)
-                this.messageService.sendMessage(message)
-            }).catch(this.handleException);
-    }
-    sendTextMessage = (textMessage, beforeSend) => {
-        this.getMeeting().then(({meetingId}) => {
-            this.messageService.buildTextMessage(meetingId, textMessage).then(message => {
-                if (beforeSend) {
-                    beforeSend.call(null, message)
-                }
-                this.messageService.sendMessage(message)
-            })
-        })
-    }
-    getMeeting = async () => {
-        if (this.meetingInfo) {
-            return this.meetingInfo
-        }
-        return this.messageService.createMeeting().then(meetingInfo => {
-            this.meetingInfo = meetingInfo
-            let {agentNickname, agentProfileImage} = meetingInfo
-            updateSharedState(SubjectTypes.CURRENT_AGENT, {
-                agentNickname, agentProfileImage
-            })
-            return meetingInfo
-        }).catch(this.handleException)
-    }
-
     handleException = (ex) => {
-        console.error('system.error >> ', ex)
-        if (Array.isArray(ex) && ex.length > 0) {
-            notify(ex[0].message, NotificationTypes.error)
-        } else if (ex && ex.errorCode && ex.message) {
+        if (ex && ex.errorCode && ex.message) {
             notify(ex.message, NotificationTypes.error)
         } else {
+            console.error('system.error >> ', ex)
             notify('system.error', NotificationTypes.error)
         }
     }

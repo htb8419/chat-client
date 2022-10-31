@@ -6,38 +6,33 @@ const MAX_RETRY_CONNECT = 5;
 const CONNECTION_TIMEOUT = 3000;
 const WAITING_RETRY_CONNECT = 3000;
 
-class ConnectionManager {
+class SocketConnection {
 
-    constructor() {
-        this.tryCount = 0
-        this.stompClient = null
-    }
-
-    creatConnection() {
+    connect() {
         this.tryCount = 0
         this.stompClient = null
         this.tryConnect()
     }
 
     tryConnect = () => {
-        this.changeConnectionState(ConnectionStates.CONNECTING)
+        this.onConnectionStateChange(ConnectionStates.CONNECTING)
         this.stompClient = this.createStompClient();
         this.stompClient.debug = Logger.debug.bind(null, '#stompClient :')
         this.stompClient.connect({}, this.connectSuccess, this.connectFailed)
     }
 
     connectSuccess = () => {
-        this.changeConnectionState(ConnectionStates.CONNECTED)
+        this.onConnectionStateChange(ConnectionStates.CONNECTED)
     }
     connectFailed = () => {
         if (++this.tryCount <= MAX_RETRY_CONNECT) {
             setTimeout(() => this.tryConnect(), WAITING_RETRY_CONNECT)
         } else {
-            this.changeConnectionState(ConnectionStates.DISCONNECTED)
+            this.onConnectionStateChange(ConnectionStates.DISCONNECTED)
         }
     }
-    changeConnectionState = (connectionState) => {
-        CustomEventDispatcher.dispatchEvent(ApplicationEvents.CHANGE_CONNECTION_STATE, {
+    onConnectionStateChange = (connectionState) => {
+        CustomEventDispatcher.dispatchEvent(ApplicationEvents.CONNECTION_STATE_CHANGE, {
             stompClient: this.stompClient,
             connected: ConnectionStates.CONNECTED === connectionState,
             state: connectionState
@@ -54,7 +49,7 @@ class ConnectionManager {
     }
 }
 
-function __createStompClient(sessionId, eventCallback) {
+function _createStompClient(sessionId, eventCallback) {
 
 
     /*  return await new Promise(resolve => {
@@ -63,4 +58,4 @@ function __createStompClient(sessionId, eventCallback) {
 }
 
 
-export default ConnectionManager
+export default SocketConnection
