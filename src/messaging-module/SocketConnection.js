@@ -20,7 +20,6 @@ class SocketConnection {
         this.stompClient.debug = Logger.debug.bind(null, '#stompClient :')
         this.stompClient.connect({}, this.connectSuccess, this.connectFailed)
     }
-
     connectSuccess = () => {
         this.onConnectionStateChange(ConnectionStates.CONNECTED)
     }
@@ -32,11 +31,16 @@ class SocketConnection {
         }
     }
     onConnectionStateChange = (connectionState) => {
-        CustomEventDispatcher.dispatchEvent(ApplicationEvents.CONNECTION_STATE_CHANGE, {
-            stompClient: this.stompClient,
-            connected: ConnectionStates.CONNECTED === connectionState,
-            state: connectionState
-        })
+        if (ConnectionStates.CONNECTED===connectionState && this.stompClient && !this.stompClient.connected){
+            Logger.error('invalid stomp connection state')
+            //Todo Throw Error
+        }else {
+            CustomEventDispatcher.dispatchEvent(ApplicationEvents.CONNECTION_STATE_CHANGE, {
+                stompClient: this.stompClient,
+                connected: ConnectionStates.CONNECTED===connectionState,
+                state: connectionState
+            })
+        }
     }
     createStompClient = () => {
         let {serverUrl, accessToken, sessionId} = ApplicationConfig.getConfig();
@@ -49,13 +53,10 @@ class SocketConnection {
     }
 }
 
-function _createStompClient(sessionId, eventCallback) {
-
-
-    /*  return await new Promise(resolve => {
+/*function _createStompClient(sessionId, eventCallback) {
+      return await new Promise(resolve => {
           setTimeout(() => tryConnect(resolve), 1000)
-      })*/
-}
-
+      })
+}*/
 
 export default SocketConnection

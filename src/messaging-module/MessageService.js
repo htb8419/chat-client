@@ -1,10 +1,17 @@
-import {ApplicationEvents, Errors, DeliveryStatus,EventTypes, MessageHeaders, MimeTypes} from "./model"
+import {
+    ApplicationEvents,
+    DeliveryStatus,
+    Errors,
+    EventMessageTypes,
+    MessageHeaders,
+    MimeTypes,
+    VoiceCallStates
+} from "./model"
 import {CustomEventDispatcher, FileUploader, Logger, MessageBuilder, XhrRequest} from "./util"
-import MessageSender from "./MessageSender"
+import MessageChanel from "./MessageChanel"
 import SocketConnection from "./SocketConnection"
 import ApplicationConfig from "./ApplicationConfig";
-import IncomingMessageHandler from "./IncomingMessageHandler";
-
+import WebRtcConnection from "./WebRtcConnection";
 
 class MessageService {
 
@@ -13,9 +20,16 @@ class MessageService {
         CustomEventDispatcher.registerEventListener(ApplicationEvents.RECEIVED_MESSAGE, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.MESSAGE_DELIVERY, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.CONNECTION_STATE_CHANGE, this.handleAppEvents)
+
     }
 
     createMeeting = () => {
+        /*     return Promise.resolve( {
+                 meetingId:'633a7675685d7b6a6d08fdbc',
+                 welcomeMessage:'hello',
+                 agentNickname:'agent',
+                 agentProfileImage:'image'
+             })*/
         return XhrRequest.POST("/conversation", [{user: 'test'}], {
             [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
         }).then(meetingInfo => {
@@ -35,7 +49,7 @@ class MessageService {
     }
 
     getOnlineAgents = () => {
-        return XhrRequest.GET("/onlineAgents")
+        return Promise.resolve([{agentNickname: 'test', agentProfileImage: 'image'}]) //XhrRequest.GET("/onlineAgents")
     }
 
     connect = () => {
@@ -53,57 +67,55 @@ class MessageService {
     }
     buildFileMessage = (meetingId, file) => {
         return FileUploader.upload(file).then(fileInfo => {
-            return MessageBuilder.fileMessage(meetingId,fileInfo)
+            return MessageBuilder.fileMessage(meetingId, fileInfo)
         })
     }
     sendMessage = (message) => {
         this.messageSender.send(message)
     }
 
-    startVoiceCall = () => {
-        /*initRtcPeerConnection().then(rtcConnection => {
-            updateSharedState(SubjectTypes.VOICE_CALL, {state: CallStateCodes.WAITING})
-            that.buildAndSendEvent(EventTypes.WEBRTC_CONNECTION_REQUEST, {})
-        }).catch(error => {
-
-        })*/
+    call = (meetingId) => {
+        this.webRtcConnection = new WebRtcConnection(this,meetingId);
+        this.webRtcConnection.connect().then(() => {
+            this.handleAppEvents({
+                type: ApplicationEvents.CALL_STATE_CHANGE,
+                detail: {state: VoiceCallStates.CONNECTING}
+            })
+            this.buildEventMessage(meetingId, EventMessageTypes.WEBRTC_CONNECTION_REQUEST, {})
+                .then(this.sendMessage)
+            //this.webRtcConnection.sendOffer()
+        })
     }
 
     //#-------------------- Handle Events --------------------#//
     handleAppEvents = ({type: eventType, detail}) => {
         if (eventType === ApplicationEvents.RECEIVED_MESSAGE) {
             let {message} = detail;
-            this.onReceivedMessage(message)
             if (message.isEventMessage()) {
                 eventType = message.getEventType()
+                if (this.webRtcConnection) {
+                    this.webRtcConnection.handleEvents(eventType, detail)
+                }
+            }else{
+                this.onReceivedMessage(message)
             }
         } else if (eventType === ApplicationEvents.CONNECTION_STATE_CHANGE) {
-            this.onChangeConnectionState(detail)
-            let {stompClient, ...restProps} = detail
-            detail = {
-                ...restProps
+            let {stompClient, connected, state} = detail
+            if (stompClient && connected) {
+                this.messageSender = new MessageChanel(stompClient)
             }
+            detail = {connected, state}
         }
-        this.callback(eventType, detail)
+        if (eventType) {
+            this.callback(eventType, detail)
+        }
     }
     onReceivedMessage = (message) => {
-        if (message.isEventMessage()) {
-            return
-        }
         let payload = {
             [MessageHeaders.MESSAGE_ID]: message.headers[MessageHeaders.MESSAGE_ID],
             [MessageHeaders.DELIVERY_STATUS]: DeliveryStatus.CLIENT_DELIVERY
         }
-        this.buildEventMessage(message.headers[MessageHeaders.CONVERSATION_ID], EventTypes.MESSAGE_DELIVERY, payload).then(this.sendMessage)
-    }
-    onChangeConnectionState = (detail) => {
-        let {stompClient, connected} = detail
-        if (stompClient && connected) {
-            let {sessionId} = ApplicationConfig.getConfig();
-            stompClient.subscribe(`/queue/event-user${sessionId}`, IncomingMessageHandler)
-            stompClient.subscribe(`/queue/message-user${sessionId}`, IncomingMessageHandler)
-            this.messageSender = new MessageSender(stompClient)
-        }
+        this.buildEventMessage(message.headers[MessageHeaders.CONVERSATION_ID], EventMessageTypes.MESSAGE_DELIVERY, payload).then(this.sendMessage)
     }
 
     static createInstance(options, callback) {

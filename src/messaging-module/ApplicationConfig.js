@@ -6,6 +6,7 @@ class ApplicationConfig {
         let {serverUrl, accessToken} = options
         this.serverUrl = serverUrl
         this.accessToken = accessToken
+        this.username = JwtUtil.getUsername(this.accessToken)
         this.sessionId = JwtUtil.getSessionId(this.accessToken)
     }
 
@@ -15,6 +16,10 @@ class ApplicationConfig {
 
     getAccessToken() {
         return this.accessToken
+    }
+
+    getUsername() {
+        return this.username
     }
 
     getSessionId() {
@@ -27,7 +32,7 @@ class ApplicationConfig {
 
     static createInstance(options) {
         //todo validate required options properties
-        if(!options){
+        if (!options) {
             throw new Error('invalid options')
         }
         let applicationConfig = new ApplicationConfig(options);

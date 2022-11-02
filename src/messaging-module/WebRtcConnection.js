@@ -1,177 +1,141 @@
-import {EventTypes} from "../../model"
-import I18nMessages from "../../utils/I18nMessages"
-import EventDispatcher from "../../utils/EventDispatcher";
+import createRtcConnection from "./util/createRtcConnection";
+import {EventMessageTypes} from "./model";
+import {Logger} from "./util";
 
-const WEBRTC_ICE_CONFIGURATION = {
-    "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
-        {
-            "urls": "turn:turn.demisco.com:5349",
-            "credential": "turn",
-            "username": "turn"
-        }]
-}
-const WEBRTC_MEDIA_STREAM_CONSTRAINTS = {
-    'video': false,
-    'audio': {
-        echoCancellation: true,
-        noiseSuppression: true,
-    }
-}
-const WEBRTC_AUDIO_ELEMENT_ID = "web-rtc-audio"
-let rtcConnection = null, rtcRtpSender = null
-
-const closeRtcPeerConnection = (force = false) => {
-    console.log('closeRtcPeerConnection  >> ', new Date())
-    if (rtcConnection) {
-        removeAudioElement()
-        rtcConnection.removeTrack(rtcRtpSender)
-        rtcConnection.close()
-        rtcConnection = null;
-    }
-    if (!force) {
-
-    }
+const CallStateCodes = {
+    IDLE: 'IDLE',
+    WAITING: 'WAITING',
+    CALLING: 'CALLING',
+    REJECTED: 'REJECTED'
 }
 
-const removeAudioElement = () => {
-    let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
-    if (audioElement) {
-        let stream = audioElement.srcObject
-        if (stream && stream.getTracks()) {
-            stream.getTracks().forEach(track => track.stop())
-            stream = null
+//let rtcConnection = null, rtcRtpSender = null
+class WebRtcConnection {
+
+    constructor(messageService, meetingId) {
+        this.messageService = messageService
+        this.meetingId = meetingId
+        this.rtcConnection = null
+    }
+
+    connect = () => {
+        // closeRtcPeerConnection(true)
+        if (this.rtcConnection) {
+            return this.rtcConnection
         }
-        audioElement.pause()
-        audioElement.srcObject = null
-        document.body.removeChild(audioElement)
+        return createRtcConnection(this.onConnectionStateChange,
+            (candidate) => {
+                this.sendEventMessage(EventMessageTypes.WEBRTC_CANDIDATE, candidate)
+            }).then(rtcConnection => {
+            this.rtcConnection = rtcConnection
+        })
     }
-}
+    sendOffer = () => {
+        this.rtcConnection.createOffer({iceRestart: true}).then(offer => {
+            this.sendEventMessage(EventMessageTypes.WEBRTC_OFFER, offer)
+            this.rtcConnection.setLocalDescription(offer)
+        }).catch(this.handleError)
+        //}).catch(error => {
+        //Todo handleRtcErrors(error)
+        // EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {})
+        //})
+    }
+    onOffer = (offer) => {
+        this.rtcConnection.setRemoteDescription(new RTCSessionDescription(offer))
+            .then(() => {
+                this.rtcConnection.createAnswer((answer) => {
+                    this.sendEventMessage(EventMessageTypes.WEBRTC_ANSWER, answer)
+                    this.rtcConnection.setLocalDescription(answer)
+                }, this.handleError)
+            }).catch(this.handleError)
+    }
 
-const createAudioElement = () => {
-    removeAudioElement()
-    let audioElement = document.createElement('audio')
-    audioElement.setAttribute('id', WEBRTC_AUDIO_ELEMENT_ID)
-    audioElement.setAttribute('autoplay', 'true')
-    audioElement.setAttribute('controls', 'true')
-    audioElement.setAttribute('hidden', 'true')
-    document.body.appendChild(audioElement)
-    return audioElement
-}
-const handleRtcErrors = error => {
-    let errorMessage;
-    if (error.name) {
-        errorMessage = error.name
-        if (!errorMessage) {
-            errorMessage = error.name + ": " + error.message
+    onRTCIceCandidate(iceCandidate) {
+        if (iceCandidate && this.rtcConnection && this.rtcConnection.currentRemoteDescription) {
+            this.rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate)).catch(this.handleError)
         }
-    } else {
-        errorMessage = I18nMessages.Error.internalServiceError
     }
 
-    //Todo notify(errorMessage, 'error');
-    //throw error
-}
-
-const initRtcPeerConnection = async () => {
-    // closeRtcPeerConnection(true)
-    if (rtcConnection) {
-        return rtcConnection
+    endCall = () => {
     }
-    console.log('create new RtcPeerConnection')
-    const setUserMedia = (stream) => {
-        rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
-        rtcConnection.onicecandidate = ({candidate}) => {
-            if (candidate) {
-                sendEvent(EventTypes.WEBRTC_CANDIDATE, candidate)
+
+    sendEventMessage(event, payload) {
+        this.messageService.buildEventMessage(this.meetingId, event, payload).then(this.messageService.sendMessage)
+    }
+
+    closeConnection = (force = false) => {
+        console.log('closeRtcPeerConnection  >> ', new Date())
+        if (this.rtcConnection) {
+            this.rtcConnection.close()
+            this.rtcConnection = null;
+        }
+        if (!force) {
+
+        }
+    }
+
+    onConnectionStateChange = (event) => {
+        //TODO handle connectionStateChange
+        console.log('WebRTC onconnectionstatechange', event)
+        switch (this.rtcConnection.connectionState) {
+            case "connected":
+                break;
+            case "disconnected":
+                // window.chatService.endCall()
+                break;
+            case "failed":
+                //window.chatService.endCall()
+                break;
+            case "closed":
+                // window.chatService.endCall()
+                break;
+        }
+    }
+    handleEvents = (eventType, detail) => {
+        let {payload} = detail.message
+        if (eventType === EventMessageTypes.WEBRTC_CONNECTION_RESPONSE) {
+            this.onWebRtcConnectionResponse(payload)
+        } else if (eventType === EventMessageTypes.WEBRTC_OFFER) {
+            this.onOffer(payload)
+        } else if (eventType === EventMessageTypes.WEBRTC_ANSWER) {
+            this.rtcConnection.setRemoteDescription(new RTCSessionDescription(payload))
+        } else if (eventType === EventMessageTypes.WEBRTC_CANDIDATE) {
+            this.onRTCIceCandidate(payload)
+        }
+    }
+    onWebRtcConnectionResponse = (payload) => {
+        console.log('message.payload.accepted >> ', payload)
+        if (payload.accepted) {
+            this.sendOffer()
+            // let currentVoiceCallState = getSharedStateValue(SubjectTypes.VOICE_CALL)
+            /*
+            if (CallStateCodes.WAITING === currentVoiceCallState.state) {
+                let voiceCallState = {startTime: new Date(), state: CallStateCodes.CALLING}
+                updateSharedState(SubjectTypes.VOICE_CALL, voiceCallState)
+
+            }*/
+            //this.buildAndSendMessage(MessageTypes.TEXT, "voice call", false)
+
+        } else {
+            //notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
+            this.endCall()
+        }
+    }
+    handleError = error => {
+        Logger.error('webRtc error >>', error)
+        let errorMessage;
+        if (error.name) {
+            errorMessage = error.name
+            if (!errorMessage) {
+                errorMessage = error.name + ": " + error.message
             }
+        } else {
+            //errorMessage = I18nMessages.Error.internalServiceError
         }
-        rtcConnection.addEventListener('track', ({track}) => {
-            let mediaStream = new MediaStream()
-            mediaStream.addTrack(track)
-            audioElement.srcObject = mediaStream
-        })
-        let audioElement = createAudioElement()
-        let mediaStreamTracks = stream.getAudioTracks();
-        if (!mediaStreamTracks || mediaStreamTracks.length < 1) {
-            throw new Error('call error')
-        }
-        rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream)
 
-        rtcConnection.onconnectionstatechange = (event) => {
-            //TODO handle connectionStateChange
-            console.log('WebRTC onconnectionstatechange',event)
-            switch (rtcConnection.connectionState) {
-                case "connected":
-                    break;
-                case "disconnected":
-                   // window.chatService.endCall()
-                    break;
-                case "failed":
-                    //window.chatService.endCall()
-                    break;
-                case "closed":
-                   // window.chatService.endCall()
-                    break;
-            }
-        }
-    }
-    return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
-        setUserMedia(stream)
-        return rtcConnection
-    }).catch(handleRtcErrors)
-}
-
-function sendWebRtcOffer() {
-    initRtcPeerConnection().then(rtcConnection => {
-        console.log('sendWebRtcOffer >> ', rtcConnection)
-        rtcConnection.createOffer({iceRestart: true}).then(offer => {
-            sendEvent(EventTypes.WEBRTC_OFFER, offer)
-            rtcConnection.setLocalDescription(offer)
-        }).catch(error => {
-            alert("An error has occurred." + error)
-        })
-    }).catch(error => {
-        //handleRtcErrors(error)
-        EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {})
-    })
-}
-
-function onOffer(offer) {
-    rtcConnection
-        .setRemoteDescription(new RTCSessionDescription(offer))
-        .then(() => {
-            rtcConnection.createAnswer((answer) => {
-                sendEvent(EventTypes.WEBRTC_ANSWER, answer)
-                rtcConnection.setLocalDescription(answer)
-            }, (error) => {
-                alert("oops..." + error);
-            })
-        }).catch(error => {
-        alert("oops..." + error)
-    })
-}
-
-function onRTCIceCandidate(iceCandidate) {
-    if (iceCandidate && rtcConnection && rtcConnection.currentRemoteDescription) {
-        rtcConnection.addIceCandidate(new RTCIceCandidate(iceCandidate)).catch((err) => {
-            console.error("error onRTCIceCandidate >>  ", err, " variables [ ", rtcConnection, " ]")
-        })
+        //Todo notify(errorMessage, 'error');
+        //throw error
     }
 }
 
-const dispatchWebRtcEvent = (eventType, detail) => {
-    if (eventType === EventTypes.WEBRTC_OFFER) {
-        onOffer(detail.payload)
-    } else if (eventType === EventTypes.WEBRTC_ANSWER) {
-        rtcConnection.setRemoteDescription(new RTCSessionDescription(detail.payload))
-    } else if (eventType === EventTypes.WEBRTC_CANDIDATE) {
-        onRTCIceCandidate(detail.payload)
-    }
-}
-
-function sendEvent(event, payload) {
-    window.messagingService.sendEvent(event, payload)
-}
-
-
-export {dispatchWebRtcEvent, initRtcPeerConnection, sendWebRtcOffer, closeRtcPeerConnection}
+export default WebRtcConnection

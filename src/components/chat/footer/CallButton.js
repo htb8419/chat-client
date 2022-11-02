@@ -12,10 +12,11 @@ function CallButton() {
     const callEnabled = true
     let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{});
     const handleClick = () => {
+        window.chatApplication.voiceCall()
         if (agentPresenceState && agentPresenceState === UserPresenceState.BUSY) {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
         } else if (callEnabled) {
-            window.chatApplication.startVoiceCall()
+            //window.chatApplication.voiceCall()
         }
     }
     return <i onClick={handleClick} className="col-auto fal fa-phone fa-mid" title="call" hidden={false}/>

@@ -1,6 +1,6 @@
 import React, {useEffect} from "react"
 import {ChatFooterContainer, ChatHeaderContainer, ConversationScoreContainer, ConversionContainer} from "../components";
-import ChatApplication  from '../components/chat/ChatApplication'
+import ChatApplication  from '../ChatApplication'
 
 function Chat() {
     useEffect(() => {

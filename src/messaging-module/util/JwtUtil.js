@@ -1,11 +1,21 @@
 class JwtUtil {
-    static getSessionId(accessToken){
-        let tokenClaim = accessToken.split('.');
-        let userInfo = JSON.parse(window.atob(tokenClaim[1]));
-        let {additionalInformation} = userInfo;
-        return additionalInformation['SID'];
+    static getSessionId(accessToken) {
+        let userInfo = JwtUtil.getUserInfo(accessToken)
+        let {additionalInformation} = userInfo
+        return (additionalInformation) ?
+            additionalInformation['SID'] :
+            JwtUtil.getUsername(accessToken);
     }
 
+    static getUsername(accessToken) {
+        let userInfo = JwtUtil.getUserInfo(accessToken)
+        return userInfo['username'];
+    }
+
+    static getUserInfo(accessToken) {
+        let tokenClaim = accessToken.split('.');
+        return JSON.parse(window.atob(tokenClaim[1]));
+    }
 }
 
 export default JwtUtil

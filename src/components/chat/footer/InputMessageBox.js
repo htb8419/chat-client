@@ -13,7 +13,6 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     let textareaRef = useRef(null)
 
     useEffect(() => {
-        console.log('useEffect onChangeConnectState')
         let disabled = (connectionState==null || connectionState.connected === false)
         textareaRef.current.disabled = disabled
         textareaRef.current.readonly = disabled

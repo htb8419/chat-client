@@ -5,7 +5,7 @@ const MessageTypes = {
     FILE: 'FILE',
     EVENT: 'EVENT'
 }
-const MimeTypes= {
+const MimeTypes = {
     TEXT_PLAIN: 'text/plain;charset=UTF-8',
     APPLICATION_JSON: 'application/json'
 }
@@ -17,16 +17,16 @@ const ErrorCodes = {
     MAX_FILE_SIZE_VIOLATION: 'MAX_FILE_SIZE_VIOLATION',
     MAX_TEXT_MESSAGE_LENGTH: 'MAX_TEXT_MESSAGE_LENGTH'
 }
-const DeliveryStatus={
+const DeliveryStatus = {
     SERVER_DELIVERY: 'SERVER_DELIVERY',
     CLIENT_DELIVERY: 'CLIENT_DELIVERY'
 }
-const ConnectionStates={
-    CONNECTING:'CONNECTING',
-    CONNECTED:'CONNECTED',
-    DISCONNECTED:'DISCONNECTED'
+const ConnectionStates = {
+    CONNECTING: 'CONNECTING',
+    CONNECTED: 'CONNECTED',
+    DISCONNECTED: 'DISCONNECTED'
 }
-const MessageHeaders={
+const MessageHeaders = {
     MESSAGE_TYPE: 'messageType',
     CONVERSATION_ID: 'conversationId',
     EVENT_TYPE: 'eventType',
@@ -39,18 +39,19 @@ const MessageHeaders={
     FILE_MIME_TYPE: 'fileMimType',
     DELIVERY_STATUS: 'deliveryStatus',
 }
-const UserPresenceState =  {
-    ONLINE:'ONLINE',
-    BUSY:'BUSY',
-    TYPING:'TYPING',
+const UserPresenceState = {
+    ONLINE: 'ONLINE',
+    BUSY: 'BUSY',
+    TYPING: 'TYPING',
 }
 const ApplicationEvents = {
-    CONNECTION_STATE_CHANGE:'CONNECTION_STATE_CHANGE',
+    CONNECTION_STATE_CHANGE: 'CONNECTION_STATE_CHANGE',
     RECEIVED_MESSAGE: 'RECEIVED_MESSAGE',
     MESSAGE_DELIVERY: 'MESSAGE_DELIVERY',
-    TYPING_STATE:"TYPING_STATE"
+    TYPING_STATE: "TYPING_STATE",
+    CALL_STATE_CHANGE: "CALL_STATE_CHANGE"
 }
-const EventTypes={
+const EventMessageTypes = {
     MESSAGE_DELIVERY: 'MESSAGE_DELIVERY',
     OPEN_CONVERSATION: 'OPEN_CONVERSATION',
     CLOSE_CONVERSATION: 'CLOSE_CONVERSATION',
@@ -64,9 +65,13 @@ const EventTypes={
     WEBRTC_CONNECTION_CANCEL: 'WEBRTC_CONNECTION_CANCEL',
     WEBRTC_END_CALL: 'WEBRTC_END_CALL',
     CHANGE_PRESENCE_STATUS: 'CHANGE_PRESENCE_STATUS',
-    TYPING_STATE:'TYPING_STATE',
+    TYPING_STATE: 'TYPING_STATE',
 }
-
+const VoiceCallStates = {
+    CONNECTING: 'CONNECTING',
+    CONNECTED: 'CONNECTED',
+    DISCONNECTED: 'DISCONNECTED'
+}
 const Errors = {
     INVALID_ACCESS_TOKEN: new Error(ErrorCodes.INVALID_ACCESS_TOKEN, 'توکن کاربر نامعتبر است.'),
     NETWORK_CONNECTION_ERROR: new Error(ErrorCodes.NETWORK_CONNECTION_ERROR, 'خطا در اتصال به سرویس پیام رسان')
@@ -78,9 +83,10 @@ export {
     ErrorCodes,
     DeliveryStatus,
     ConnectionStates,
-    EventTypes,
+    EventMessageTypes,
     MessageHeaders,
     UserPresenceState,
     ApplicationEvents,
+    VoiceCallStates,
     Errors
 }

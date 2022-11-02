@@ -1,9 +1,9 @@
-import {getSharedState, newSharedState, updateSharedState} from "../../states/sharedState";
-import {SubjectTypes} from "../../model";
-import MessageService from "../../messaging-module/MessageService";
-import {ApplicationEvents as MessagingApplicationEvents} from "../../messaging-module/model";
-import {notify} from "../../utils";
-import {NotificationTypes} from "../../utils/notify";
+import {getSharedState, newSharedState, updateSharedState} from "./states/sharedState";
+import {SubjectTypes} from "./model";
+import MessageService from "./messaging-module/MessageService";
+import {ApplicationEvents as MessagingApplicationEvents} from "./messaging-module/model";
+import {notify} from "./utils";
+import {NotificationTypes} from "./utils/notify";
 
 
 class ChatApplication {
@@ -57,7 +57,8 @@ class ChatApplication {
         }).catch(this.handleException)
     }
 
-    startVoiceCall = () => {
+    voiceCall = () => {
+        this.getMeeting().then(({meetingId}) =>  this.messageService.call(meetingId))
     }
     getMeeting = async () => {
         if (this.meetingInfo) {

@@ -1,7 +1,7 @@
 import Error from './Error'
 import Message from './Message'
 import MessageQueue from './MessageQueue'
-import {ConnectionStates,ApplicationEvents,DeliveryStatus,MessageHeaders,MessageTypes,MimeTypes,UserPresenceState,EventTypes,Errors,ErrorCodes} from './Enums'
+import {ConnectionStates,ApplicationEvents,DeliveryStatus,MessageHeaders,MessageTypes,MimeTypes,UserPresenceState,EventMessageTypes,VoiceCallStates,Errors,ErrorCodes} from './Enums'
 
 export {
     Error,
@@ -14,7 +14,8 @@ export {
     ApplicationEvents,
     ConnectionStates,
     DeliveryStatus,
+    VoiceCallStates,
     Errors,
     ErrorCodes,
-    EventTypes
+    EventMessageTypes
 }

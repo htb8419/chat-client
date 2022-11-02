@@ -1,21 +1,25 @@
 import {Error} from "../model";
+import ApplicationConfig from "../ApplicationConfig";
 
 class XhrRequest {
     static CONTENT_TYPE_HEADER_KEY = 'content-type'
     static APPLICATION_JSON = 'application/json'
 
     static GET(path, headers, dispatchError) {
-        return sendRequest(path, 'GET', {}, headers, dispatchError);
+        return sendRequest(path, 'GET', {}, headers);
     }
 
     static POST(path, data, headers, dispatchError) {
-        return sendRequest(path, 'POST', data, headers, dispatchError);
+        return sendRequest(path, 'POST', data, headers);
     }
 }
 
-function sendRequest(path, method, data, headers = {}, dispatchError = false) {
-    let url = path.startsWith("/") ? `${window.applicationConfig.serverUrl}${path}` : path
-
+function sendRequest(path, method, data, headers = {}) {
+    let {serverUrl, accessToken} = ApplicationConfig.getConfig()
+    if (!headers['Authorization']) {
+        headers["Authorization"] = `bearer ${accessToken}`
+    }
+    let url = path.startsWith("/") ? `${serverUrl}${path}` : path
     let fetchOptions = {
         credentials: "include",
         method: method,
