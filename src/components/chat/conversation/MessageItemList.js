@@ -8,7 +8,7 @@ const MessageItemList=({messages})=>{
         return null
     }
 
-    return messages.map(message => <ChatMessageItem key={message.headers.messageId} message={message}/>)
+    return messages.map(message => <ChatMessageItem key={message.getMessageId()} message={message}/>)
 }
 
 export default MessageItemList

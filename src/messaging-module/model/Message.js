@@ -1,12 +1,21 @@
-import {MessageTypes,MessageHeaders} from "./Enums";
+import {MessageTypes, MessageBodyAttributes} from "./Enums";
 
 class Message {
 
-    constructor(payload, headers, isMessageOut = true) {
-        this.payload = payload;
-        this.headers = headers;
+    constructor(messageType, payload, headers, isMessageOut = true) {
+        this.messageType = messageType
+        this.payload = payload
+        this.headers = headers
         this.isMessageOut = isMessageOut
         this._messageTime = new Date().toLocaleTimeString('en-US', {hour12: false})
+    }
+
+    getText() {
+        return this.payload.text
+    }
+
+    getMedia() {
+        return this.payload.media || []
     }
 
     get messageTime() {
@@ -14,35 +23,27 @@ class Message {
     }
 
     getMessageType() {
-        return this.getHeaderValue(MessageHeaders.MESSAGE_TYPE)
+        return this.messageType
     }
 
     getEventType() {
-        return this.headers[MessageHeaders.EVENT_TYPE]
+        return this.payload[MessageBodyAttributes.EVENT_TYPE]
     }
 
-    getConversationId() {
-        return this.headers[MessageHeaders.CONVERSATION_ID]
+    getRoomId() {
+        return this.payload[MessageBodyAttributes.ROOM_ID]
     }
 
     getMessageId() {
-        return this.headers[MessageHeaders.MESSAGE_ID]
-    }
-
-    getHeaderValue(header) {
-        return this.headers ? this.headers[header] : undefined
+        return this.payload[MessageBodyAttributes.MESSAGE_ID]
     }
 
     isEventMessage() {
         return this.getMessageType() === MessageTypes.EVENT
     }
 
-    isTextMessage() {
-        return this.getMessageType() === MessageTypes.TEXT
-    }
-
-    isFileMessage() {
-        return this.getMessageType() === MessageTypes.FILE
+    isInstantMessage() {
+        return this.getMessageType() === MessageTypes.IM
     }
 }
 

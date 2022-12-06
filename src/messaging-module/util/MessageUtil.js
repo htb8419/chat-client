@@ -6,7 +6,7 @@ class MessageUtil {
         return MessageUtil.getMessageType(message) === MessageTypes.EVENT
     }
 
-    static isTextMessage(message) {
+    static isInstantMessage(message) {
         return MessageUtil.getMessageType(message) === MessageTypes.TEXT
     }
 

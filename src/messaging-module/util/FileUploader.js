@@ -11,9 +11,10 @@ class FileUploader{
         if (!fileMimeType || fileMimeType === '') {
             fileMimeType = "text/plain"
         }
-        return XhrRequest.POST("/file", data).then(fileId => {
+        return Promise.resolve({fileId:'testFileId', fileName, fileMimeType, fileSize})
+      /*  return XhrRequest.POST("/file", data).then(fileId => {
             return {fileId, fileName, fileMimeType, fileSize}
-        })
+        })*/
     }
 }
 export default FileUploader

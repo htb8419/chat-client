@@ -1,4 +1,4 @@
-import {ApplicationEvents, Message, MessageHeaders, MessageQueue, MimeTypes} from "./model";
+import {ApplicationEvents, Message, MessageHeaders, MessageQueue, MessageTypes, MimeTypes} from "./model";
 import CustomEventDispatcher from "./util/CustomEventDispatcher";
 import ApplicationConfig from "./ApplicationConfig";
 
@@ -15,8 +15,8 @@ class MessageChanel {
         this.stompClient = stompClient
         this.messageQueue = new MessageQueue()
         let sessionId = ApplicationConfig.getConfig().getSessionId();
-        stompClient.subscribe(`/queue/event-user${sessionId}`, this.receive)
-        stompClient.subscribe(`/queue/message-user${sessionId}`, this.receive)
+        stompClient.subscribe(`/queue/event-user${sessionId}`, this.receive.bind(this, MessageTypes.EVENT))
+        stompClient.subscribe(`/queue/im-user${sessionId}`, this.receive.bind(this, MessageTypes.IM))
     }
 
     send = (message) => {
@@ -29,11 +29,11 @@ class MessageChanel {
         }
     }
 
-    receive = (inputMessage) => {
+    receive = (messageType, inputMessage) => {
         inputMessage.ack()
-        let contentType = inputMessage.headers[MessageHeaders.CONTENT_TYPE]
-        let payload = (contentType === MimeTypes.APPLICATION_JSON) ? JSON.parse(inputMessage.body) : inputMessage.body
-        let message = new Message(payload, inputMessage.headers, false)
+        console.log('received message with type >> ', messageType)
+        let payload = JSON.parse(inputMessage.body)
+        let message = new Message(messageType, payload, inputMessage.headers, false)
         CustomEventDispatcher.dispatchEvent(ApplicationEvents.RECEIVED_MESSAGE, {message})
     }
 
@@ -77,7 +77,7 @@ class MessageChanel {
 
     _sendMessage(message, destination) {
         message.headers[MessageHeaders.MESSAGE_SENT_TIME] = Date.now();
-        this.stompClient.send(destination, message.headers, message.payload);
+        this.stompClient.send(destination, message.headers, JSON.stringify(message.payload));
     }
 }
 

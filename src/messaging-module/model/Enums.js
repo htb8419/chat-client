@@ -1,8 +1,7 @@
 import Error from './Error'
 
 const MessageTypes = {
-    TEXT: 'TEXT',
-    FILE: 'FILE',
+    IM: 'IM',
     EVENT: 'EVENT'
 }
 const MimeTypes = {
@@ -26,18 +25,21 @@ const ConnectionStates = {
     CONNECTED: 'CONNECTED',
     DISCONNECTED: 'DISCONNECTED'
 }
-const MessageHeaders = {
+const MessageBodyAttributes={
+    TEXT:'text',
+    MEDIA:'media',
+    EVENT_TYPE: 'type',
+    ROOM_ID: 'room',
     MESSAGE_TYPE: 'messageType',
-    CONVERSATION_ID: 'conversationId',
-    EVENT_TYPE: 'eventType',
-    MESSAGE_ID: 'messageId',
-    MESSAGE_SEQ: 'messageSeq',
-    MESSAGE_SENT_TIME: 'sent',
-    CONTENT_TYPE: 'content-type',
+    MESSAGE_ID: 'clientMessageId',
     FILE_NAME: 'fileName',
     FILE_SIZE: 'fileSize',
-    FILE_MIME_TYPE: 'fileMimType',
-    DELIVERY_STATUS: 'deliveryStatus',
+    FILE_MIME_TYPE: 'fileMimType'
+}
+const MessageHeaders = {
+    MESSAGE_SEQ: 'messageSeq',
+    MESSAGE_SENT_TIME: 'sent',
+    CONTENT_TYPE: 'content-type'
 }
 const UserPresenceState = {
     ONLINE: 'ONLINE',
@@ -84,6 +86,7 @@ export {
     DeliveryStatus,
     ConnectionStates,
     EventMessageTypes,
+    MessageBodyAttributes,
     MessageHeaders,
     UserPresenceState,
     ApplicationEvents,

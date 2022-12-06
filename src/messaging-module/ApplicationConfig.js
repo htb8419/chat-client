@@ -3,9 +3,10 @@ import {JwtUtil} from "./util";
 class ApplicationConfig {
 
     constructor(options) {
-        let {serverUrl, accessToken} = options
+        let {serverUrl, accessToken, messageVersion} = options
         this.serverUrl = serverUrl
         this.accessToken = accessToken
+        this.messageVersion = messageVersion
         this.username = JwtUtil.getUsername(this.accessToken)
         this.sessionId = JwtUtil.getSessionId(this.accessToken)
     }
@@ -24,6 +25,10 @@ class ApplicationConfig {
 
     getSessionId() {
         return this.sessionId
+    }
+
+    getMessageVersion() {
+        return this.messageVersion
     }
 
     static getConfig() {

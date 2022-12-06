@@ -17,6 +17,7 @@ class MessageService {
 
     constructor(callback) {
         this.callback = callback
+        this.messageBuilder = new MessageBuilder();
         CustomEventDispatcher.registerEventListener(ApplicationEvents.RECEIVED_MESSAGE, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.MESSAGE_DELIVERY, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.CONNECTION_STATE_CHANGE, this.handleAppEvents)
@@ -24,28 +25,28 @@ class MessageService {
     }
 
     createMeeting = () => {
-        /*     return Promise.resolve( {
-                 meetingId:'633a7675685d7b6a6d08fdbc',
-                 welcomeMessage:'hello',
-                 agentNickname:'agent',
-                 agentProfileImage:'image'
-             })*/
-        return XhrRequest.POST("/conversation", [{user: 'test'}], {
-            [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
-        }).then(meetingInfo => {
-            let {
-                conversationId: meetingId,
-                welcomeMessage,
-                agentNickname,
-                agentImage: agentProfileImage
-            } = meetingInfo
-            return {
-                meetingId,
-                welcomeMessage,
-                agentNickname,
-                agentProfileImage
-            }
+        return Promise.resolve({
+            meetingId: '633a7675685d7b6a6d08fdbc',
+            welcomeMessage: 'hello',
+            agentNickname: 'agent',
+            agentProfileImage: 'image'
         })
+        /* return XhrRequest.POST("/conversation", [{user: 'test'}], {
+             [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
+         }).then(meetingInfo => {
+             let {
+                 conversationId: meetingId,
+                 welcomeMessage,
+                 agentNickname,
+                 agentImage: agentProfileImage
+             } = meetingInfo
+             return {
+                 meetingId,
+                 welcomeMessage,
+                 agentNickname,
+                 agentProfileImage
+             }
+         })*/
     }
 
     getOnlineAgents = () => {
@@ -60,14 +61,14 @@ class MessageService {
     }
 
     buildEventMessage = (meetingId, eventType, payload) => {
-        return MessageBuilder.eventMessage(meetingId, eventType, payload)
+        return this.messageBuilder.eventMessage(meetingId, eventType, payload)
     }
     buildTextMessage = (meetingId, text) => {
-        return MessageBuilder.textMessage(meetingId, text)
+        return this.messageBuilder.instantMessage(meetingId, text)
     }
     buildFileMessage = (meetingId, file) => {
         return FileUploader.upload(file).then(fileInfo => {
-            return MessageBuilder.fileMessage(meetingId, fileInfo)
+            return this.messageBuilder.instantMessage(meetingId, null, fileInfo)
         })
     }
     sendMessage = (message) => {
@@ -75,7 +76,7 @@ class MessageService {
     }
 
     call = (meetingId) => {
-        this.webRtcConnection = new WebRtcConnection(this,meetingId);
+        this.webRtcConnection = new WebRtcConnection(this, meetingId);
         this.webRtcConnection.connect().then(() => {
             this.handleAppEvents({
                 type: ApplicationEvents.CALL_STATE_CHANGE,
@@ -96,8 +97,8 @@ class MessageService {
                 if (this.webRtcConnection) {
                     this.webRtcConnection.handleEvents(eventType, detail)
                 }
-            }else{
-                this.onReceivedMessage(message)
+            } else {
+                //this.onReceivedMessage(message)
             }
         } else if (eventType === ApplicationEvents.CONNECTION_STATE_CHANGE) {
             let {stompClient, connected, state} = detail

@@ -23,6 +23,7 @@ class ChatApplication {
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
             accessToken: window.userDetail.accessToken,
+            messageVersion:'V2',
             retryConnect: {
                 tryCount: 10,
                 delayTime: 3
