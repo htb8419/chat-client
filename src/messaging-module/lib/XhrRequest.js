@@ -1,4 +1,3 @@
-import {Error} from "../model";
 import ApplicationConfig from "../ApplicationConfig";
 
 class XhrRequest {
@@ -50,8 +49,7 @@ function sendRequest(path, method, data, headers = {}) {
     }).then((response) => {
         let {payload, errors} = response
         if (Array.isArray(errors) && errors.length > 0) {
-            let {code: errorCode, message, blocking} = errors[0]
-            throw new Error(errorCode, message, blocking)
+            throw errors[0]
         }
         return payload ? payload : response;
     }).catch(e => {

@@ -7,11 +7,11 @@ class FileUploader{
         }
         let data = new FormData()
         data.append('file', file)
-        let {name: fileName, size: fileSize, type: fileMimeType} = file
-        if (!fileMimeType || fileMimeType === '') {
-            fileMimeType = "text/plain"
+        let {name, size, type: mimeType} = file
+        if (!mimeType || mimeType === '') {
+            mimeType = "text/plain"
         }
-        return Promise.resolve({fileId:'testFileId', fileName, fileMimeType, fileSize})
+        return Promise.resolve({fileId:'testFileId', name, mimeType, size})
       /*  return XhrRequest.POST("/file", data).then(fileId => {
             return {fileId, fileName, fileMimeType, fileSize}
         })*/

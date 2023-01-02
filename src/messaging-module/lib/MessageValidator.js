@@ -1,4 +1,4 @@
-import {EventTypes,MessageTypes,ErrorCodes} from "../model";
+import {EventMessageTypes,MessageTypes,ErrorCodes} from "../model";
 
 import ApplicationConfig from "../../utils/ApplicationConfig";
 
@@ -27,7 +27,7 @@ class MessageValidator {
 
         if (MessageTypes.EVENT === messageType) {
             const {eventType} = headers;
-            if (!eventType || !EventTypes.hasOwnProperty(eventType)) {
+            if (!eventType || !EventMessageTypes.hasOwnProperty(eventType)) {
                 return false
             }
         } else {

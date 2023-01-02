@@ -1,5 +1,5 @@
 import {ApplicationEvents, ConnectionStates} from './model'
-import {CustomEventDispatcher, Logger} from "./util";
+import {CustomEventDispatcher, Logger} from "./lib";
 import ApplicationConfig from "./ApplicationConfig";
 
 const MAX_RETRY_CONNECT = 5;
@@ -52,11 +52,5 @@ class SocketConnection {
         return window.Stomp.over(ws);
     }
 }
-
-/*function _createStompClient(sessionId, eventCallback) {
-      return await new Promise(resolve => {
-          setTimeout(() => tryConnect(resolve), 1000)
-      })
-}*/
 
 export default SocketConnection

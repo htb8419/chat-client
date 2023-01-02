@@ -1,5 +1,5 @@
 import {ApplicationEvents, Message, MessageHeaders, MessageQueue, MessageTypes, MimeTypes} from "./model";
-import CustomEventDispatcher from "./util/CustomEventDispatcher";
+import CustomEventDispatcher from "./lib/CustomEventDispatcher";
 import ApplicationConfig from "./ApplicationConfig";
 
 const SYNC_MESSAGE_QUEUE_INTERVAL = parseInt(process.env.SYNC_MESSAGE_QUEUE_INTERVAL)

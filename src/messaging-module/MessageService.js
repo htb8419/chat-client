@@ -1,16 +1,13 @@
 import {
     ApplicationEvents,
     DeliveryStatus,
-    Errors,
     EventMessageTypes,
     MessageHeaders,
-    MimeTypes,
     VoiceCallStates
 } from "./model"
-import {CustomEventDispatcher, FileUploader, Logger, MessageBuilder, XhrRequest} from "./util"
+import {CustomEventDispatcher, FileUploader,MessageBuilder} from "./lib"
 import MessageChanel from "./MessageChanel"
 import SocketConnection from "./SocketConnection"
-import ApplicationConfig from "./ApplicationConfig";
 import WebRtcConnection from "./WebRtcConnection";
 
 class MessageService {
@@ -21,7 +18,6 @@ class MessageService {
         CustomEventDispatcher.registerEventListener(ApplicationEvents.RECEIVED_MESSAGE, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.MESSAGE_DELIVERY, this.handleAppEvents)
         CustomEventDispatcher.registerEventListener(ApplicationEvents.CONNECTION_STATE_CHANGE, this.handleAppEvents)
-
     }
 
     createMeeting = () => {
@@ -31,22 +27,6 @@ class MessageService {
             agentNickname: 'agent',
             agentProfileImage: 'image'
         })
-        /* return XhrRequest.POST("/conversation", [{user: 'test'}], {
-             [MessageHeaders.CONTENT_TYPE]: MimeTypes.APPLICATION_JSON
-         }).then(meetingInfo => {
-             let {
-                 conversationId: meetingId,
-                 welcomeMessage,
-                 agentNickname,
-                 agentImage: agentProfileImage
-             } = meetingInfo
-             return {
-                 meetingId,
-                 welcomeMessage,
-                 agentNickname,
-                 agentProfileImage
-             }
-         })*/
     }
 
     getOnlineAgents = () => {
@@ -118,21 +98,6 @@ class MessageService {
         }
         this.buildEventMessage(message.headers[MessageHeaders.CONVERSATION_ID], EventMessageTypes.MESSAGE_DELIVERY, payload).then(this.sendMessage)
     }
-
-    static createInstance(options, callback) {
-        ApplicationConfig.createInstance(options);
-        return login().then(() => new MessageService(callback))
-    }
 }
-
-function login() {
-    let {serverUrl, accessToken} = ApplicationConfig.getConfig()
-    return XhrRequest.GET(`${serverUrl}/me`, {"Authorization": `bearer ${accessToken}`})
-        .catch(ex => {
-            Logger.error({...Errors.NETWORK_CONNECTION_ERROR, detail: ex})
-            throw Errors.NETWORK_CONNECTION_ERROR
-        })
-}
-
 
 export default MessageService

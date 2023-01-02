@@ -1,4 +1,4 @@
-import {JwtUtil} from "./util";
+import {JwtUtil} from "./lib";
 
 class ApplicationConfig {
 

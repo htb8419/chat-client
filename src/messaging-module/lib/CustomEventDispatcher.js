@@ -1,15 +1,15 @@
-import Logger from "./Logger";
+import Logger from "./Logger"
 
 class CustomEventDispatcher {
 
     static dispatchEvent(eventType, detail) {
         let customEvent = new CustomEvent(eventType, {detail})
         Logger.debug('customEvent :', customEvent.type, '\n event.detail :', customEvent.detail)
-        window.dispatchEvent(customEvent);
+        global.self.dispatchEvent(customEvent);
     }
 
     static registerEventListener(eventType, processFunc) {
-        window.addEventListener(eventType, e => {
+        global.self.addEventListener(eventType, e => {
             processFunc(e)
         });
     }

@@ -1,6 +1,6 @@
-import createRtcConnection from "./util/createRtcConnection";
+import createRtcConnection from "./lib/createRtcConnection";
 import {EventMessageTypes} from "./model";
-import {Logger} from "./util";
+import {Logger} from "./lib";
 
 const CallStateCodes = {
     IDLE: 'IDLE',

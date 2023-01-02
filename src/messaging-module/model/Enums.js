@@ -1,4 +1,3 @@
-import Error from './Error'
 
 const MessageTypes = {
     IM: 'IM',
@@ -9,13 +8,6 @@ const MimeTypes = {
     APPLICATION_JSON: 'application/json'
 }
 
-const ErrorCodes = {
-    INVALID_ACCESS_TOKEN: 'INVALID_ACCESS_TOKEN',
-    NETWORK_CONNECTION_ERROR: 'NETWORK_CONNECTION_ERROR',
-    MESSAGE_SCHEMA_VIOLATION: 'MESSAGE_SCHEMA_VIOLATION',
-    MAX_FILE_SIZE_VIOLATION: 'MAX_FILE_SIZE_VIOLATION',
-    MAX_TEXT_MESSAGE_LENGTH: 'MAX_TEXT_MESSAGE_LENGTH'
-}
 const DeliveryStatus = {
     SERVER_DELIVERY: 'SERVER_DELIVERY',
     CLIENT_DELIVERY: 'CLIENT_DELIVERY'
@@ -74,15 +66,10 @@ const VoiceCallStates = {
     CONNECTED: 'CONNECTED',
     DISCONNECTED: 'DISCONNECTED'
 }
-const Errors = {
-    INVALID_ACCESS_TOKEN: new Error(ErrorCodes.INVALID_ACCESS_TOKEN, 'توکن کاربر نامعتبر است.'),
-    NETWORK_CONNECTION_ERROR: new Error(ErrorCodes.NETWORK_CONNECTION_ERROR, 'خطا در اتصال به سرویس پیام رسان')
-}
 
 export {
     MessageTypes,
     MimeTypes,
-    ErrorCodes,
     DeliveryStatus,
     ConnectionStates,
     EventMessageTypes,
@@ -90,6 +77,5 @@ export {
     MessageHeaders,
     UserPresenceState,
     ApplicationEvents,
-    VoiceCallStates,
-    Errors
+    VoiceCallStates
 }

@@ -1,9 +1,10 @@
 import {getSharedState, newSharedState, updateSharedState} from "./states/sharedState";
 import {SubjectTypes} from "./model";
-import MessageService from "./messaging-module/MessageService";
+
 import {ApplicationEvents as MessagingApplicationEvents} from "./messaging-module/model";
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
+import {initialMessageService} from "./messaging-module";
 
 
 class ChatApplication {
@@ -23,23 +24,27 @@ class ChatApplication {
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
             accessToken: window.userDetail.accessToken,
-            messageVersion:'V2',
-            retryConnect: {
-                tryCount: 10,
-                delayTime: 3
+            callback: this.handleChatEvent
+        }
+        try {
+            initialMessageService(instantMessagingOptions)
+                .then(messageService => {
+                    this.messageService = messageService
+                    messageService.getOnlineAgents().then(onlineAgents => {
+                        messageService.connect()
+                        updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
+                    }).catch(this.handleException)
+                }).catch(this.handleException)
+        }catch (ex) {
+            if(ex.code && ex.message){
+                alert('messaging error : '+ex.message)
             }
         }
-        MessageService.createInstance(instantMessagingOptions, this.handleChatEvent).then(messageService => {
-            this.messageService = messageService
-            messageService.getOnlineAgents().then(onlineAgents => {
-                messageService.connect()
-                updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
-            }).catch(this.handleException)
-        }).catch(this.handleException)
+
     }
 
     sendFile = (file) => {
-        this.getMeeting().then(({meetingId})=> {
+        this.getMeeting().then(({meetingId}) => {
             meetingId && this.messageService.buildFileMessage(meetingId, file).then(message => {
                 this.addMessage(message)
                 this.messageService.sendMessage(message)
@@ -59,7 +64,7 @@ class ChatApplication {
     }
 
     voiceCall = () => {
-        this.getMeeting().then(({meetingId}) =>  this.messageService.call(meetingId))
+        this.getMeeting().then(({meetingId}) => this.messageService.call(meetingId))
     }
     getMeeting = async () => {
         if (this.meetingInfo) {
