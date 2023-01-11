@@ -1,13 +1,13 @@
 import React from "react";
-import {UserPresenceState} from '../../../messaging-module/model'
+import {MessagingEnums} from 'messaging-service-client'
 import {SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import I18nMessages from "../../../utils/I18nMessages";
 
 function CurrentAgentInfo({agent}) {
     let {agentNickname, agentProfileImage} = agent
-    let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS, UserPresenceState.ONLINE, true);
-    let [typingState,] = useSharedState(SubjectTypes.TYPING_STATE, 'STOPPED', true);
+    let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS, MessagingEnums.UserPresenceState.ONLINE, true);
+    let [typingState,] = useSharedState(SubjectTypes.TYPING_STATE, 'STOP_TYPING', true);
 
     return <div className="row" style={{alignItems: 'center'}}>
         <div className="col-auto p-0" style={{textAlign:'center'}}>
@@ -21,8 +21,8 @@ function CurrentAgentInfo({agent}) {
                 <div className="col-12">
                         <span className="useragent-state">
                             {
-                                typingState === 'TYPING' ? I18nMessages.Titles.typing_state
-                                    : (agentPresenceState === UserPresenceState.BUSY ?
+                                typingState === 'START_TYPING' ? I18nMessages.Titles.typing_state
+                                    : (agentPresenceState === MessagingEnums.UserPresenceState.BUSY ?
                                             I18nMessages.Titles.busy_state :
                                             I18nMessages.Titles.online_state
                                     )

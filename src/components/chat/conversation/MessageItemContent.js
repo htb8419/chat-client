@@ -5,10 +5,9 @@ import FileDownloader from "./FileDownloader";
 
 const MessageItemContent = ({message}) => {
     let downloadFormRef = useRef(null)
-    let media = message.getMedia();
+    let {text,media,clientMessageId} = message;
     if (media && media.length > 0) {
         let fileInfo = media[0]
-        console.log('Present fileMessageItem >> ',fileInfo)
         return <React.Fragment>
             <div className="row" style={{cursor: 'pointer'}}
                  onClick={() => downloadFormRef.current && downloadFormRef.current.submit()}>
@@ -18,7 +17,7 @@ const MessageItemContent = ({message}) => {
         </React.Fragment>
     }
     return <div className="row">
-        <TextMessageContent key={message.getMessageId()} textMessage={message.getText()}/>
+        <TextMessageContent key={clientMessageId} textMessage={text}/>
     </div>
 }
 

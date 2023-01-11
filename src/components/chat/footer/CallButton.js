@@ -1,5 +1,5 @@
 import {memo} from "react";
-import {UserPresenceState} from '../../../messaging-module/model'
+import {MessagingEnums} from 'messaging-service-client'
 import {SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import {notify} from "../../../utils";
@@ -13,7 +13,7 @@ function CallButton() {
     let [agentPresenceState] = useSharedState(SubjectTypes.PEER_PRESENCE_STATUS,{});
     const handleClick = () => {
         window.chatApplication.voiceCall()
-        if (agentPresenceState && agentPresenceState === UserPresenceState.BUSY) {
+        if (agentPresenceState && agentPresenceState === MessagingEnums.UserPresenceState.BUSY) {
             notify(I18nMessages.Warn.agentIsBusy, NotificationTypes.warn)
         } else if (callEnabled) {
             //window.chatApplication.voiceCall()

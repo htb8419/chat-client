@@ -1,6 +1,5 @@
 import React, {memo, useEffect, useState} from "react";
 import {useSharedState} from "../../../states/sharedState";
-import {ConnectionStates} from "../../../messaging-module/model";
 import {SubjectTypes} from "../../../model";
 
 const STATE_FA = {
@@ -14,7 +13,7 @@ function ConnectionState() {
     let [hiddenEl, setHiddenEl] = useState(false)
     useEffect(() => {
         let timeoutId
-        if (connectionState && connectionState.state === ConnectionStates.CONNECTED) {
+        if (connectionState && connectionState.state === 'CONNECTED') {
             timeoutId=setTimeout(() => setHiddenEl(true), 2000)
         }
         return ()=>{
@@ -29,7 +28,7 @@ function ConnectionState() {
 
     let {state, tryCount} = connectionState
     let dots = '';
-    if (state === ConnectionStates.CONNECTING) {
+    if (state === 'CONNECTING') {
         for (let i = 0; i < tryCount; i++) {
             dots += '.'
         }

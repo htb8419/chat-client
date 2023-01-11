@@ -2,6 +2,7 @@
   "name": "chat-client",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "homepage": "/client",
   "dependencies": {
     "react": "^17.0.2",
@@ -10,6 +11,7 @@
     "react-scripts": "^4.0.3",
     "react-toastify": "^8.1.0",
     "rxjs": "^7.4.0",
+    "websocket": "^1.0.34",
     "yup": "^0.32.9"
   },
   "devDependencies": {

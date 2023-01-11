@@ -1,10 +1,10 @@
 import {memo} from "react";
-import {DeliveryStatus} from "../../../messaging-module/model";
+import {MessagingEnums} from 'messaging-service-client'
 
 const MessageItemFooter = ({deliveryState,messageTime}) => {
     let deliveryStateIcon = '';
     if (deliveryState) {
-        deliveryStateIcon = deliveryState === DeliveryStatus.SERVER_DELIVERY ?
+        deliveryStateIcon = deliveryState === MessagingEnums.DeliveryStatus.SERVER_DELIVERY ?
             'fa-check' : 'fa-check-double';
     }
 
