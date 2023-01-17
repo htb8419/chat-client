@@ -7,12 +7,12 @@ const MessageItemContent = ({message}) => {
     let downloadFormRef = useRef(null)
     let {text,media,clientMessageId} = message;
     if (media && media.length > 0) {
-        let fileInfo = media[0]
+        let {fileId,name:fileName} = media[0]
         return <React.Fragment>
             <div className="row" style={{cursor: 'pointer'}}
                  onClick={() => downloadFormRef.current && downloadFormRef.current.submit()}>
-                <FileMessageContent fileName={fileInfo.fileName}/>
-                <FileDownloader formRef={downloadFormRef} fileId={fileInfo.fileId}/>
+                <FileMessageContent fileName={fileName}/>
+                <FileDownloader formRef={downloadFormRef} fileId={fileId}/>
             </div>
         </React.Fragment>
     }

@@ -1,7 +1,7 @@
 import {getSharedState, newSharedState, updateSharedState} from "./states/sharedState";
 import {SubjectTypes} from "./model";
 
-import {getRoomInfo, initialMessageService, MessagingEnums} from 'messaging-service-client'
+import {getRoomInfo, initialMessageService, MessagingEnums, VoiceService} from 'messaging-service-client'
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
 
@@ -21,18 +21,21 @@ class ChatApplication {
         console.log('accessToken >>> ', window.userDetail['accessToken'])
         let userInfo = this.getUserInfo(window.userDetail['accessToken']);
         console.log('getUserInfo >>> ', userInfo)
-        this.meetingInfo = await getRoomInfo(userInfo.username === "1290850992" ? "032931" : "544544")
-        console.log('meetingInfo >>> ', this.meetingInfo)
+        //this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "805187" : "051126")
+        this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "032931" : "544544")
+        console.log('roomInfo >>> ', this.roomInfo)
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
-            accessToken: this.meetingInfo.currentParticipant.token,
+            accessToken: this.roomInfo.currentParticipant.token,
             callback: this.handleChatEvent,
             onEvent: this.handleChatEvent
         }
         try {
             initialMessageService(instantMessagingOptions)
                 .then(messageService => {
+                    let {roomId} = this.roomInfo
                     this.messageService = messageService
+                    this.voiceService = new VoiceService(messageService, roomId);
                     messageService.getOnlineAgents().then(onlineAgents => {
                         updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
                     }).catch(this.handleException)
@@ -46,7 +49,7 @@ class ChatApplication {
     }
 
     sendFile = (file) => {
-        let {roomId} = this.getMeeting()
+        let {roomId} = this.getRoomInfo()
         this.messageService.buildFileMessage(roomId, file).then(message => {
             this.addMessage(message)
             this.messageService.sendMessage(message)
@@ -54,7 +57,7 @@ class ChatApplication {
     }
 
     sendTextMessage = (text, beforeSend) => {
-        let {roomId} = this.getMeeting()
+        let {roomId} = this.getRoomInfo()
         this.messageService.buildTextMessage(roomId, text).then(message => {
             if (beforeSend) {
                 beforeSend.call(null, message)
@@ -64,17 +67,19 @@ class ChatApplication {
     }
 
     voiceCall = () => {
-        let {roomId} = this.meetingInfo
-        this.messageService.call(roomId)
+        this.voiceService.call()
+        this.voiceService.end()
     }
-    getMeeting = () => {
-        if (this.meetingInfo) {
-            return this.meetingInfo
-        }
+    getRoomInfo = () => {
+        return this.roomInfo
     }
 
     //#--------------------- Handle Chat Event ---------------------#//
     handleChatEvent = (eventType, detail) => {
+        let {room} = detail
+        if (room && room !== this.roomInfo.roomId) {
+            return
+        }
         if (MessagingEnums.ApplicationEvents.TYPING_STATE === eventType) {
             updateSharedState(SubjectTypes.TYPING_STATE, detail)
         } else if (MessagingEnums.ApplicationEvents.RECEIVED_MESSAGE === eventType) {
