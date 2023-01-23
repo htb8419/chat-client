@@ -12,6 +12,11 @@ const ConversionContainer = () => {
     }, [messages])
 
     return <div ref={messageContainerRef} className="chat-conversion">
+        <video id="localVideo" autoPlay={true} controls={true} muted width={256} height={144}/>
+        {/*<audio id="localAudio" autoPlay={true} controls={true} muted={true}/>*/}
+
+        <video id="remoteVideo" autoPlay={true} controls={true} width={256} height={144}/>
+        {/*<audio id="remoteAudio" autoPlay={true} controls={true}/>*/}
         <MessageItemList messages={messages}/>
     </div>
 }

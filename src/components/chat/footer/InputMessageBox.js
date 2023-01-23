@@ -28,7 +28,7 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
         } else if (!isTyping) {
             isTyping = true;
             window.clearTimeout(typingTimer);
-            //todo window.chatService.buildAndSendEvent(EventTypes.TYPING_STATE, {state: 'TYPING'})
+            window.chatApplication.startTyping()
         }
     }
 

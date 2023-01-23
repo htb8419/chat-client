@@ -17,7 +17,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
 
     const getChatClientServerInfo = () => {
         const CHAT_WIDGET_SERVER_INFO = [
-            {name: 'local', origin: 'http://127.0.0.1:3000', contextPath: '/client'},
+            {name: 'local', origin: 'http://localhost:3000', contextPath: '/client'},
             {name: 'test', origin: 'https://hdtest.demisco.com', contextPath: '/client'},
             {name: 'prod', origin: 'https://hd.demisco.com', contextPath: '/client'},
         ]
@@ -56,7 +56,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
         iframe.title = 'chat client'
         iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = iframeLoadingType
-        iframe.allow = "microphone 'src';display-capture 'src'"
+        iframe.allow = "camera 'src';microphone 'src';display-capture 'src'"
         iframe.src = `${chatClientUrl}`
         iframe.style[options.position.alignTo] = options.position.sideSpacing
         iframe.style['bottom'] = options.position.bottomSpacing

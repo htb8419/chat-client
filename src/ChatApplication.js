@@ -1,7 +1,13 @@
 import {getSharedState, newSharedState, updateSharedState} from "./states/sharedState";
 import {SubjectTypes} from "./model";
 
-import {getRoomInfo, initialMessageService, MessagingEnums, VoiceService} from 'messaging-service-client'
+import {
+    CommunicationService,
+    getRoomInfo,
+    initializeApp,
+    MessageService,
+    MessagingEnums
+} from 'messaging-service-client'
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
 
@@ -20,27 +26,24 @@ class ChatApplication {
         newSharedState(SubjectTypes.TYPING_STATE, 'STOP')
         console.log('accessToken >>> ', window.userDetail['accessToken'])
         let userInfo = this.getUserInfo(window.userDetail['accessToken']);
-        console.log('getUserInfo >>> ', userInfo)
-        //this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "805187" : "051126")
-        this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "032931" : "544544")
-        console.log('roomInfo >>> ', this.roomInfo)
+
+
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
-            accessToken: this.roomInfo.currentParticipant.token,
-            callback: this.handleChatEvent,
-            onEvent: this.handleChatEvent
+            callback: this.handleChatEvent
         }
         try {
-            initialMessageService(instantMessagingOptions)
-                .then(messageService => {
-                    let {roomId} = this.roomInfo
-                    this.messageService = messageService
-                    this.voiceService = new VoiceService(messageService, roomId);
-                    messageService.getOnlineAgents().then(onlineAgents => {
-                        updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
-                    }).catch(this.handleException)
-                }).catch(this.handleException)
+            initializeApp(instantMessagingOptions)
+            this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "805187" : "051126")
+            this.messageService = new MessageService()
+            this.communicationService = new CommunicationService(this.messageService, this.roomInfo.roomId);
+            console.log('this.communicationService  >>', this.communicationService)
+            /*
+            messageService.getOnlineAgents().then(onlineAgents => {
+                updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
+            }).catch(this.handleException)*/
         } catch (ex) {
+            console.error(ex)
             if (ex.code && ex.message) {
                 alert('messaging error : ' + ex.message)
             }
@@ -67,8 +70,13 @@ class ChatApplication {
     }
 
     voiceCall = () => {
-        this.voiceService.call()
-        this.voiceService.end()
+        this.communicationService.makeCall()
+    }
+    endCall = () => {
+        this.communicationService.endCall()
+    }
+    startTyping = () => {
+        this.messageService.changeTypingState(this.roomInfo.roomId, MessagingEnums.typingState.START_TYPING)
     }
     getRoomInfo = () => {
         return this.roomInfo
