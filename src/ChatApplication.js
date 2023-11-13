@@ -7,7 +7,7 @@ import {
     initializeApp,
     MessageService,
     MessagingEnums
-} from 'messaging-service-client'
+} from '@dms-im/messaging-service'
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
 
@@ -24,9 +24,8 @@ class ChatApplication {
         newSharedState(SubjectTypes.ONLINE_AGENT_LIST, [])
         newSharedState(SubjectTypes.CHAT_MESSAGES, [])
         newSharedState(SubjectTypes.TYPING_STATE, 'STOP')
-        console.log('accessToken >>> ', window.userDetail['accessToken'])
-        let userInfo = this.getUserInfo(window.userDetail['accessToken']);
 
+        let username = window.userDetail['username'];
 
         const instantMessagingOptions = {
             serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
@@ -34,10 +33,13 @@ class ChatApplication {
         }
         try {
             initializeApp(instantMessagingOptions)
-            this.roomInfo = await getRoomInfo(userInfo.username === "1290850992_2" ? "805187" : "051126")
+            this.roomInfo = await getRoomInfo(username)
+                .catch(ex => {
+                console.error('getRoomInfo error>', ex)
+            })
+
             this.messageService = new MessageService()
             this.communicationService = new CommunicationService(this.messageService, this.roomInfo.roomId);
-            console.log('this.communicationService  >>', this.communicationService)
             /*
             messageService.getOnlineAgents().then(onlineAgents => {
                 updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
@@ -88,6 +90,9 @@ class ChatApplication {
         if (room && room !== this.roomInfo.roomId) {
             return
         }
+        if (MessagingEnums.ApplicationEvents.CALL_STATE_CHANGE === eventType) {
+            console.log("$$$$$$$$$$$$$$$$$ >>>",eventType,detail)
+        }
         if (MessagingEnums.ApplicationEvents.TYPING_STATE === eventType) {
             updateSharedState(SubjectTypes.TYPING_STATE, detail)
         } else if (MessagingEnums.ApplicationEvents.RECEIVED_MESSAGE === eventType) {
@@ -96,6 +101,9 @@ class ChatApplication {
             this.updateDeliveryState(detail)
         } else if (MessagingEnums.ApplicationEvents.CONNECTION_STATE_CHANGE === eventType) {
             updateSharedState(SubjectTypes.CONNECTION_STATE, detail)
+            if(detail.state==='CONNECTED'){
+                this.messageService.changePresenceState(this.roomInfo.roomId, 'ONLINE')
+            }
         }
     }
     updateDeliveryState = (message) => {

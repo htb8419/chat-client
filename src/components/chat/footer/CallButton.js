@@ -1,5 +1,5 @@
 import {memo} from "react";
-import {MessagingEnums} from 'messaging-service-client'
+import {MessagingEnums} from '@dms-im/messaging-service'
 import {SubjectTypes} from "../../../model";
 import {useSharedState} from "../../../states/sharedState";
 import {notify} from "../../../utils";

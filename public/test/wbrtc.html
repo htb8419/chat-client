@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test WebRtc</title>
+</head>
+<body>
+<audio id="localAudio" autoPlay="autoplay" controls muted></audio>
+<script>
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then((stream)=> {
+                let $localAudio=document.getElementById("localAudio");
+                $localAudio.srcObject = stream;
+                $localAudio.play();
+            });
+        }
+</script>
+</body>
+</html>

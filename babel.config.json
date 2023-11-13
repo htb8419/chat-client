@@ -1,10 +1,19 @@
 {
-  "presets": ["@babel/preset-es2017",{
-    "modules": false,
-    "debug": true,
-    "useBuiltIns": false,
-    "targets": {
-      "esmodules": true
-    }
-  }]
+  "presets": [
+    [
+      "@babel/preset-env",
+      {
+        "modules": "auto",
+        "debug": true,
+        "useBuiltIns": false,
+        "targets": [
+          "last 10 Chrome versions",
+          "last 10 Firefox versions",
+          "last 5 Safari versions",
+          "last 5 iOS versions",
+          "last 5 Edge versions"
+        ]
+      }
+    ]
+  ]
 }

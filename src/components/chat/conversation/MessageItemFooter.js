@@ -1,5 +1,5 @@
 import {memo} from "react";
-import {MessagingEnums} from 'messaging-service-client'
+import {MessagingEnums} from '@dms-im/messaging-service'
 
 const MessageItemFooter = ({deliveryState,messageTime}) => {
     let deliveryStateIcon = '';

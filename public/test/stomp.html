@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stomp Client</title>
+    <script type="application/javascript" src="./stomp.js"></script>
+</head>
+<body>
+<script type="application/javascript">
+    function createStompClient() {
+        let accessToken = 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhZGRpdGlvbmFsSW5mb3JtYXRpb24iOnsiT1dORVJfSUQiOjEsIlNJRCI6Im9xbDgzZW53ayIsIlBST0RVQ1RTIjpbbnVsbF19LCJ1c2VyX25hbWUiOiJoYWRpNjU0NjQ5MWYiLCJhdXRob3JpdGllcyI6WyJST0xFX0NVU1RPTUVSIl0sImp0aSI6IjQwNzY1ZGNkLTRhY2UtNDEwOC04NWJiLTdiMWFkOGNjNGRkMiIsImNsaWVudF9pZCI6ImRlbWlzQ2xpZW50Iiwic2NvcGUiOlsidXNlckluZm8iXX0.UfKspY9rMYqYWkejQDNpYVqZxYM9AEsjnXZtrAn1efXwlN961iKzr6kwYloC-ZAm7fdWaz1WM4MN2WiUKb-obey6AhJEKZU9JWjesG5H96EpVkGnn3nZsJvJTz2doLMpYcQ82-cXs0NVdFXkd146nh2-BkyGDpbSgYROs233I8WvRRQsGu9k0gL02xTCWcdyrgZ3JYwvzgEjxtNt561NQIEFJpHG_5YYzg9CLYtkqxGBIz9tl9igq5X3QhKX3HYeQHTm6YzysEFcgL2FjUxmaybNi6jm45hPgDw_uvtAYKnd7h0ziwFVz8Ebg5IBftdujA_xmfV21rB7nQDd1GVuSQ'
+        let sessionId = 'hadi6546491f'
+        let serverUrl = `ws://localhost:9090/ws-adapter/websocket?access_token=${accessToken}&sid=${sessionId}`
+        //let serverUrl = `wss://hdtest.demisco.com/ws-adapter/websocket?access_token=${accessToken}&sid=${sessionId}`
+        const stompClient = Stomp.client(serverUrl)
+        /*stompClient.heartbeat.outgoing = 20000; // client will send heartbeats every 20000ms
+        stompClient.heartbeat.incoming = 0;*/
+        stompClient.debug = (msg) => {
+            console.debug("$stomp: ", msg)
+        }
+
+        stompClient.connect({"heart-beat":"2000,0"},() => {
+            stompClient.subscribe(`/user/${sessionId}/queue/im`, (msg) => {
+                console.log('received message > ', msg)
+                msg.ack()
+            }, {'ack': 'client'})
+            setInterval(()=>{
+                stompClient.send("/chat/im",{},"hello")
+            },5000)
+
+        })
+
+    }
+
+    window.onload = (e) => {
+        createStompClient()
+    }
+</script>
+</body>
+</html>

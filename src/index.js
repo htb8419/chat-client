@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import App from './App'
-import ErrorLogger from "./utils/ErrorLogger"
+import App from './App.js'
+import ErrorLogger from "./utils/ErrorLogger.js"
 
 const log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
 window.log = log

@@ -56,7 +56,7 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
         iframe.title = 'chat client'
         iframe.id = 'chatWidget_chat-app-iframe'
         iframe.loading = iframeLoadingType
-        iframe.allow = "camera 'src';microphone 'src';display-capture 'src'"
+        iframe.allow = "microphone; camera; display-capture"
         iframe.src = `${chatClientUrl}`
         iframe.style[options.position.alignTo] = options.position.sideSpacing
         iframe.style['bottom'] = options.position.bottomSpacing
@@ -71,8 +71,8 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
                 let _userInfo = (typeof extraUserInfo === 'function') ?
                     extraUserInfo() : extraUserInfo
                 _userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
-                accessTokenResolver().then(accessToken => {
-                    resolve({accessToken, extraUserInfo: _userInfo})
+                accessTokenResolver().then(userInfo => {
+                    resolve({...userInfo, extraUserInfo: _userInfo})
                 })
             }
         }).then(userDetail => {

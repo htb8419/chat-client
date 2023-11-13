@@ -17,8 +17,8 @@ function handleWindowMessages(history, event) {
     let {eventType} = event.data
     if (eventType === 'CONNECT') {
         let {userDetail} = event.data
-        if (userDetail && userDetail.accessToken) {
-            window.userDetail=userDetail
+        if (userDetail) {
+            window.userDetail = userDetail
             history.push("/chat")
             postMessageToParent(WindowEvents.SHOW_WINDOW)
         } else {
