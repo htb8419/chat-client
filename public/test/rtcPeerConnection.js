@@ -1,4 +1,3 @@
-
 const WEBRTC_ICE_CONFIGURATION = {
     "iceServers": [{"urls": "stun:turn.demisco.com:5349"},
         {
@@ -20,8 +19,8 @@ let rtcConnection = null, rtcRtpSender = null
 const closeRtcPeerConnection = () => {
     console.log('closeRtcPeerConnection  >> ', new Date())
     if (rtcConnection) {
-        removeAudioElement()
         rtcConnection.removeTrack(rtcRtpSender)
+        removeAudioElement()
         rtcConnection.close()
         rtcConnection = null;
     }
@@ -69,7 +68,7 @@ const handleRtcErrors = error => {
 
 function endCall() {
     closeRtcPeerConnection()
-    sendRtcEvent('END_CALL',{})
+    sendRtcEvent('END_CALL', {})
 }
 
 const initRtcPeerConnection = async () => {
@@ -121,17 +120,12 @@ const initRtcPeerConnection = async () => {
 }
 
 function sendOffer() {
-    initRtcPeerConnection().then(rtcConnection => {
-        console.log('sendWebRtcOffer >> ', rtcConnection)
-        rtcConnection.createOffer({iceRestart: true}).then(offer => {
-            sendRtcEvent('OFFER', offer)
-            rtcConnection.setLocalDescription(offer)
-        }).catch(error => {
-            alert("An error has occurred." + error)
-        })
+    console.log('sendWebRtcOffer >> ', rtcConnection)
+    rtcConnection.createOffer({iceRestart: true}).then(offer => {
+        sendRtcEvent('OFFER', offer)
+        rtcConnection.setLocalDescription(offer)
     }).catch(error => {
-        //handleRtcErrors(error)
-        // EventDispatcher.dispatchEvent(EventTypes.REJECT_VOICE_CALL, {})
+        alert("An error has occurred." + error)
     })
 }
 
@@ -163,12 +157,10 @@ function onAnswer(answer) {
 }
 
 const handleRtcEvents = (eventType, rtcObject) => {
-    console.debug('rtcEvent >',eventType)
+    console.debug('rtcEvent >', eventType)
     switch (eventType) {
         case 'CALL_REQUEST':
-            initRtcPeerConnection().then(() => {
-                sendRtcEvent('CALL_ACCEPTED', {})
-            })
+            sendRtcEvent('CALL_ACCEPTED', {})
             break
         case 'CALL_ACCEPTED':
             sendOffer()
