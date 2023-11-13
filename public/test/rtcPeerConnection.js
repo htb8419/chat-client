@@ -112,10 +112,10 @@ const initRtcPeerConnection = async () => {
                     break;
             }
         }
+        return rtcConnection
     }
     return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
-        setUserMedia(stream)
-        return rtcConnection
+        return setUserMedia(stream)
     }).catch(handleRtcErrors)
 }
 
@@ -160,7 +160,9 @@ const handleRtcEvents = (eventType, rtcObject) => {
     console.debug('rtcEvent >', eventType)
     switch (eventType) {
         case 'CALL_REQUEST':
-            sendRtcEvent('CALL_ACCEPTED', {})
+            initRtcPeerConnection().then(()=> {
+                sendRtcEvent('CALL_ACCEPTED', {})
+            })
             break
         case 'CALL_ACCEPTED':
             sendOffer()

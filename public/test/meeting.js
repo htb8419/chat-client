@@ -35,7 +35,7 @@ function meetingApp() {
     }
     userAccount = userAccounts[username];
     const onStompConnect = () => {
-        initRtcPeerConnection()
+        //initRtcPeerConnection()
     }
 
     function messageHandler(msg) {
