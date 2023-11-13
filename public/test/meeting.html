@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stomp Client</title>
+    <script type="application/javascript" src="./stomp.js"></script>
+    <script type="application/javascript" src="./meeting.js"></script>
+    <script type="application/javascript" src="./rtcPeerConnection.js"></script>
+</head>
+<body>
+<form>
+    <button type="button" name="call" onclick="sendRtcEvent('CALL_REQUEST',{})">Call</button>
+    <button type="button" name="call" onclick="endCall()">End call</button>
+</form>
+<script type="application/javascript">
+    window.onload = (e) => {
+        meetingApp()
+    }
+</script>
+</body>
+</html>
