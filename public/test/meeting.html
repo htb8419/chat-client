@@ -9,14 +9,14 @@
 </head>
 <body>
 <form>
-    <button type="button" name="call" onclick="call()">Call</button>
+    <button type="button" name="call" onclick="makeCall()">Call</button>
     <button type="button" name="call" onclick="endCall()">End call</button>
 </form>
 <script type="application/javascript">
     window.onload = (e) => {
         meetingApp()
     }
-    function call(){
+    function makeCall(){
         initRtcPeerConnection().then(()=>{
             sendRtcEvent('CALL_REQUEST',{})
         })

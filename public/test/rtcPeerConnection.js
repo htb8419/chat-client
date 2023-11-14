@@ -18,20 +18,22 @@ let rtcConnection = null, rtcRtpSender = null
 
 const closeRtcPeerConnection = () => {
     console.log('closeRtcPeerConnection  >> ', new Date())
+    removeAudioElement()
     if (rtcConnection) {
         rtcConnection.removeTrack(rtcRtpSender)
-        removeAudioElement()
         rtcConnection.close()
         rtcConnection = null;
+        console.debug('rtcConnection closed.')
     }
 }
 
 const removeAudioElement = () => {
     let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
     if (audioElement) {
+        console.debug('remove audio element')
         let stream = audioElement.srcObject
         if (stream && stream.getTracks()) {
-            stream.getTracks().forEach(track => track.stop())
+            stream.getTracks().forEach(track => track && track.stop())
             stream = null
         }
         audioElement.pause()
@@ -70,52 +72,51 @@ function endCall() {
     closeRtcPeerConnection()
     sendRtcEvent('END_CALL', {})
 }
-
-const initRtcPeerConnection = async () => {
-    // closeRtcPeerConnection(true)
-    if (rtcConnection) {
-        return rtcConnection
-    }
-    console.log('create new RtcPeerConnection')
-    const setUserMedia = (stream) => {
-        rtcConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
-        rtcConnection.onicecandidate = ({candidate}) => {
-            if (candidate) {
-                sendRtcEvent('CANDIDATE', candidate)
-            }
+const createRtcConnection = () => {
+  let newConnection = new RTCPeerConnection(WEBRTC_ICE_CONFIGURATION)
+    newConnection.onicecandidate = ({candidate}) => {
+        if (candidate) {
+            sendRtcEvent('CANDIDATE', candidate)
         }
-        rtcConnection.addEventListener('track', ({track}) => {
-            let mediaStream = new MediaStream()
-            mediaStream.addTrack(track)
-            audioElement.srcObject = mediaStream
-        })
-        let audioElement = createAudioElement()
+    }
+    newConnection.addEventListener('track', ({track}) => {
+        let mediaStream = new MediaStream()
+        mediaStream.addTrack(track)
+        let audioElement = document.getElementById(WEBRTC_AUDIO_ELEMENT_ID)
+        audioElement.srcObject = mediaStream
+    })
+    newConnection.onconnectionstatechange = (event) => {
+        switch (rtcConnection.connectionState) {
+            case "connected":
+                console.log('WebRTC connected')
+                break;
+            case "disconnected":
+                endCall()
+                break;
+            case "failed":
+                endCall()
+                break;
+            case "closed":
+                endCall()
+                break;
+        }
+    }
+    return newConnection
+}
+const initRtcPeerConnection = async () => {
+    console.log('initRtcPeerConnection')
+    closeRtcPeerConnection(true)
+    console.log('create new RtcPeerConnection')
+    createAudioElement()
+    rtcConnection=createRtcConnection()
+    console.log('getUserMedia')
+    return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
         let mediaStreamTracks = stream.getAudioTracks();
         if (!mediaStreamTracks || mediaStreamTracks.length < 1) {
             throw new Error('call error')
         }
         rtcRtpSender = rtcConnection.addTrack(mediaStreamTracks[0], stream)
-
-        rtcConnection.onconnectionstatechange = (event) => {
-            switch (rtcConnection.connectionState) {
-                case "connected":
-                    console.log('WebRTC connected')
-                    break;
-                case "disconnected":
-                    endCall()
-                    break;
-                case "failed":
-                    endCall()
-                    break;
-                case "closed":
-                    endCall()
-                    break;
-            }
-        }
         return rtcConnection
-    }
-    return navigator.mediaDevices.getUserMedia(WEBRTC_MEDIA_STREAM_CONSTRAINTS).then(stream => {
-        return setUserMedia(stream)
     }).catch(handleRtcErrors)
 }
 
