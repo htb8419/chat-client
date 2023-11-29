@@ -22,7 +22,7 @@ function ChatFooterContainer() {
         if (textMessage) {
             setMessage("")
             setVisibleEmojiContainer(false)
-            window.chatApplication.sendTextMessage(textMessage,(message)=>{
+            window.chatApplication.sendInstantMessage(textMessage,null,(message)=>{
                 let messageState = getSharedState(SubjectTypes.CHAT_MESSAGES)
                 updateSharedState(SubjectTypes.CHAT_MESSAGES, [...messageState.value, message])
                 return message

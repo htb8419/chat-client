@@ -3,22 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <title>Stomp Client</title>
-    <script type="application/javascript" src="./stomp.js"></script>
-    <script type="application/javascript" src="./meeting.js"></script>
-    <script type="application/javascript" src="./rtcPeerConnection.js"></script>
+    <script type="application/javascript" src="../static/stomp.js"></script>
+    <script type="application/javascript" src="./rtcUtils.js?v036"></script>
+    <script type="application/javascript" src="./meeting.js?v036"></script>
+    <script type="application/javascript" src="./rtcPeerConnection.js?v036"></script>
 </head>
 <body>
+<fieldset style="margin: 2rem">
+    <legend>Remote Elements</legend>
+    <video id="remoteVideo" autoplay controls playsinline width="300" height="200" title="remoteVideo"></video>
+</fieldset>
+
+<fieldset style="margin: 2rem">
+    <legend>Local Elements</legend>
+    <video id="localVideo" autoplay controls playsinline muted width="300" height="200" title="localVideo"></video>
+</fieldset>
+
+<div id="error-msg" hidden="hidden">
+
+</div>
+<div id="meeting-info">
+
+</div>
 <form>
-    <button type="button" name="call" onclick="makeCall()">Call</button>
-    <button type="button" name="call" onclick="endCall()">End call</button>
+    <button type="button" name="call" onclick="makeCall()" style="width: 10rem;height: 4rem;">Call</button>
+    <button type="button" name="call" onclick="endCall()" style="width: 10rem;height: 4rem;">End call</button>
 </form>
-<script type="application/javascript">
+<script defer type="application/javascript">
     window.onload = (e) => {
+        printMeetingInfo('meeting.version >> v036')
         meetingApp()
     }
-    function makeCall(){
-        initRtcPeerConnection().then(()=>{
-            sendRtcEvent('CALL_REQUEST',{})
+
+    function makeCall() {
+        initRtcPeerConnection().then(() => {
+            sendRtcEvent('CALL_REQUEST', {})
         })
     }
 </script>

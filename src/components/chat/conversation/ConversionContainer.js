@@ -3,9 +3,9 @@ import SubjectTypes from "../../../model/SubjectTypes";
 import MessageItemList from "./MessageItemList";
 import {useEffect, useRef, useState} from "react";
 
-const ConversionContainer =() => {
+const ConversionContainer = () => {
     let messageContainerRef = useRef();
-    let [audioOutputDevices,setAudioOutputDevices]=useState([])
+    let [audioOutputDevices, setAudioOutputDevices] = useState([])
     let [messages] = useSharedState(SubjectTypes.CHAT_MESSAGES, [], true)
 
     useEffect(() => {
@@ -14,23 +14,23 @@ const ConversionContainer =() => {
     }, [messages])
 
     return <div ref={messageContainerRef} className="chat-conversion">
-        <video id="localVideo" autoPlay={true} controls={true} muted width={256} height={144}/>
-        {/*<audio id="localAudio" autoPlay={true} controls={true} muted={true}/>*/}
-
-        <video id="remoteVideo" autoPlay={true} controls={true} width={256} height={144}/>
-        {/*<audio id="remoteAudio" autoPlay={true} controls={true}/>*/}
+        <video id="remoteVideo" autoPlay={true} controls={true} playsInline={true} muted={true} width="100%"
+               height="50%"/>
+        <video id="localVideo" autoPlay={true} controls={true} playsInline={true} muted={true} width="100%"
+               height="50%"/>
         <MessageItemList messages={messages}/>
     </div>
 }
 
 function AudioOutputDevices({audioOutputDevices}) {
-    console.log('@ audioOutputDevices >>> ',audioOutputDevices)
-    let options = audioOutputDevices.map(device => <option key={device.deviceId} value={device.deviceId}>{device.label}</option>)
+    console.log('@ audioOutputDevices >>> ', audioOutputDevices)
+    let options = audioOutputDevices.map(device => <option key={device.deviceId}
+                                                           value={device.deviceId}>{device.label}</option>)
     const changeAudioOutput = (event) => {
-     console.log('deviceId >>>',event.target.value)
+        console.log('deviceId >>>', event.target.value)
         document.querySelector("video#localVideo").setSinkId(event.target.value)
     }
-    return <select id="audioOutputDevices" onChange={changeAudioOutput} style={{width:'300px',marginTop:'10px'}}>
+    return <select id="audioOutputDevices" onChange={changeAudioOutput} style={{width: '300px', marginTop: '10px'}}>
         {options}
     </select>
 }

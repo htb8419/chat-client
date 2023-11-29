@@ -7,9 +7,9 @@ const log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => co
 window.log = log
 window.addEventListener('error', ErrorLogger)
 window.addEventListener('unload', () => {
-    if (window.messageService) {
+    /*if (window.messageService) {
        window.messageService.disconnect()
-    }
+    }*/
 })
 
 window.addEventListener('load', () => {
@@ -22,6 +22,7 @@ window.addEventListener('load', () => {
         }
     }
 })
+document.title = 'v001';
 ReactDOM.render(
     <React.StrictMode>
         <App/>

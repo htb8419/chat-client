@@ -2,10 +2,9 @@ import {getSharedState, newSharedState, updateSharedState} from "./states/shared
 import {SubjectTypes} from "./model";
 
 import {
-    CommunicationService,
     getRoomInfo,
     initializeApp,
-    MessageService,
+    CommunicationClient,
     MessagingEnums
 } from '@dms-im/messaging-service'
 import {notify} from "./utils";
@@ -35,50 +34,35 @@ class ChatApplication {
             initializeApp(instantMessagingOptions)
             this.roomInfo = await getRoomInfo(username)
                 .catch(ex => {
-                console.error('getRoomInfo error>', ex)
-            })
+                    console.error('getRoomInfo error>', ex)
+                })
 
-            this.messageService = new MessageService()
-            this.communicationService = new CommunicationService(this.messageService, this.roomInfo.roomId);
-            /*
-            messageService.getOnlineAgents().then(onlineAgents => {
-                updateSharedState(SubjectTypes.ONLINE_AGENT_LIST, onlineAgents)
-            }).catch(this.handleException)*/
+            this.communicationClient = new CommunicationClient(this.roomInfo.roomId);
+
         } catch (ex) {
             console.error(ex)
             if (ex.code && ex.message) {
                 alert('messaging error : ' + ex.message)
             }
         }
-
     }
 
-    sendFile = (file) => {
-        let {roomId} = this.getRoomInfo()
-        this.messageService.buildFileMessage(roomId, file).then(message => {
-            this.addMessage(message)
-            this.messageService.sendMessage(message)
-        }).catch(this.handleException)
-    }
-
-    sendTextMessage = (text, beforeSend) => {
-        let {roomId} = this.getRoomInfo()
-        this.messageService.buildTextMessage(roomId, text).then(message => {
+    sendInstantMessage = (text, fileItem, beforeSend) => {
+        this.communicationClient.sendMessage(text, fileItem).then(message => {
             if (beforeSend) {
                 beforeSend.call(null, message)
             }
-            this.messageService.sendMessage(message)
         }).catch(this.handleException)
     }
 
     voiceCall = () => {
-        this.communicationService.makeCall()
+        this.communicationClient.makeCall()
     }
     endCall = () => {
-        this.communicationService.endCall()
+        this.communicationClient.endCall()
     }
     startTyping = () => {
-        this.messageService.changeTypingState(this.roomInfo.roomId, MessagingEnums.typingState.START_TYPING)
+        this.communicationClient.changeTypingState(MessagingEnums.typingState.START_TYPING)
     }
     getRoomInfo = () => {
         return this.roomInfo
@@ -91,7 +75,7 @@ class ChatApplication {
             return
         }
         if (MessagingEnums.ApplicationEvents.CALL_STATE_CHANGE === eventType) {
-            console.log("$$$$$$$$$$$$$$$$$ >>>",eventType,detail)
+
         }
         if (MessagingEnums.ApplicationEvents.TYPING_STATE === eventType) {
             updateSharedState(SubjectTypes.TYPING_STATE, detail)
@@ -101,9 +85,7 @@ class ChatApplication {
             this.updateDeliveryState(detail)
         } else if (MessagingEnums.ApplicationEvents.CONNECTION_STATE_CHANGE === eventType) {
             updateSharedState(SubjectTypes.CONNECTION_STATE, detail)
-            if(detail.state==='CONNECTED'){
-                this.messageService.changePresenceState(this.roomInfo.roomId, 'ONLINE')
-            }
+        } else if (MessagingEnums.ApplicationEvents.PRESENCE_STATE_CHANGE === eventType) {
         }
     }
     updateDeliveryState = (message) => {

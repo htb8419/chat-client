@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<video id="test" src="./t.mp4"></video>
+<button type="button" onclick="play()">play</button>
+<button type="button" onclick="pause()">pause</button>
+<script type="application/javascript">
+    var playPromise = null
+
+    function play() {
+        let v = document.getElementById("test")
+        playPromise = v.play()
+    }
+
+    function pause() {
+        let v = document.getElementById("test")
+        console.debug('v.paused =',v.paused,'playPromise >> ',playPromise)
+        if(v.paused){
+            return
+        }
+        if (playPromise) {
+            playPromise.finally(() => {
+                console.debug("promise.finally")
+                v.pause()
+                playPromise=null
+            })
+        } else {
+            v.pause()
+        }
+    }
+</script>
+</body>
+</html>

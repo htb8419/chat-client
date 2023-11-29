@@ -1,12 +1,9 @@
 import ApplicationConfig from "../../../utils/ApplicationConfig";
 
 const FileDownloader = ({formRef, fileId}) => {
-    let accessToken = 'null';
 
-    return <form ref={formRef} action={ApplicationConfig.fileEndpoint + "/download"}
-                 method="POST" hidden={true} target="_blank">
-        <input type="text" name="fileId" value={fileId} readOnly={true}/>
-        <input type="text" name="access_token" value={accessToken} readOnly={true}/>
+    return <form ref={formRef} action={ApplicationConfig.fileEndpoint + "/"+fileId}
+                 method="GET" hidden={true} target="_blank">
     </form>
 }
 export default FileDownloader

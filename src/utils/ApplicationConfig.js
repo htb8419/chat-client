@@ -15,7 +15,7 @@ export default class ApplicationConfig {
     }
 
     static get fileEndpoint() {
-        return `${CHAT_SERVER_URL}/file`
+        return `${CHAT_SERVER_URL}/fs/file`
     }
 
     static VOICE_CALL_WAITING = 10000
