@@ -1,17 +1,12 @@
 import React from 'react'
-import ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client';
+//import ReactDOM from 'react-dom'
 import App from './App.js'
 import ErrorLogger from "./utils/ErrorLogger.js"
 
 const log = (process.env.PRODUCTION === 'true') ? console.info : (...args) => console.log(...args)
 window.log = log
 window.addEventListener('error', ErrorLogger)
-window.addEventListener('unload', () => {
-    /*if (window.messageService) {
-       window.messageService.disconnect()
-    }*/
-})
-
 window.addEventListener('load', () => {
     const origSend = XMLHttpRequest.prototype.send
     XMLHttpRequest.prototype.send = function () {
@@ -23,10 +18,6 @@ window.addEventListener('load', () => {
     }
 })
 document.title = 'v001';
-ReactDOM.render(
-    <React.StrictMode>
-        <App/>
-    </React.StrictMode>,
-    document.getElementById('root')
-)
-
+const container = document.getElementById('root');
+const root = createRoot(container); // createRoot(container!) if you use TypeScript
+root.render(<App tab="home" />);

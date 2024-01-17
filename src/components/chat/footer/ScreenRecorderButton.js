@@ -1,4 +1,3 @@
-import {startScreenRecording} from "../../../utils/ScreenRecording";
 import {memo} from "react";
 
 function ScreenRecorderButton() {

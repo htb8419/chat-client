@@ -34,7 +34,7 @@ const createRtcConnection = () => {
         } else {
             remoteElement.srcObject = streams[0]
         }
-    })
+        })
     rtcConnection.onconnectionstatechange = (event) => {
         switch (rtcConnection.connectionState) {
             case "connected":
@@ -73,7 +73,10 @@ function sendOffer() {
         offerToReceiveAudio: true,
         offerToReceiveVideo: true
     }).then(offer => {
-        rtcConnection.setLocalDescription(offer).then(() => sendRtcEvent('OFFER', offer))
+        rtcConnection.setLocalDescription(offer).then(() => sendRtcEvent('OFFER', {
+            sdp: offer.sdp,
+            type: offer.type
+        }))
     }).catch(handleRtcErrors)
 }
 
@@ -82,7 +85,10 @@ function onOffer(offer) {
         .setRemoteDescription(new RTCSessionDescription(offer))
         .then(() => {
             rtcConnection.createAnswer().then((answer) => {
-                rtcConnection.setLocalDescription(answer).then(() => sendRtcEvent('ANSWER', answer))
+                rtcConnection.setLocalDescription(answer).then(() => sendRtcEvent('ANSWER', {
+                    sdp:answer.sdp,
+                    type:answer.type
+                }))
             }).catch(handleRtcErrors)
         }).catch(handleRtcErrors)
 }
@@ -94,7 +100,9 @@ function onRTCIceCandidate(iceCandidate) {
 }
 
 function onAnswer(answer) {
-    rtcConnection.setRemoteDescription(new RTCSessionDescription(answer))
+    if (answer && !rtcConnection.currentRemoteDescription) {
+        rtcConnection.setRemoteDescription(new RTCSessionDescription(answer))
+    }
 }
 
 const handleRtcEvents = (eventType, rtcObject) => {

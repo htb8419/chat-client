@@ -9,8 +9,7 @@ import {
 } from '@dms-im/messaging-service'
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
-
-
+var communicationClient=null;
 class ChatApplication {
 
     constructor() {
@@ -35,10 +34,19 @@ class ChatApplication {
             this.roomInfo = await getRoomInfo(username)
                 .catch(ex => {
                     console.error('getRoomInfo error>', ex)
+                }).catch(ex=>{
+                    console.error("trrrrrrrrrrrrrrrrrrrrrrrrr")
                 })
 
-            this.communicationClient = new CommunicationClient(this.roomInfo.roomId);
-
+            communicationClient = new CommunicationClient(this.roomInfo.roomId);
+            this.communicationClient = communicationClient
+            window.addEventListener('beforeunload', (event) => {
+                event.preventDefault();
+                if (this.communicationClient) {
+                    this.communicationClient.endCall(true)
+                }
+                event.returnValue=true
+            })
         } catch (ex) {
             console.error(ex)
             if (ex.code && ex.message) {
@@ -85,7 +93,15 @@ class ChatApplication {
             this.updateDeliveryState(detail)
         } else if (MessagingEnums.ApplicationEvents.CONNECTION_STATE_CHANGE === eventType) {
             updateSharedState(SubjectTypes.CONNECTION_STATE, detail)
+
+            /*this.communicationClient.getParticipantsState().then(participantsState=>{
+                console.debug('participantsState >> ',participantsState)
+            })*/
         } else if (MessagingEnums.ApplicationEvents.PRESENCE_STATE_CHANGE === eventType) {
+            this.communicationClient.getRoomMessages().then(roomMessages=>console.log('roomMessages >> ',roomMessages))
+            if(detail.presence==='ONLINE'){
+
+            }
         }
     }
     updateDeliveryState = (message) => {
