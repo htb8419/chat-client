@@ -2,8 +2,6 @@ import React, {Suspense} from "react";
 import {SwitchRouter} from './components'
 import appRoutes from './config/routes'
 import {BrowserRouter} from 'react-router-dom';
-import {ToastContainer} from 'react-toastify';
-
 import './assets/react-toastify.css';
 
 const ApplicationContext = React.createContext({theme: {color: 'blue'}})
@@ -14,18 +12,8 @@ function SuspenseFallback() {
 
 function App() {
     console.log('process.env.PUBLIC_URL >>' ,process.env.PUBLIC_URL)
+    console.log('process.env.REACT_APP_CHAT_SERVER >>' ,process.env.REACT_APP_CHAT_SERVER)
     return <Suspense fallback={<SuspenseFallback/>}>
-        <ToastContainer position="top-right"
-                        limit={1}
-                        autoClose={6000}
-                        hideProgressBar={false}
-                        newestOnTop={true}
-                        closeOnClick={true}
-                        rtl={true}
-                        pauseOnFocusLoss
-                        draggable
-                        pauseOnHover
-                        theme={"dark"}/>
         <ApplicationContext.Provider value={null}>
             <BrowserRouter basename={"/client"}>
                 <SwitchRouter routes={appRoutes}/>

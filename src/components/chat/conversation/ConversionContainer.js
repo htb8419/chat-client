@@ -14,10 +14,14 @@ const ConversionContainer = () => {
     }, [messages])
 
     return <div ref={messageContainerRef} className="chat-conversion">
-        <video id="remoteVideo" autoPlay={true} controls={true} playsInline={true} muted={false} width="100%"
-               height="50%" style={{objectFit: 'cover'}}/>
-        <video id="localVideo" autoPlay={false} controls={true} playsInline={true} muted={true} width="100%"
-               height="50%" style={{objectFit: 'contain'}}/>
+        <video id="remoteVideo" autoPlay={true} controls={true} playsInline={true}
+               width="100%" height="50%"
+               style={{objectFit: 'cover'}}
+               muted={false} hidden={true}/>
+        <video id="localVideo" autoPlay={false} controls={true} playsInline={true}
+               width="100%" height="50%"
+               style={{objectFit: 'contain'}}
+               muted={true} hidden={true}/>
         <MessageItemList messages={messages}/>
     </div>
 }

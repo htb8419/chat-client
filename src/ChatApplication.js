@@ -1,20 +1,12 @@
 import {getSharedState, newSharedState, updateSharedState} from "./states/sharedState";
 import {SubjectTypes} from "./model";
 
-import {
-    getRoomInfo,
-    initializeApp,
-    CommunicationClient,
-    MessagingEnums
-} from '@dms-im/messaging-service'
+import {initializeApp, CommunicationClient, MessagingEnums} from '@dms-im/messaging-service'
+
 import {notify} from "./utils";
 import {NotificationTypes} from "./utils/notify";
-var communicationClient=null;
-class ChatApplication {
 
-    constructor() {
-        this.messageService = null
-    }
+class ChatApplication {
 
     initial = async () => {
         newSharedState(SubjectTypes.CURRENT_AGENT)
@@ -23,29 +15,21 @@ class ChatApplication {
         newSharedState(SubjectTypes.CHAT_MESSAGES, [])
         newSharedState(SubjectTypes.TYPING_STATE, 'STOP')
 
-        let username = window.userDetail['username'];
-
-        const instantMessagingOptions = {
-            serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`,
-            callback: this.handleChatEvent
-        }
         try {
-            initializeApp(instantMessagingOptions)
-            this.roomInfo = await getRoomInfo(username)
-                .catch(ex => {
-                    console.error('getRoomInfo error>', ex)
-                }).catch(ex=>{
-                    console.error("trrrrrrrrrrrrrrrrrrrrrrrrr")
-                })
+            let {roomId, accessToken} = window.userDetail
+            const instantMessagingOptions = {
+                serverUrl: `${process.env.REACT_APP_CHAT_SERVER}`, callback: this.handleChatEvent, accessToken, roomId
+            }
 
-            communicationClient = new CommunicationClient(this.roomInfo.roomId);
-            this.communicationClient = communicationClient
+            initializeApp(instantMessagingOptions)
+            window.communicationClient = new CommunicationClient();
+
             window.addEventListener('beforeunload', (event) => {
                 event.preventDefault();
-                if (this.communicationClient) {
-                    this.communicationClient.endCall(true)
+                if (window.communicationClient) {
+                    window.communicationClient.endCall(true)
                 }
-                event.returnValue=true
+                event.returnValue = true
             })
         } catch (ex) {
             console.error(ex)
@@ -56,7 +40,7 @@ class ChatApplication {
     }
 
     sendInstantMessage = (text, fileItem, beforeSend) => {
-        this.communicationClient.sendMessage(text, fileItem).then(message => {
+        window.communicationClient.sendMessage(text, fileItem).then(message => {
             if (beforeSend) {
                 beforeSend.call(null, message)
             }
@@ -64,26 +48,21 @@ class ChatApplication {
     }
 
     voiceCall = () => {
-        this.communicationClient.makeCall()
+        window.communicationClient.makeCall()
     }
     endCall = () => {
-        this.communicationClient.endCall()
+        window.communicationClient.endCall()
     }
     startTyping = () => {
-        this.communicationClient.changeTypingState(MessagingEnums.typingState.START_TYPING)
-    }
-    getRoomInfo = () => {
-        return this.roomInfo
+        window.communicationClient.changeTypingState(MessagingEnums.typingState.START_TYPING)
     }
 
     //#--------------------- Handle Chat Event ---------------------#//
     handleChatEvent = (eventType, detail) => {
-        let {room} = detail
-        if (room && room !== this.roomInfo.roomId) {
+        if (!window.communicationClient || window.communicationClient.roomId !== detail.room) {
             return
         }
         if (MessagingEnums.ApplicationEvents.CALL_STATE_CHANGE === eventType) {
-
         }
         if (MessagingEnums.ApplicationEvents.TYPING_STATE === eventType) {
             updateSharedState(SubjectTypes.TYPING_STATE, detail)
@@ -93,14 +72,9 @@ class ChatApplication {
             this.updateDeliveryState(detail)
         } else if (MessagingEnums.ApplicationEvents.CONNECTION_STATE_CHANGE === eventType) {
             updateSharedState(SubjectTypes.CONNECTION_STATE, detail)
-
-            /*this.communicationClient.getParticipantsState().then(participantsState=>{
-                console.debug('participantsState >> ',participantsState)
-            })*/
         } else if (MessagingEnums.ApplicationEvents.PRESENCE_STATE_CHANGE === eventType) {
-            this.communicationClient.getRoomMessages().then(roomMessages=>console.log('roomMessages >> ',roomMessages))
-            if(detail.presence==='ONLINE'){
-
+            if (detail.presence === 'ONLINE') {
+                //Todo anything
             }
         }
     }
@@ -127,6 +101,9 @@ class ChatApplication {
     getUserInfo = (accessToken) => {
         let tokenClaim = accessToken.split('.');
         return JSON.parse(window.atob(tokenClaim[1]));
+    }
+    communicationClient = () => {
+        return window.communicationClient
     }
 }
 

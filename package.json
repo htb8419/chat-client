@@ -6,7 +6,7 @@
   "main": "./src/index.js",
   "homepage": "/client",
   "dependencies": {
-    "@dms-im/messaging-service": "^1.2.0-b20",
+    "@dms-im/messaging-service": "^1.2.0-b20240609",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^5.3.4",

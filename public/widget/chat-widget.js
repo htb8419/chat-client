@@ -71,8 +71,8 @@ function initializeChatWidget({accessTokenResolver, extraUserInfo, options = {}}
                 let _userInfo = (typeof extraUserInfo === 'function') ?
                     extraUserInfo() : extraUserInfo
                 _userInfo.push({key: 'customerPageUrl', value: customerPageUrl})
-                accessTokenResolver().then(userInfo => {
-                    resolve({...userInfo, extraUserInfo: _userInfo})
+                accessTokenResolver().then(userDetail => {
+                    resolve({...userDetail, extraUserInfo: _userInfo})
                 })
             }
         }).then(userDetail => {

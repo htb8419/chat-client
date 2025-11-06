@@ -14,8 +14,8 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
 
     useEffect(() => {
         let disabled = (connectionState==null || connectionState.connected === false)
-        textareaRef.current.disabled = disabled
-        textareaRef.current.readonly = disabled
+        //textareaRef.current.disabled = disabled
+        //textareaRef.current.readonly = disabled
         if (!disabled) {
             textareaRef.current.focus()
         }
@@ -55,8 +55,8 @@ const InputMessageBox = ({sendTextMessage, value, setValue}) => {
     }
     useEffect(() => {
         textareaRef.current.focus()
-        textareaRef.current.readonly = true
-        textareaRef.current.disabled = true
+        //textareaRef.current.readonly = true
+        //textareaRef.current.disabled = true
     }, [textareaRef.current]);
     useEffect(() => {
         let textAreaEl = textareaRef.current;
